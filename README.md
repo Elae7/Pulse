@@ -1,16 +1,13 @@
-# Pulse
+# HOP/01
 
-Монитор сети для Windows. Один EXE, 81 КБ. Работает без установки и облака.
+В Discord все заговорили как роботы? Проверь первый хоп — от ПК до роутера.
 
-**[Скачать Pulse 2.0](https://github.com/Elae7/Pulse/releases/download/v2.0.0/Pulse.exe)** · [Сайт](https://elae7.github.io/Pulse/) · [Как пользоваться](docs/guide.md) · [SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.0.0/SHA256SUMS.txt)
+**[Скачать для Windows · 81 КБ](https://github.com/Elae7/Pulse/releases/download/v2.0.0/Pulse.exe)**　[Демо](https://elae7.github.io/Pulse/)　[Инструкция](docs/guide.md)　[SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.0.0/SHA256SUMS.txt)
 
-![График трафика Pulse с демонстрационными данными](docs/dark.png)
+![Виджет скорости и задержки с примером данных](docs/mini.png)
 
-- **Обзор** — трафик компьютера, сигнал Wi-Fi и задержка до роутера.
-- **[Карта](docs/map.png)** — соседи из кэша Windows. Записи могут быть устаревшими.
-- **[История](docs/week.png)** — семь дней измерений на этом ПК.
-- **[Виджет](docs/mini.png)** — скорость и задержка поверх окон.
+Закрепи виджет поверх окон. Если связь подвисает каждый вечер, загляни в [историю за неделю](docs/week.png). На [карте](docs/map.png) видны соседи из кэша Windows, в том числе старые записи.
 
-Windows 10/11 · .NET Framework 4.8 · Без цифровой подписи
+HOP/01 — новое имя проекта. Версия 2.0 выходит под именем Pulse.exe.
 
-[Сборка из исходников](docs/guide.md#локальная-сборка) · [Сообщить о проблеме](https://github.com/Elae7/Pulse/issues)
+Windows 10/11 · .NET Framework 4.8 · Без установки и цифровой подписи
