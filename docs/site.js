@@ -125,7 +125,7 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   document.querySelector('[data-img][aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
-  screenImage.src=button.dataset.img+'.png'
+  screenImage.src=button.dataset.img+'.png?v=lux250'
   screenImage.alt=button.textContent+' · демо RILO'
  }
 })
@@ -183,6 +183,7 @@ function toggleDev(){
 $('cat').onclick=toggleDev
 $('dev').onclick=toggleDev
 document.addEventListener('keydown',event=>{
+ if(event.target.tagName==='INPUT'&&event.target.type==='text'||$('offer').open)return
  if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||$('modal').open||$('offer').open)return
  if(event.key==='/'||event.code==='Slash'){
   event.preventDefault()

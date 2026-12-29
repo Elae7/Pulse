@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("RILO Lux")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.4.0.0")]
+[assembly:AssemblyVersion("2.5.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -47,7 +47,7 @@ internal partial class MainWindow:Window {
  }
  MainWindow(){
   SetupSignal();
-  Title="RILO Lux   /   2.4.0";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Title="RILO Lux   /   2.5.0 beta 1";FontFamily=new FontFamily("Segoe UI");FontSize=14;
   Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(594,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
@@ -74,7 +74,7 @@ internal partial class MainWindow:Window {
    now=null;missing=true;
   }else{
    if(now==null||s.Id!=now.Id){
-    history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();if(missing)Alert("Сетевое подключение восстановлено.");if(now!=null)log.Clear();Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
+    baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();if(missing)Alert("Сетевое подключение восстановлено.");if(now!=null)log.Clear();Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
     if((s.At-now.At).TotalSeconds>15)history.Clear();else s.Rates(now);
     if(s.Ping>100&&!(now.Ping>100))Note("Высокая задержка",F(s.Ping)+" мс до шлюза");
@@ -87,6 +87,7 @@ internal partial class MainWindow:Window {
    CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
   }
   RefreshTray();if(!IsVisible)return;
+  if(page==5&&labTab==2&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
   if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
   else UpdateRows();
@@ -130,7 +131,7 @@ internal partial class MainWindow:Window {
   root.Children.Add(view);Content=root;
   body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
-  if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
+  if(page==5)Lab();else if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
   else if(now!=null){
    var devices=Btn("Устройства   ·   "+now.Devices.Count+"   →",()=>Navigate(1),false,"Список из кэша Windows");
    body.Children.Add(Between(devices,Line(Btn("Проверить связь",Tools,true),Btn("Сохранить отчёт",Report))));

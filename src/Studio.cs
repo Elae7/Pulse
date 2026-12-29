@@ -42,7 +42,7 @@ internal partial class MainWindow {
   var left=Line(logo,name,lux,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
   var controls=Line(IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
    IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Free",Pro,true,"Тарифы и обновления"),IconBtn("settings","Оформление и действия",More));
+   Btn("Pro β",()=>Navigate(5),true,"Лаборатория · бесплатно"),IconBtn("settings","Оформление и действия",More));
   var top=Between(left,controls);top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
@@ -50,8 +50,8 @@ internal partial class MainWindow {
   if(paused){RefreshTray();}else SampleNow();
  }
  UIElement Heading(){
-  string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
+  var clock=T(page==5&&labTab==2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
