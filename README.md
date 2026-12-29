@@ -1,11 +1,17 @@
-# HOP/01　·　Compact
+<img src="docs/neko.svg" width="92" align="right" alt="Нэко">
 
-Поймай момент, когда вырос пинг до роутера. Переключай графики, двигай курсор по шкале или закрепи виджет поверх окон.
+# HOP/01
 
-**[Скачать для Windows · 89 КБ](https://github.com/Elae7/Pulse/releases/download/v2.2.0/HOP01.exe)**　[Демо](https://elae7.github.io/Pulse/#demo)　[Инструкция](docs/guide.md)　[SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.2.0/SHA256SUMS.txt)
+Почему лагает? Начни с первого хопа — от компьютера до роутера.
 
-![HOP/01 — пример графика трафика](docs/dark.png)
+**[Скачать для Windows · 89 КБ](https://github.com/Elae7/Pulse/releases/download/v2.2.0/HOP01.exe)**　[Потыкать демо](https://elae7.github.io/Pulse/#demo)　[Инструкция](docs/guide.md)　[SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.2.0/SHA256SUMS.txt)
 
-[Пинг](docs/ping.png) · [Карта](docs/map.png) · [История за неделю](docs/week.png) · [Виджет](docs/mini.png) · [Светлая тема](docs/light.png)
+![HOP/01 — график пинга на демонстрационных данных](docs/ping.png)
 
-Один EXE для Windows 10/11 с .NET Framework 4.8. Сборка без цифровой подписи. Если открыт Pulse или HOP/01, закрой его через меню у часов перед запуском HOP01.exe.
+Пробел ставит замеры на паузу. Щёлкни по графику и пройдись по нему стрелками. Для игры или созвона закрепи [мини-виджет](docs/mini.png).
+
+[Карта сети](docs/map.png) · [Неделя измерений](docs/week.png) · [Светлая тема](docs/light.png)
+
+Windows 10/11 · .NET Framework 4.8 · Без установки и цифровой подписи
+
+<sub>Подсказка от Нэко — нажми <kbd>/</kbd> на [сайте](https://elae7.github.io/Pulse/).</sub>
