@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.Drawing
 $b=[Drawing.Bitmap]::new(128,128)
 $g=[Drawing.Graphics]::FromImage($b)
 $g.SmoothingMode='AntiAlias'
-$brush=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.Point]::new(0,0),[Drawing.Point]::new(128,128),[Drawing.Color]::FromArgb(147,237,255),[Drawing.Color]::FromArgb(144,121,255))
+$brush=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.Point]::new(0,0),[Drawing.Point]::new(128,128),[Drawing.Color]::FromArgb(176,252,222),[Drawing.Color]::FromArgb(72,205,153))
 $shape=[Drawing.Drawing2D.GraphicsPath]::new()
 $shape.AddArc(2,2,56,56,180,90)
 $shape.AddArc(70,2,56,56,270,90)

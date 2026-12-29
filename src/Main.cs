@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("HOP/01")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.2.0.0")]
+[assembly:AssemblyVersion("2.3.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -44,8 +44,8 @@ internal partial class MainWindow:Window {
   }return 0;
  }
  MainWindow(){
-  Title="HOP/01   ·   Compact   /   2.2";FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(690,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
+  Title="HOP/01   /   2.3";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(572,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("winter="))winter=line=="winter=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
@@ -127,7 +127,11 @@ internal partial class MainWindow:Window {
   root.Children.Add(view);Content=root;
   body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
-  if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null)Inventory();
+  if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
+  else if(now!=null){
+   var devices=Btn("Устройства   ·   "+now.Devices.Count+"   →",()=>Navigate(1),false,"Список из кэша Windows");
+   body.Children.Add(Between(devices,Line(Btn("Проверить связь",Tools,true),Btn("Сохранить отчёт",Report))));
+  }
   if(restoreMarker&&page==0&&currentPlot!=null){
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
    currentPlot.Focus();
@@ -142,13 +146,13 @@ internal partial class MainWindow:Window {
  }
  void Overview(){
   var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-6,0,-6,14)};
-  foreach(var panel in new[]{Metric("↓   Загрузка",F(now.Down),"Мбит/с",purple,s=>s.Down),Metric("↑   Отдача",F(now.Up),"Мбит/с",blue,s=>s.Up),Metric("↔   До шлюза",F(now.Ping),"мс",now.Ping>100?amber:green,s=>s.Ping),Metric(now.Wifi?"◉   Сигнал Wi-Fi":"Линия Ethernet",now.Wifi?F(now.Signal):F(now.Link),now.Wifi?"%":"Мбит/с",now.Signal<45?amber:green,s=>s.Wifi?s.Signal:s.Link)}){
+  foreach(var panel in new[]{Metric("↓   Загрузка",F(now.Down),"Мбит/с",purple,s=>s.Down),Metric("↑   Отдача",F(now.Up),"Мбит/с",blue,s=>s.Up),Metric("↔   До роутера",F(now.Ping),"мс",now.Ping>100?amber:green,s=>s.Ping),Metric(now.Wifi?"◉   Сигнал Wi-Fi":"Линия Ethernet",now.Wifi?F(now.Signal):F(now.Link),now.Wifi?"%":"Мбит/с",now.Signal<45?amber:green,s=>s.Wifi?s.Signal:s.Link)}){
    panel.Margin=new Thickness(6,0,6,0);metrics.Children.Add(panel);
   }
   body.Children.Add(metrics);
   var range=Line();foreach(int n in new[]{1,5,15}){int k=n;range.Children.Add(Btn(k+" мин",()=>{minutes=k;Draw();},k==minutes));}
   var data=history.Where(x=>(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
-  var legend=Line(T(mode==0?"●  Загрузка     ":"●  До шлюза    ",12,purple),T(mode==0?"●  Отдача     ":"",12,blue),T(mode==0?"Мбит/с":"мс",12,sub));legend.Margin=M(8,10);
+  var legend=Line(T(mode==0?"●  Загрузка     ":"●  До роутера    ",12,purple),T(mode==0?"●  Отдача     ":"",12,blue),T(mode==0?"Мбит/с":"мс",12,sub));legend.Margin=M(8,10);
   var readout=T(data.Last().At.ToString("HH:mm:ss"),12,sub);readout.FontFamily=new FontFamily("Consolas");
   var graph=new Plot(data.Select(z=>mode==0?z.Down:z.Ping).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),purple,blue,sub,edge){Height=140,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout};
   currentPlot=graph;
@@ -157,8 +161,8 @@ internal partial class MainWindow:Window {
   var replies=data.Where(z=>!double.IsNaN(z.Ping)).Select(z=>z.Ping).ToList();
   string hint=Hint(data);
   var label=T(hint,13,hint.StartsWith("Стабильно")?green:amber,true);label.TextWrapping=TextWrapping.Wrap;label.Margin=M(11,10);
-  var diag=PanelBox(Stack(Between(T("Диагностика",17,fg,true),Btn("Детали",Info)),label,
-   Pair("Шлюз",now.Gateway),Pair("Средняя задержка",replies.Count==0?"—":F(Math.Round(replies.Average()))+" мс"),
+  var diag=PanelBox(Stack(Between(T("Связь",17,fg,true),Btn("Детали",Info)),label,
+   Pair("Замеры",data.Count.ToString()),Pair("Средняя задержка",replies.Count==0?"—":F(Math.Round(replies.Average()))+" мс"),
    Pair("Без ответа",!now.Probe?"—":(data.Count-replies.Count)+" из "+data.Count),Pair("Скорость линии",now.Link>0?now.Link+" Мбит/с":"—")));
   Frost(diag,green);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,14);body.Children.Add(g);
  }

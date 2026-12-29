@@ -26,7 +26,7 @@ function render(){
  const time=i=>i===60?'19:42:00':'19:41:'+String(i).padStart(2,'0')
  $('stamp').textContent=time(t)
  $('axis').textContent=ping?'ПК → РОУТЕР · мс':'↓ Загрузка   ↑ Отдача · Мбит/с'
- $('caption').textContent=ping?'ДО ШЛЮЗА':'ЗАГРУЗКА'
+ $('caption').textContent=ping?'ДО РОУТЕРА':'ЗАГРУЗКА'
  $('val').textContent=ping?ms:fmt(d.down);$('unit').textContent=ping?'мс':'Мбит/с'
  $('state').textContent=ping?(ms>100?'Скачок задержки':ms>40?'Выше обычного':'Ровный сигнал'):'↑ '+fmt(d.up)+' Мбит/с'
  $('state').style.color=ping?(ms>40?'#ffc280':'#76e3bd'):'#beafff'
@@ -50,7 +50,7 @@ function render(){
   const g=c.createLinearGradient(0,10,0,base);g.addColorStop(0,color+'66');g.addColorStop(1,color+'04');c.fillStyle=g;c.fill()
  }
  c.lineWidth=1;line(x(t),1,x(t),base,'#9be5ff')
- c.fillStyle='#91e4ff';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
+ c.fillStyle='#86efba';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
 }
 function pause(){
  clearInterval(timer)
@@ -198,3 +198,41 @@ for(let i=0;i<110;i++){
  cells.append(cell)
 }
 if(location.hash==='#check')$('check').open=true
+
+// Two layers of paths are calculated once. Only their transforms animate.
+const stage=document.querySelector('.stage')
+const ribbon=$('ribbon')
+const svgNode=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
+for(let layer=0;layer<2;layer++){
+ const group=svgNode('g')
+ group.setAttribute('fill','none')
+ group.setAttribute('stroke','url(#film)')
+ for(let i=0;i<38;i++){
+  const path=svgNode('path'),k=i/37
+  let line=''
+  for(let x=0;x<=1200;x+=4){
+   const f=x/1200
+   const envelope=Math.pow(Math.sin(Math.PI*f),.68)
+   const phase=12*f+1.9*k+layer*2.7
+   const y=185+.85*envelope*(140*Math.sin(phase)+46*Math.cos(21*f-k*2)+42*(k-.5))
+   line+=(x?'L':'M')+x+' '+y.toFixed(1)
+  }
+  path.setAttribute('d',line)
+  path.setAttribute('stroke-opacity',layer?'.34':'.68')
+  path.setAttribute('stroke-width',i%9?'.85':'1.6')
+  group.append(path)
+ }
+ ribbon.append(group)
+}
+stage.onpointermove=e=>{
+ if(e.pointerType!=='mouse')return
+ const r=stage.getBoundingClientRect()
+ ribbon.style.setProperty('--x',((e.clientX-r.left)/r.width-.5)*35+'px')
+ ribbon.style.setProperty('--y',((e.clientY-r.top)/r.height-.5)*32+'px')
+}
+stage.onpointerleave=()=>{ribbon.style.removeProperty('--x');ribbon.style.removeProperty('--y')}
+const colors=document.querySelectorAll('.modes button')
+colors.forEach((button,i)=>button.onclick=()=>{
+ colors.forEach(b=>b.setAttribute('aria-pressed',b===button))
+ ribbon.querySelectorAll('g').forEach(g=>g.setAttribute('stroke',['url(#film)','#86efba','#bba3ff'][i]))
+})

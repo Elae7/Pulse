@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace Pulse{
 internal partial class MainWindow{
  int Preview(string dir){
-  Directory.CreateDirectory(dir);labels.Clear();winter=true;minutes=5;
+  Directory.CreateDirectory(dir);labels.Clear();winter=false;minutes=5;
   var start=new DateTime(2026,1,1,15,37,0);
   for(int j=0;j<=75;j++){
    now=new Sample{At=start.AddSeconds(4*j),Ip="192.0.2.18",Gateway="192.0.2.1",Adapter="Пример данных",Wifi=true,Probe=true,Link=300,Down=6+3*Math.Sin(j/3.0)+22*Math.Pow(Math.Sin(j/8.0),8)+24*Math.Pow(Math.Sin(j/5.3),16)+j%4,Up=1.6+5*Math.Pow(Math.Sin(j/3.0),8)+j%3,Ping=14+Math.Round(5*Math.Sin(j*.9))+j%3,Signal=81+j%6};
@@ -21,7 +21,7 @@ internal partial class MainWindow{
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   foreach(string screen in new[]{"dark","light","map","week","mini","ping"}){
    page=screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
-   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
+   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0?510:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
    using(var dc=visual.RenderOpen()){dc.DrawRectangle(B(bg),null,new Rect(size));}

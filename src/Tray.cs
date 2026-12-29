@@ -20,7 +20,7 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="HOP/01 2.2",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="HOP/01 2.3",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть HOP/01",null,(s,e)=>Restore());
@@ -87,15 +87,33 @@ internal partial class MainWindow{
    return profiles==0?"Нет данных":off==0?"Включён":"Есть отключённый профиль";
   }catch{return "Нет данных";}finally{if(policy!=null)System.Runtime.InteropServices.Marshal.ReleaseComObject(policy);}
  }
+ const string Releases="https://github.com/Elae7/Pulse/releases/latest";
+ static string WebCheck(bool update){
+  var sw=System.Diagnostics.Stopwatch.StartNew();
+  try{
+   var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="HOP01/2.3";
+   using(var response=(HttpWebResponse)request.GetResponse()){
+    if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
+    var target=response.Headers["Location"];
+    Version latest;
+    if(target!=null&&Version.TryParse(target.Substring(target.LastIndexOf('/')+1).TrimStart('v'),out latest)){
+     var current=typeof(MainWindow).Assembly.GetName().Version;
+     return latest>current?"Доступна версия "+latest+"   ·   Открой релизы":"Новых версий нет   ·   GitHub "+latest;
+    }
+   }
+  }catch(WebException){}catch(System.IO.IOException){}
+  return update?"Версию проверить не удалось. Открой релизы.":"HTTPS  ·  Нет ответа от example.org. Попробуй позже.";
+ }
  void Tools(){
   StackPanel p;var w=Popup("Проверка подключения",out p);
   p.Children.Add(Pair("Брандмауэр Windows",Firewall()));
   p.Children.Add(Desc("Проверяются активные профили Windows. Состояние сторонних средств защиты здесь не учитывается."));
-  p.Children.Add(T("DNS  ·  example.org",16,fg,true));
+  p.Children.Add(T("Интернет  /  example.org",16,fg,true));
   var result=Desc(dnsResult);p.Children.Add(result);
-  Button test=null;test=Btn("Проверить DNS",async ()=>{
+  Button web=null,test=null;test=Btn("Проверить DNS",async ()=>{
    if(dnsRunning)return;
-   dnsRunning=true;test.IsEnabled=false;var id=now==null?"":now.Id;
+   dnsRunning=true;web.IsEnabled=false;test.IsEnabled=false;var id=now==null?"":now.Id;
    result.Text="Проверяю…";
    try{
     var sw=System.Diagnostics.Stopwatch.StartNew();
@@ -105,10 +123,14 @@ internal partial class MainWindow{
    }catch{dnsResult="Не удалось разрешить имя";}
    if(now==null||id!=now.Id)dnsResult="Подключение изменилось. Повторите проверку.";
    else Note("Проверка DNS",dnsResult);
-   result.Text=dnsResult;dnsRunning=false;test.IsEnabled=true;
+   result.Text=dnsResult;dnsRunning=false;web.IsEnabled=true;test.IsEnabled=true;
   },true);
-  p.Children.Add(test);
-  p.Children.Add(Desc("Запрос через системный DNS только по кнопке. Ответ может прийти из кэша. Сайт не открывается."));
+  web=Btn("Проверить HTTPS",async ()=>{
+   web.IsEnabled=false;test.IsEnabled=false;result.Text="Проверяю example.org…";
+   result.Text=await Task.Run(()=>WebCheck(false));web.IsEnabled=true;test.IsEnabled=true;
+  });
+  p.Children.Add(Line(test,web));
+  p.Children.Add(Desc("DNS проверяет имя сайта, HTTPS — отклик сайта через Windows. Обе проверки запускаются вручную."));
   p.Children.Add(Btn(notify?"Уведомления включены":"Уведомления выключены",()=>{notify=!notify;Persist();if(tray!=null)((Forms.ToolStripMenuItem)tray.ContextMenuStrip.Items[2]).Checked=notify;w.Close();},notify));
   w.ShowDialog();
  }

@@ -9,17 +9,22 @@
 <body>
 <header><nav>
 <a href="#" class="brand"><img src="mark.svg" width="31" height="31" alt="">HOP/01</a>
-<div class="links"><a href="#demo">Демо</a><a href="#inside">Интерфейс</a><a href="#faq">FAQ</a></div>
+<div class="links"><a href="#demo">Демо</a><a href="#plans">Тарифы</a><a href="#faq">FAQ</a></div>
 <div class="links"><button id="dev" aria-label="Режим разработчика" aria-pressed="false" title="Dev Mode · /">/</button><a class="git" href="https://github.com/Elae7/Pulse">GitHub ↗</a></div>
 </nav></header>
 <main>
 <div class="jp" lang="ja" aria-hidden="true">最初の一歩</div><div class="jp end" lang="ja" aria-hidden="true">接続の記録</div>
 <section class="hero">
-<div class="release"><i></i> HOP/01　<span>v2.2.0</span></div>
-<h1>Почему <em>лагает?</em></h1>
-<p>Проверь пинг до роутера, трафик ПК и сигнал Wi-Fi в одном окне.</p>
-<a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.2.0/HOP01.exe"><svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg> Скачать для Windows <span>↓</span></a>
-<small>89 КБ　·　Без установки</small>
+<div class="release"><i></i> NETWORK MONITOR　<span>v2.3.0</span></div>
+<div class="stage">
+<svg id="ribbon" viewBox="0 0 1200 370" aria-hidden="true"><defs><linearGradient id="film"><stop stop-color="#98ffda"/><stop offset=".34" stop-color="#69aeff"/><stop offset=".67" stop-color="#b39aff"/><stop offset="1" stop-color="#ff97bf"/></linearGradient></defs></svg>
+<h1>HOP<span>/</span>01<u></u><u></u><u></u><u></u></h1>
+<div class="modes" aria-label="Цвет волны"><button aria-label="Спектр" aria-pressed="true"></button><button aria-label="Мята" aria-pressed="false"></button><button aria-label="Сирень" aria-pressed="false"></button></div>
+</div>
+<p>Пинг, трафик и Wi-Fi в одном окне.</p>
+<div class="cta"><a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.3.0/HOP01.exe"><svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg> Скачать для Windows <span>↓</span></a>
+<a class="try" href="#demo">▷　Демо</a></div>
+<small>94 КБ　/　Без установки　/　Бесплатно</small>
 </section>
 <section class="studio" id="demo" aria-label="Демонстрация на примере данных">
 <button class="cat" id="cat" aria-label="Кот в очках. Включить или выключить секретный режим" title="にゃん？"><img src="neko.svg" alt="" width="90" height="84"></button>
@@ -30,22 +35,27 @@
 <div class="bar"><span id="axis">ПК → РОУТЕР · мс</span><time id="stamp"></time></div>
 <div class="timeline"><canvas id="wave" aria-hidden="true"></canvas><input id="pos" aria-label="Момент измерения" min="0" max="60" type="range" value="38"></div>
 <div class="bar bottom"><button id="prev" aria-label="Назад на секунду">◀</button><button id="play" aria-label="Воспроизвести демо">▶</button><button id="next" aria-label="Вперёд на секунду">▶</button><button id="peak">К пику ↗</button></div>
-</div><div class="inspect"><div id="caption">ДО ШЛЮЗА</div><div class="reading"><strong id="val">245</strong> <span id="unit">мс</span></div><div id="state"></div><div class="pair">Загрузка <b id="down"></b></div><div class="pair">Отдача <b id="up"></b></div><div class="pair">Wi-Fi <b id="wifi"></b></div></div></div>
+</div><div class="inspect"><div id="caption">ДО РОУТЕРА</div><div class="reading"><strong id="val">245</strong> <span id="unit">мс</span></div><div id="state"></div><div class="pair">Загрузка <b id="down"></b></div><div class="pair">Отдача <b id="up"></b></div><div class="pair">Wi-Fi <b id="wifi"></b></div></div></div>
 </section>
 <p class="hint" id="hint">Потяни маркер, чтобы сравнить замеры. На графике — пример данных.</p>
+<section id="plans" aria-label="Тарифы">
+<article><header><h2>Free</h2><b>0 ₽</b></header><p>Все инструменты 2.3, история за неделю, мини-виджет и отчёты.</p><a id="free" href="https://github.com/Elae7/Pulse/releases/download/v2.3.0/HOP01.exe">Скачать бесплатно ↓</a></article>
+<article><header><h2>Pro</h2><b>490 ₽ навсегда</b></header><p>В планах — 90 дней истории, сравнение периодов и свои правила оповещений.</p><small>Скоро　/　Продажи ещё не открыты</small></article>
+</section>
 <div class="bento" id="inside">
 <section class="tour"><h2>Внутри HOP/01</h2>
 <div class="views"><button data-img="dark" aria-pressed="true">Обзор</button><button data-img="map" aria-pressed="false">Карта</button><button data-img="week" aria-pressed="false">Неделя</button><button data-img="mini" aria-pressed="false">Виджет</button><button data-img="light" aria-pressed="false">Светлая</button></div>
-<button id="zoom" aria-label="Увеличить снимок"><img id="screen" src="dark.png" alt="Обзор HOP/01"></button></section>
+<button id="zoom" aria-label="Увеличить снимок"><img id="screen" src="ping.png" alt="Обзор HOP/01"></button></section>
 <section class="notes"><div class="bar"><h2>Записки из кода</h2><span lang="ja">ひみつ</span></div>
 <div id="cells" role="group" aria-label="Сетка заметок. Используй стрелки и Enter"></div>
 <p id="note" aria-live="polite">Здесь спрятался кот. Найди клетку с точкой.</p></section>
 <section id="faq"><h2>Перед запуском</h2>
+
 <details><summary>Что измеряет HOP/01?</summary><p>Пинг до домашнего роутера, сигнал Wi-Fi и обмен данными на этом ПК. Для сравнения расхода всех устройств нужны счётчики роутера.</p></details>
-<details><summary>Как запустить и проверить EXE?</summary><p>Закрой прежнюю версию через значок у часов. Для запуска нужны Windows 10/11, .NET Framework 4.8 и IPv4 со шлюзом. У файла нет цифровой подписи. Сравни <code>Get-FileHash .\HOP01.exe</code> с <a href="https://github.com/Elae7/Pulse/releases/download/v2.2.0/SHA256SUMS.txt">SHA-256 релиза</a>.</p></details>
-<details><summary>Куда уходят данные?</summary><p>История хранится на ПК семь дней. Приложение проверяет задержку до частного шлюза. Запрос DNS для example.org запускается вручную.</p></details>
+<details><summary>Как запустить и проверить EXE?</summary><p>Закрой прежнюю версию через значок у часов. Для запуска нужны Windows 10/11, .NET Framework 4.8 и IPv4 со шлюзом. У файла нет цифровой подписи. Сравни <code>Get-FileHash .\HOP01.exe</code> с <a href="https://github.com/Elae7/Pulse/releases/download/v2.3.0/SHA256SUMS.txt">SHA-256 релиза</a>.</p></details>
+<details><summary>Куда уходят данные?</summary><p>История хранится на ПК семь дней. Приложение проверяет задержку до частного шлюза. Только по кнопке выполняются проверки DNS и HTTPS для example.org и запрос версии на GitHub.</p></details>
 </section></div></main>
-<footer><span>HOP/01　© Elae7</span><a href="https://github.com/Elae7/Pulse/releases/tag/v2.2.0">Релиз 2.2 ↗</a><a href="https://github.com/Elae7/Pulse/issues">Обратная связь ↗</a></footer>
+<footer><span>HOP/01　© Elae7</span><a href="https://github.com/Elae7/Pulse/releases/tag/v2.3.0">Релиз 2.3 ↗</a><a href="https://github.com/Elae7/Pulse/issues">Обратная связь ↗</a></footer>
 <dialog id="modal" aria-label="Просмотр"><form method="dialog"><button aria-label="Закрыть">×</button></form><img id="full" alt=""><a id="gift" href="neko.svg" download="HOP01-neko.svg">Забрать стикер ↓</a></dialog>
 <div id="sakura" aria-hidden="true"></div>
 </body></html>

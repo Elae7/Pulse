@@ -29,18 +29,25 @@ internal partial class MainWindow {
   p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
   p.Children.Add(Btn("Брандмауэр, DNS и уведомления",()=>{w.Close();Tools();}));
   if(now!=null)p.Children.Add(Btn("Сведения об адаптере",()=>{w.Close();Info();}));
+  p.Children.Add(Btn("Тарифы и обновления",()=>{w.Close();Pro();}));
   w.ShowDialog();
  }
  void Pro(){
-  StackPanel p;var w=Popup("HOP/01 Pro",out p);
-  p.Children.Add(Desc("Концепция. Все текущие функции доступны бесплатно."));
-  Plan(p,"Подписка Pro","История за 90 дней, сравнение периодов и свои правила оповещений.");
-  Plan(p,"Разовые пакеты","Облачные проверки доступности из нескольких регионов. Оплата за проверку.");
-  Plan(p,"Lifetime","Разовая лицензия на локальные функции Pro для тех, кому не нужны облачные проверки.");
-  Plan(p,"Команды","Общий обзор по компьютерам, роли и экспорт для поддержки.");
-  var upgrade=Btn("Перейти на Pro",()=>{},true,"Оплата пока не подключена");
-  upgrade.IsEnabled=false;p.Children.Add(upgrade);
-  p.Children.Add(Desc("Продажи ещё не открыты."));w.ShowDialog();
+  StackPanel p;var w=Popup("HOP/01   /   Тарифы",out p);
+  p.Children.Add(Desc("Версия 2.3   ·   Без регистрации и списаний"));
+  Plan(p,"Free    /    0 ₽    ·    Текущий тариф","Все функции версии 2.3. Графики, карта, виджет, история за неделю и отчёты.");
+  Plan(p,"Pro    /    490 ₽ навсегда    ·    В планах","Одна покупка. Планируем историю за 90 дней, сравнение периодов и свои правила оповещений. Продажи ещё не открыты.");
+  var status=Desc("Проверка версии на GitHub запускается вручную.");
+  Button check=null;
+  check=Btn("Проверить обновления",async ()=>{
+   check.IsEnabled=false;status.Text="Проверяю GitHub…";
+   status.Text=await System.Threading.Tasks.Task.Run(()=>WebCheck(true));check.IsEnabled=true;
+  },true);
+  p.Children.Add(Line(check,Btn("Релизы ↗",()=>{
+   try{System.Diagnostics.Process.Start(Releases);}
+   catch{status.Text=Releases;}
+  })));
+  p.Children.Add(status);w.ShowDialog();
  }
  void Plan(StackPanel list,string title,string text){
   list.Children.Add(T(title,15,fg,true));list.Children.Add(Desc(text));
