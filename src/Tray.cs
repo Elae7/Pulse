@@ -20,7 +20,7 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="RILO 2.3.1",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="RILO Lux 2.4.0",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть RILO",null,(s,e)=>Restore());
@@ -92,7 +92,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="RILO/2.3";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="RILO/2.4";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

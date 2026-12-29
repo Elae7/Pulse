@@ -21,7 +21,7 @@ internal partial class MainWindow{
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   foreach(string screen in new[]{"dark","light","map","week","mini","ping"}){
    page=screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
-   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0?510:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
+   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0?528:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
    using(var dc=visual.RenderOpen()){dc.DrawRectangle(B(bg),null,new Rect(size));}
@@ -47,6 +47,15 @@ internal partial class MainWindow{
   hours[HourKey(DateTime.Now)]=new Hour();
   TrimWeek();if(hours.Count!=1)return 15;
   if(MiniBody()==null)return 16;
+  var slowWave=new Signal(245,false,0);
+  var fastWave=new Signal(9,true,0);
+  if(!fastWave.Connected||slowWave.Period<=fastWave.Period||new Signal(double.NaN,false,0).Connected)return 17;
+  slowWave.Measure(new Size(400,46));slowWave.Arrange(new Rect(0,0,400,46));
+  slowWave.Move(.5);
+  var marker=(TranslateTransform)slowWave.Children[0].RenderTransform;
+  if(marker.X<390)return 18;
+  slowWave.Move(1);
+  if(marker.X>0)return 19;
   return 0;
  }
  int Check(string file){

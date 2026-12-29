@@ -44,6 +44,7 @@ const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1})
 function render(){
  const {ctx:c,w,h}=canvas('wave')
  const t=+range.value,d=samples[t],ms=d.ping
+ document.querySelector('.stage').dataset.ping=ms
  const time=i=>i===60?'19:42:00':'19:41:'+String(i).padStart(2,'0')
  $('stamp').textContent=time(t)
  $('axis').textContent=ping?'ПК → РОУТЕР · мс':'↓ Загрузка   ↑ Отдача · Мбит/с'
@@ -182,7 +183,7 @@ function toggleDev(){
 $('cat').onclick=toggleDev
 $('dev').onclick=toggleDev
 document.addEventListener('keydown',event=>{
- if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||$('modal').open)return
+ if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||$('modal').open||$('offer').open)return
  if(event.key==='/'||event.code==='Slash'){
   event.preventDefault()
   toggleDev()
@@ -236,45 +237,12 @@ for(let i=0;i<110;i++){
  }
  cells.append(cell)
 }
-if(location.hash==='#check')$('check').open=true
-
-// Two layers of paths are calculated once. Only their transforms animate.
-const stage=document.querySelector('.stage')
-const ribbon=$('ribbon')
-const svgNode=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
-for(let layer=0;layer<2;layer++){
- const group=svgNode('g')
- group.setAttribute('fill','none')
- group.setAttribute('stroke','url(#film)')
- for(let i=0;i<25;i++){
-  const path=svgNode('path'),k=i/24
-  const side=layer?1:-1
-  const line=`M -60 ${185+side*(42+80*k)}
-   C 130 ${185+side*(50-100*k)} 202 ${185+side*(285-125*k)} 357 ${185+side*(80-95*k)}
-   S 480 ${185-side*48} 600 185
-   C 757 185 757 ${185-side*(260-200*k)} 895 ${185-side*(113-75*k)}
-   S 1050 ${185+side*(110-150*k)} 1260 ${185-side*(85-95*k)}`
-  path.setAttribute('d',line)
-  path.setAttribute('stroke-opacity',layer?'.15':'.36')
-  path.setAttribute('stroke-width',layer?'.85':'1.4')
-  group.append(path)
- }
- ribbon.append(group)
+$('launch').onclick=()=>{
+ if(!timer){range.value=28;$('play').click();render()}
 }
-stage.onpointermove=e=>{
- if(e.pointerType!=='mouse'||reduced.matches)return
- const r=stage.getBoundingClientRect()
- ribbon.style.setProperty('--x',((e.clientX-r.left)/r.width-.5)*35+'px')
- ribbon.style.setProperty('--y',((e.clientY-r.top)/r.height-.5)*32+'px')
-}
-stage.onpointerleave=()=>{ribbon.style.removeProperty('--x');ribbon.style.removeProperty('--y')}
-const colors=document.querySelectorAll('.modes button')
-colors.forEach((button,i)=>button.onclick=()=>{
- colors.forEach(b=>b.setAttribute('aria-pressed',b===button))
- ribbon.querySelectorAll('g').forEach(g=>g.setAttribute('stroke',['url(#film)','#39bfa7','#9861e8'][i]))
-})
-
-if(location.protocol==='file:'){
+$('proInfo').onclick=()=>{pause();$('offer').showModal()}
+$('offer').querySelector('.back').onclick=()=>$('demo').scrollIntoView({block:'center'})
+if(location.protocol==='file:'&&!document.body.hasAttribute('data-preview')){
  for(const link of document.querySelectorAll('a[href*="/releases/download/"]')){
   link.href='../dist/'+link.href.split('/').pop()
   link.download=link.href.split('/').pop()

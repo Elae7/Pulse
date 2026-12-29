@@ -38,7 +38,8 @@ internal partial class MainWindow {
  UIElement Header(){
   var logo=Mark();
   var name=T("RILO",20,fg,true);name.Margin=new Thickness(9,0,20,0);
-  var left=Line(logo,name,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
+  var lux=T("LUX",11,blue,true);lux.Margin=new Thickness(-12,0,14,0);
+  var left=Line(logo,name,lux,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
   var controls=Line(IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
    IconBtn("widget","Мини-виджет",ToggleMini),
    Btn("Free",Pro,true,"Тарифы и обновления"),IconBtn("settings","Оформление и действия",More));
@@ -52,10 +53,21 @@ internal partial class MainWindow {
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
   var clock=T(now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
-  var row=Between(T(status,13,now==null?amber:sub),clock);
-  var outer=new Grid{Height=34,Margin=M(0,9),ClipToBounds=true};
+  signal=null;
+  Grid row;
+  if(page==0&&now!=null){
+   signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
+   signal.IsVisibleChanged+=delegate{SyncSignal();};
+   signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
+   var left=Line(T(now.Wifi?"Wi-Fi":"Ethernet",14,fg,true),T("   /   ПК",12,sub));
+   var right=Line(T("Роутер     ",12,sub),clock);
+   signal.Margin=new Thickness(16,3,16,3);
+   row=Columns(new[]{-1.0,1,-1},left,signal,right);
+   left.ToolTip=status;
+  }else{row=Between(T(status,13,now==null?amber:sub),clock);SyncSignal();}
+  var outer=new Grid{Height=signal==null?34:52,Margin=M(0,9),ClipToBounds=true};
   outer.Children.Add(new Border{CornerRadius=new CornerRadius(9),Background=B(card)});
-  outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.35:winter?1:.36});
+  if(winter)outer.Children.Add(new Aurora{Stars=true,Opacity=light?.22:.36});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }

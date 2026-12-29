@@ -13,9 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using System.Reflection;
-[assembly:AssemblyTitle("RILO")]
+[assembly:AssemblyTitle("RILO Lux")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.3.1.0")]
+[assembly:AssemblyVersion("2.4.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -32,6 +32,8 @@ internal partial class MainWindow:Window {
  string bg,card,fg,sub,edge,tint,purple,blue,green,amber;
  readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseDesktop","options.txt");
  [STAThread] public static int Main(string[] args){
+  // This small dashboard only animates one marker. Avoid a persistent GPU surface.
+  RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
   var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
   var window=new MainWindow();
   if(args.Length==1&&args[0]=="--self-test")return window.SelfTest();
@@ -44,8 +46,9 @@ internal partial class MainWindow:Window {
   }return 0;
  }
  MainWindow(){
-  Title="RILO   /   2.3.1";FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(572,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
+  SetupSignal();
+  Title="RILO Lux   /   2.4.0";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(594,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("winter="))winter=line=="winter=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
