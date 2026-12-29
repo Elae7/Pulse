@@ -1,0 +1,108 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace Pulse {
+internal class Device {
+ public string Ip,Mac,Name,Status;
+ public bool Cached;
+ public Device(string ip,string mac,string name,string status,bool cached=false){Ip=ip;Mac=mac;Name=name;Status=status;Cached=cached;}
+}
+internal class Sample {
+ public DateTime At=DateTime.Now;
+ public string Ip,Gateway,Mask,Adapter,Dns,Id,Mac;
+ public bool Wifi,Probe;
+ public long Rx,Tx,Link;
+ public double Down=double.NaN,Up=double.NaN,Ping=double.NaN,Signal=double.NaN;
+ public List<Device> Devices=new List<Device>();
+ public void Rates(Sample old){
+  if(old==null||old.Id!=Id)return;
+  double dt=(At-old.At).TotalSeconds;
+  if(dt<=0||dt>15)return;
+  if(Rx>=old.Rx)Down=(Rx-old.Rx)*8e-6/dt;
+  if(Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
+ }
+}
+internal static class Network {
+ [DllImport("iphlpapi.dll")] static extern int GetIpNetTable(IntPtr table,ref int length,bool sort);
+ [DllImport("iphlpapi.dll")] static extern int GetBestInterface(uint address,out int index);
+ [DllImport("wlanapi.dll")] static extern int WlanOpenHandle(uint ver,IntPtr unused,out uint actual,out IntPtr handle);
+ [DllImport("wlanapi.dll")] static extern int WlanQueryInterface(IntPtr handle,ref Guid id,int opcode,IntPtr unused,out int size,out IntPtr data,IntPtr type);
+ [DllImport("wlanapi.dll")] static extern void WlanFreeMemory(IntPtr data);
+ [DllImport("wlanapi.dll")] static extern int WlanCloseHandle(IntPtr handle,IntPtr unused);
+ static double Signal(string adapter){
+  IntPtr handle=IntPtr.Zero,ptr=IntPtr.Zero;
+  try{
+   Guid id=new Guid(adapter);uint ver;int size;
+   if(WlanOpenHandle(2,IntPtr.Zero,out ver,out handle)==0&&WlanQueryInterface(handle,ref id,7,IntPtr.Zero,out size,out ptr,IntPtr.Zero)==0&&size>=584){
+    int q=Marshal.ReadInt32(ptr,576);
+    if(q>=0&&q<=100)return q;
+   }
+  }catch(Exception){}finally{if(ptr!=IntPtr.Zero)WlanFreeMemory(ptr);if(handle!=IntPtr.Zero)WlanCloseHandle(handle,IntPtr.Zero);}
+  return double.NaN;
+ }
+ static string Mac(byte[] bytes){return BitConverter.ToString(bytes).Replace('-',':');}
+ static List<Device> Neighbors(int index,Sample s) {
+  var rows=new List<Device>();int len=0;
+  GetIpNetTable(IntPtr.Zero,ref len,true);
+  if(len<4||len>16000000)return rows;
+  IntPtr buf=Marshal.AllocHGlobal(len);
+  try{
+   if(GetIpNetTable(buf,ref len,true)!=0)return rows;
+   int count=Math.Min(Marshal.ReadInt32(buf),(len-4)/24);
+   for(int i=0;i<count;i++){
+    var p=IntPtr.Add(buf,4+i*24);
+    if(Marshal.ReadInt32(p)!=index||Marshal.ReadInt32(p,4)!=6||Marshal.ReadInt32(p,20)<3)continue;
+    byte[] b=new byte[6];Marshal.Copy(IntPtr.Add(p,8),b,0,6);
+    if((b[0]&1)!=0||b.All(v=>v==0))continue;
+    string ip=new IPAddress((long)(uint)Marshal.ReadInt32(p,16)).ToString();
+    if(ip==s.Ip)continue;
+    bool gateway=ip==s.Gateway;
+    rows.Add(new Device(ip,Mac(b),gateway?"Шлюз":"Без имени",gateway&&!double.IsNaN(s.Ping)?"Отвечает":"В кэше",!gateway||double.IsNaN(s.Ping)));
+   }
+  }finally{Marshal.FreeHGlobal(buf);}
+  return rows;
+ }
+ static bool Local(IPAddress ip){
+  var b=ip.GetAddressBytes();
+  return b[0]==10||(b[0]==192&&b[1]==168)||(b[0]==172&&b[1]>=16&&b[1]<=31);
+ }
+ public static Sample Read(string preferred){
+  // Windows routes are queried locally. This address is never contacted.
+  int best;if(GetBestInterface(0x01010101,out best)!=0)best=-1;
+  var candidates=new List<Tuple<NetworkInterface,int,UnicastIPAddressInformation,IPAddress>>();
+  foreach(var n in NetworkInterface.GetAllNetworkInterfaces()){
+   try{
+    if(n.OperationalStatus!=OperationalStatus.Up||!(n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211||n.NetworkInterfaceType==NetworkInterfaceType.Ethernet||n.NetworkInterfaceType==NetworkInterfaceType.GigabitEthernet))continue;
+    var prop=n.GetIPProperties();
+    var ip=prop.UnicastAddresses.FirstOrDefault(x=>x.Address.AddressFamily==AddressFamily.InterNetwork);
+    var gw=prop.GatewayAddresses.FirstOrDefault(x=>x.Address.AddressFamily==AddressFamily.InterNetwork);
+    if(ip==null||gw==null)continue;
+    candidates.Add(Tuple.Create(n,prop.GetIPv4Properties().Index,ip,gw.Address));
+   }catch(NetworkInformationException){}
+  }
+  if(candidates.Count==0)return null;
+  var chosen=candidates.OrderByDescending(c=>c.Item1.Id==preferred).ThenByDescending(c=>c.Item2==best).ThenByDescending(c=>c.Item1.NetworkInterfaceType==NetworkInterfaceType.Wireless80211).First();
+  var a=chosen.Item1;var gateway=chosen.Item4;
+  var s=new Sample{Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
+  var stats=a.GetIPStatistics();s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
+  s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
+  if(s.Wifi)s.Signal=Signal(a.Id);
+  if(Local(gateway)){
+   s.Probe=true;
+   try{using(var ping=new Ping()){var r=ping.Send(gateway,1100);if(r.Status==IPStatus.Success)s.Ping=r.RoundtripTime;}}catch(PingException){}
+  }
+  s.Devices=Neighbors(chosen.Item2,s);
+  var router=s.Devices.FirstOrDefault(x=>x.Ip==s.Gateway);
+  if(router==null)s.Devices.Insert(0,new Device(s.Gateway,"—","Шлюз",double.IsNaN(s.Ping)?"Нет данных":"Отвечает",double.IsNaN(s.Ping)));
+  s.Devices.Insert(0,new Device(s.Ip,s.Mac,"Этот компьютер","Адаптер"));
+  s.Id=a.Id+"|"+s.Ip+"|"+s.Gateway+"|"+(router==null?"":router.Mac);
+  return s;
+ }
+}
+}

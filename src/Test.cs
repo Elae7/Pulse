@@ -1,0 +1,61 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+namespace Pulse{
+internal partial class MainWindow{
+ int Preview(string dir){
+  Directory.CreateDirectory(dir);labels.Clear();minutes=5;
+  var start=new DateTime(2026,1,1,15,37,0);
+  for(int j=0;j<=75;j++){
+   now=new Sample{At=start.AddSeconds(4*j),Ip="192.0.2.18",Gateway="192.0.2.1",Adapter="Пример данных",Wifi=true,Probe=true,Link=300,Down=6+3*Math.Sin(j/3.0)+22*Math.Pow(Math.Sin(j/8.0),8)+24*Math.Pow(Math.Sin(j/5.3),16)+j%4,Up=1.6+5*Math.Pow(Math.Sin(j/3.0),8)+j%3,Ping=14+Math.Round(5*Math.Sin(j*.9))+j%3,Signal=81+j%6};
+   history.Add(now);
+  }
+  now.Devices.Add(new Device(now.Ip,"02:00:00:00:00:01","Этот компьютер","Адаптер"));
+  now.Devices.Add(new Device(now.Gateway,"02:00:00:00:00:02","Шлюз","Отвечает"));
+  now.Devices.Add(new Device("192.0.2.24","02:00:00:00:00:03","Телевизор","В кэше",true));
+  now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
+  for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
+  for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
+  foreach(string screen in new[]{"dark","light","map","week","mini"}){
+   page=screen=="map"?3:screen=="week"?4:0;light=screen=="light";Draw();
+   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(1160,890);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
+   var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){dc.DrawRectangle(B(bg),null,new Rect(size));}
+   bmp.Render(visual);bmp.Render(el);
+   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+   using(var file=File.Create(Path.Combine(dir,screen+".png")))png.Save(file);
+  }return 0;
+ }
+ int SelfTest(){
+  var start=new Sample{At=DateTime.Now,Id="A",Rx=200,Tx=500};
+  var next=new Sample{At=start.At.AddSeconds(4),Id="A",Rx=500200,Tx=10};
+  next.Rates(start);
+  if(next.Down!=1||!double.IsNaN(next.Up))return 11;
+  var changed=new Sample{At=next.At.AddSeconds(4),Id="B",Rx=700200};
+  changed.Rates(next);if(!double.IsNaN(changed.Down))return 12;
+  if(Cell("=x")!="\"'=x\"")return 13;
+  now=new Sample{Ip="192.0.2.1",Gateway="192.0.2.2",Mac="02:00:00:00:00:01",Adapter="Example"};
+  history.Add(now);string text=Summary();
+  if(text.Contains(now.Ip)||text.Contains(now.Gateway)||text.Contains(now.Mac)||text.Contains(now.Adapter))return 14;
+  now.Devices.Add(new Device(now.Ip,now.Mac,"ПК","Тест"));now.Devices.Add(new Device(now.Gateway,"—","Шлюз","Тест"));
+  for(page=0;page<=4;page++)Draw();
+  hours[HourKey(DateTime.Today.AddDays(-7))]=new Hour();
+  hours[HourKey(DateTime.Now)]=new Hour();
+  TrimWeek();if(hours.Count!=1)return 15;
+  if(MiniBody()==null)return 16;
+  return 0;
+ }
+ int Check(string file){
+  var old=new Sample{At=DateTime.Now,Id="A",Rx=0};var next=new Sample{At=old.At.AddSeconds(4),Id="A",Rx=500000};next.Rates(old);
+  if(next.Down!=1||Cell("=x")!="\"'=x\"")return 2;
+  Sample s=Network.Read("");if(s==null)return 3;
+  history.Add(s);now=s;Draw();page=1;Draw();page=2;Draw();
+  if(Summary().Contains(s.Ip)||Summary().Contains(s.Gateway))return 4;
+  File.WriteAllText(file,"OK | rows="+s.Devices.Count+" | "+Summary()+" | Firewall: "+Firewall());return 0;
+ }
+}
+}

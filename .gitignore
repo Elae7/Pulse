@@ -1,0 +1,6 @@
+﻿dist/
+*.user
+*.csv
+.vs/
+Thumbs.db
+Desktop.ini

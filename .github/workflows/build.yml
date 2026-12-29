@@ -1,0 +1,22 @@
+name: Build Pulse
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        shell: pwsh
+        run: .\build.ps1
+      - name: Offline checks
+        shell: pwsh
+        run: .\test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Windows
+          path: |
+            dist/Pulse.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

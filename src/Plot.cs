@@ -1,0 +1,60 @@
+﻿using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Globalization;
+namespace Pulse {
+internal class Plot:FrameworkElement {
+ double[] a,b;Brush first,second,muted,grid;
+ public DateTime[] Times;
+ static Brush BrushOf(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
+ public Plot(double[] a,double[] b,string one,string two,string sub,string edge){
+  this.a=a;this.b=b;first=BrushOf(one);second=BrushOf(two);muted=BrushOf(sub);grid=BrushOf(edge);
+  if(b!=null)MouseMove+=(o,e)=>{
+   if(a.Length==0)return;
+   int i=Math.Max(0,Math.Min(a.Length-1,(int)Math.Round((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-53)*(a.Length-1))));
+   ToolTip=Times[i].ToString("HH:mm:ss")+"    ↓ "+F(a[i])+"    ↑ "+F(b[i])+" Мбит/с";
+  };
+ }
+ static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##");}
+ void Text(DrawingContext dc,string label,double x,double y){
+  dc.DrawText(new FormattedText(label,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,muted,VisualTreeHelper.GetDpi(this).PixelsPerDip),new Point(x,y));
+ }
+ protected override void OnRender(DrawingContext dc){
+  if(ActualWidth<55||ActualHeight<12)return;
+  bool full=b!=null;double left=full?43:2,top=full?10:3,h=ActualHeight-top-(full?26:3),width=ActualWidth-left-(full?11:3);
+  dc.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
+  var vals=a.Concat(b??new double[0]).Where(x=>!double.IsNaN(x)).ToList();
+  double max=vals.Count==0?1:Math.Max(.05,vals.Max()),step=Math.Pow(10,Math.Floor(Math.Log10(max)));
+  max=Math.Ceiling(max/step*2)*step/2;
+  if(full){
+   for(int j=0;j<=4;j++){double y=top+h*(1-j/4.0);dc.DrawLine(new Pen(grid,1){DashStyle=DashStyles.Dash},new Point(left,y),new Point(left+width,y));Text(dc,F(max*j/4),0,y-7);}
+   int count=Math.Min(a.Length-1,4);
+   for(int j=0;j<=count&&count>0;j++){int k=(int)Math.Round(j*(a.Length-1.0)/count);Text(dc,Times[k].ToString("HH:mm:ss"),left-36+width*k/(a.Length-1),top+h+9);}
+   if(vals.Count==0)Text(dc,"Скорость появится после второго замера",left+12,top+h*.35);
+  }
+  foreach(var series in full?new[]{a,b}:new[]{a}){
+   var ink=(SolidColorBrush)(series==a?first:second);
+   Color c=ink.Color;
+   var fill=new LinearGradientBrush(Color.FromArgb(74,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
+   int pos=0;
+   while(pos<series.Length){
+    if(double.IsNaN(series[pos])){pos++;continue;}
+    var pts=new System.Collections.Generic.List<Point>();
+    while(pos<series.Length&&!double.IsNaN(series[pos])){
+     pts.Add(new Point(left+width*pos/Math.Max(1,series.Length-1),top+h*(1-series[pos]/max)));pos++;
+    }
+    var line=new PathFigure{StartPoint=pts[0],IsClosed=false};
+    for(int k=1;k<pts.Count;k++){
+     var p=pts[k-1];var q=pts[k];double mid=(p.X+q.X)/2;
+     line.Segments.Add(new BezierSegment(new Point(mid,p.Y),new Point(mid,q.Y),q,true));
+    }
+    var area=line.Clone();area.Segments.Add(new LineSegment(new Point(pts.Last().X,top+h),false));area.Segments.Add(new LineSegment(new Point(pts[0].X,top+h),false));area.IsClosed=true;
+    dc.DrawGeometry(fill,null,new PathGeometry(new[]{area}));
+    dc.DrawGeometry(null,new Pen(ink,full?2.3:1.6),new PathGeometry(new[]{line}));
+    if(pos==series.Length)dc.DrawEllipse(ink,null,pts.Last(),full?3:2,full?3:2);
+   }
+  }
+ }
+}
+}
