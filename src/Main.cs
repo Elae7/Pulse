@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("HOP/01")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.1.0.0")]
+[assembly:AssemblyVersion("2.2.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -44,15 +44,15 @@ internal partial class MainWindow:Window {
   }return 0;
  }
  MainWindow(){
-  Title="HOP/01   ·   Winter Edition   /   2.1";FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  Width=Math.Min(1160,SystemParameters.WorkArea.Width*.94);Height=Math.Min(856,SystemParameters.WorkArea.Height*.94);MinWidth=860;MinHeight=570;
+  Title="HOP/01   ·   Compact   /   2.2";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(690,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("winter="))winter=line=="winter=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
   timer.Tick+=delegate{SampleNow();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();};
-  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
+  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is Button)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
   Draw();
  }
  void Persist(){
@@ -84,6 +84,7 @@ internal partial class MainWindow:Window {
    CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
   }
   RefreshTray();if(!IsVisible)return;
+
   if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
   else UpdateRows();
  }
@@ -100,7 +101,7 @@ internal partial class MainWindow:Window {
   for(int j=0;j<elements.Length;j++){Grid.SetColumn(elements[j],j);g.Children.Add(elements[j]);}return g;
  }
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
- Border PanelBox(UIElement el,int pad=18){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
+ Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
  Button Btn(string label,Action act,bool active=false,string hint=null){
   var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
   var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(8));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
@@ -111,10 +112,15 @@ internal partial class MainWindow:Window {
   b.Click+=delegate{act();};return b;
  }
  void Navigate(int n){page=n;Draw();view.ScrollToTop();}
+ Plot currentPlot;
+ string lastDrawnNetwork;
  void Draw(){
+  var focusedPlot=Keyboard.FocusedElement as Plot;
+  bool restoreMarker=focusedPlot!=null&&now!=null&&lastDrawnNetwork==now.Id;
+  lastDrawnNetwork=now==null?null:now.Id;
   Palette();
   Background=B(bg);double scroll=view==null?0:view.VerticalOffset;
-  var root=new DockPanel{Margin=new Thickness(26,18,26,16)};
+  var root=new DockPanel{Margin=new Thickness(17,12,17,12)};
   root.Children.Add(Header());
   body=new StackPanel{Margin=new Thickness(0,0,5,0)};box=null;
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
@@ -122,13 +128,17 @@ internal partial class MainWindow:Window {
   body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
   if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null)Inventory();
+  if(restoreMarker&&page==0&&currentPlot!=null){
+   currentPlot.RestoreMarker(focusedPlot.SelectedTime);
+   currentPlot.Focus();
+  }
   view.ScrollToVerticalOffset(scroll);
  }
  Border Metric(string label,string value,string unit,string color,Func<Sample,double> get){
-  var v=T(value,29,fg,true);var u=T("  "+unit,12,sub);u.Margin=M(9);
+  var v=T(value,25,fg,true);var u=T("  "+unit,12,sub);u.Margin=M(9);
   var p=Stack(T(label,13,color,true),Line(v,u));p.Children[1].SetValue(MarginProperty,M(4,3));
-  var spark=new Plot(history.Skip(Math.Max(0,history.Count-28)).Select(get).ToArray(),null,color,blue,sub,edge){Height=27};
-  p.Children.Add(spark);return Frost(PanelBox(p,15),color);
+  var spark=new Plot(history.Skip(Math.Max(0,history.Count-28)).Select(get).ToArray(),null,color,blue,sub,edge){Height=20};
+  p.Children.Add(spark);return Frost(PanelBox(p,11),color);
  }
  void Overview(){
   var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-6,0,-6,14)};
@@ -140,7 +150,8 @@ internal partial class MainWindow:Window {
   var data=history.Where(x=>(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var legend=Line(T(mode==0?"●  Загрузка     ":"●  До шлюза    ",12,purple),T(mode==0?"●  Отдача     ":"",12,blue),T(mode==0?"Мбит/с":"мс",12,sub));legend.Margin=M(8,10);
   var readout=T(data.Last().At.ToString("HH:mm:ss"),12,sub);readout.FontFamily=new FontFamily("Consolas");
-  var graph=new Plot(data.Select(z=>mode==0?z.Down:z.Ping).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),purple,blue,sub,edge){Height=165,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout};
+  var graph=new Plot(data.Select(z=>mode==0?z.Down:z.Ping).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),purple,blue,sub,edge){Height=140,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout};
+  currentPlot=graph;
   var tabs=Line(Btn("Трафик",()=>SelectPlot(0),mode==0),Btn("Пинг",()=>SelectPlot(1),mode==1));
   var chart=PanelBox(Stack(Between(tabs,range),Between(legend,readout),graph));chart.Margin=new Thickness(0,0,14,0);
   var replies=data.Where(z=>!double.IsNaN(z.Ping)).Select(z=>z.Ping).ToList();

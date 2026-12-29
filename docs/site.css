@@ -13,8 +13,8 @@ nav{height:74px;font-size:14px}
 .brand{font-size:21px;letter-spacing:-.8px;font-weight:720;gap:10px}
 .links{gap:36px;color:#c3cae0}
 .gh,.alt{border:1px solid #ffffff26;background:#ffffff09;padding:8px 17px;border-radius:10px}
-.hero{text-align:center;position:relative;isolation:isolate;padding:61px 0 46px}
-#aurora{width:100%;height:calc(100% + 190px);position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero{text-align:center;position:relative;isolation:isolate;padding:61px 0 112px}
+#aurora{width:100%;height:100%;position:absolute;inset:0;z-index:-1;pointer-events:none}
 .edition,.cap,.demo,.right,time,.hint{font:12px var(--mono);letter-spacing:.1em;color:var(--sub)}
 .edition{display:inline-flex;align-items:center;gap:12px;color:#c6eaff}
 .edition span{font-size:20px}.edition b{color:#7a96c2}
@@ -61,10 +61,41 @@ h2{font-size:clamp(32px,3vw,46px);letter-spacing:-.056em;line-height:1.1;margin:
 .tabs button:hover,.tabs button[aria-pressed=true]{color:white;border-color:var(--ice);background:linear-gradient(90deg,#76d4ff12,transparent)}
 .tabs span{display:none;margin-top:8px;font-size:15px;font-weight:400;color:var(--sub)}
 .tabs button[aria-pressed=true] span{display:block}
-.screen{background:radial-gradient(ellipse at center,#252d50,#101522);aspect-ratio:1160/890;border-radius:15px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.screen{background:radial-gradient(ellipse at center,#252d50,#101522);aspect-ratio:960/690;border-radius:15px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
 .screen img{display:block;width:100%}.screen img[src="mini.png"]{width:min(85%,312px)}
 details{border-bottom:1px solid var(--line);padding:18px 0}details:first-child{padding-top:0}
 summary{cursor:pointer;font-size:18px}details p{color:var(--sub);margin-top:12px}details a,.cap{color:var(--ice)}code{overflow-wrap:anywhere}
 footer{padding:28px 0;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
 @media(max-width:850px){.panels{grid-template-columns:1fr 235px}.inspect,.plot{padding:15px}.wrap{display:block;padding:45px 0}.screen{margin-top:25px}.hero{padding:45px 0}.links{gap:20px}}
 @media(max-width:680px){nav{height:62px}.links{display:none}.brand{font-size:18px}.hero{padding:40px 0 30px}.hero p{width:84%;margin:auto;text-wrap:balance}.edition,.right,.demo{font-size:10px}h1{font-size:23vw}.actions{flex-direction:column;margin:23px 0 10px;gap:7px}.download{height:47px}.alt{height:31px;background:none;border:none;font-size:13px}.panels{display:flex;flex-direction:column}.inspect{order:-1;display:grid;align-items:center;grid-template-columns:1fr 1fr;border:0;border-bottom:1px solid var(--line)}.cap{grid-column:span 2}.pair{display:none}.reading{margin:0;font-size:13px}.reading strong{font-size:36px}#state{margin:0;text-align:right;font-size:13px}.timeline{height:159px}.bar{gap:4px}.bar button{padding:6px 9px}.bottom small{font-size:11px}.studio>.bar{padding:12px}.hint{margin:17px 0 53px}.right{letter-spacing:0}footer{flex-wrap:wrap;font-size:12px;gap:15px}.plot{padding:12px}.bottom button{padding:6px 9px}}
+
+:root{--bg:#090917;--ice:#9ceaff}
+header{background:#0b0b1a}
+.links2{display:flex;align-items:center;gap:14px}
+#theme{color:#f9d1e4;font-size:14px}
+.night #theme{color:#a1eaff}
+.hero{background:#141733}
+.hero p,.hero small,.edition{text-shadow:0 2px 6px #050315,0 1px 14px #050315}
+.hero small{color:#f4eaff}
+.edition{color:#ffc7dc;font-weight:600;letter-spacing:.16em}
+h1{background:linear-gradient(180deg,#fff 40%,#ffe8f2);background-clip:text;filter:drop-shadow(0 6px 12px #160c404d)}
+h1 span{color:#ff829f;text-shadow:0 0 25px #ff56854a}
+.night h1 span,.night .edition{color:#87e1ff}
+.download{background:#ff99b1;color:#250e26;box-shadow:0 7px 24px #29072645}
+.night .download{background:#a2e7ff}
+.alt{background:#110d28dd}
+.studio{margin-top:-62px;background:linear-gradient(120deg,#171931f7,#0f1426fa);border-radius:16px}
+#peak{margin-left:10px;font-size:12px;padding:4px 10px;color:#ffc3d5;border:1px solid #ffa7c13d}
+#peak:hover{background:#bf71962e}
+@media(max-width:680px){
+.hero{padding:42px 0 130px}
+.hero p{font-size:21px}
+.hero small{font-size:12px}
+.alt{background:transparent;text-shadow:0 1px 6px #080718}
+.links2{gap:7px}.gh{padding:6px 10px}
+#peak{margin-left:auto}.right{display:none}
+}
+
+.hero small{display:inline-block;background:#0a0c20ba;padding:4px 12px;border-radius:6px}
+#theme{min-width:78px}
+@media(max-width:680px){#theme{min-width:0}.hero small{font-size:11px}}

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 using System.Globalization;
+using System.Windows.Input;
 namespace Pulse {
 internal class Plot:FrameworkElement {
  double[] a,b;Brush first,second,muted,grid;
@@ -10,10 +11,29 @@ internal class Plot:FrameworkElement {
  public bool PingMode;
  public System.Windows.Controls.TextBlock Readout;
  int cursor=-1;
+ public DateTime? SelectedTime {
+  get {return cursor<0 ? (DateTime?)null : Times[cursor];}
+ }
+ public void RestoreMarker(DateTime? time){
+  if(time.HasValue)cursor=Math.Max(0,Array.IndexOf(Times,time.Value));
+ }
  static Brush BrushOf(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
  public Plot(double[] a,double[] b,string one,string two,string sub,string edge){
   this.a=a;this.b=b;first=BrushOf(one);second=BrushOf(two);muted=BrushOf(sub);grid=BrushOf(edge);
-  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseLeave+=delegate{cursor=-1;InvalidateVisual();};}
+  if(b!=null){
+   Focusable=true;
+   System.Windows.Automation.AutomationProperties.SetName(this,"График. Стрелки перемещают маркер, Escape сбрасывает.");
+   MouseLeftButtonDown+=(o,e)=>{Focus();e.Handled=true;};
+   KeyDown+=(o,e)=>{
+    if(a.Length==0)return;
+    if(e.Key==Key.Escape){cursor=-1;Keyboard.ClearFocus();}
+    else if(e.Key==Key.Left||e.Key==Key.Right)
+     cursor=Math.Max(0,Math.Min(a.Length-1,(cursor<0?a.Length-1:cursor)+(e.Key==Key.Left?-1:1)));
+    else return;
+    InvalidateVisual();e.Handled=true;
+   };
+  }
+  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseLeave+=delegate{if(!IsKeyboardFocused){cursor=-1;InvalidateVisual();}};}
   if(b!=null)MouseMove+=(o,e)=>{
    if(a.Length==0)return;
    int i=Math.Max(0,Math.Min(a.Length-1,(int)Math.Round((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-53)*(a.Length-1))));

@@ -39,7 +39,7 @@ internal partial class MainWindow {
   var hdr=Columns(widths,T("Название",12,sub),T("IP-адрес",12,sub),T("MAC-адрес",12,sub),T("Статус",12,sub),T("  "));
   hdr.Margin=new Thickness(8,3,8,7);rows.Children.Add(hdr);
   IEnumerable<Device> list=now.Devices;
-  if(page==0)list=list.Take(4);
+  if(page==0)list=list.Take(2);
   else{
    list=list.Where(p=>(Label(p)+" "+p.Ip+" "+p.Mac).IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
     .OrderBy(p=>string.Join(".",p.Ip.Split('.').Select(x=>x.PadLeft(3,'0'))));
@@ -94,7 +94,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("HOP/01 2.1  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("HOP/01 2.2  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);

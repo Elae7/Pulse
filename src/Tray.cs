@@ -20,7 +20,7 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="HOP/01 2.1",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="HOP/01 2.2",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть HOP/01",null,(s,e)=>Restore());

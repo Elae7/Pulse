@@ -7,43 +7,6 @@ function canvas(id){
  const ctx=node.getContext('2d');ctx.scale(r,r)
  return {ctx,w,h}
 }
-function lights(){
- const {ctx:c,w,h}=canvas('aurora')
- let seed=127
- const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
- function glow(x,y,a,b,color){
-  c.save();c.translate(x*w,y*h);c.scale(w*a,h*b)
-  const g=c.createRadialGradient(0,0,0,0,0,1)
-  g.addColorStop(0,color);g.addColorStop(1,'transparent')
-  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
- }
- c.globalCompositeOperation='lighter'
- glow(.5,.4,.7,.64,'#152449')
- glow(.1,.47,.29,.45,'#0e4367')
- glow(.94,.5,.31,.4,'#352070')
- for(let j=0;j<175;j++){
-  const t=j/174
-  c.beginPath();c.moveTo(-2,h*(.18+t*.35))
-  c.bezierCurveTo(w*.18,h*(.65-t*.51),w*.24,h*(.55+t*.3),w*.51,h*(.6+t*.22))
-  c.bezierCurveTo(w*.72,h*(.82-t*.17),w*.82,h*(.02+t*.6),w*1.04,h*(.48-t*.3))
-  const g=c.createLinearGradient(0,0,w,0)
-  ;['#35eaea','#5d9bff','#4448db00','#633efa00','#9953fc','#58bdff'].forEach((col,i)=>g.addColorStop([0,.17,.37,.63,.85,1][i],col))
-  c.strokeStyle=g;c.lineWidth=.85+2.5*t
-  c.globalAlpha=.022+.092*(1-t)**3+.13*t**12
-  c.stroke()
- }
- c.globalAlpha=1
- glow(.12,.37,.15,.13,'#2464a7')
- glow(.88,.36,.15,.16,'#55279a')
- for(let i=0;i<190;i++){
-  const x=rnd(),y=rnd()*.8;if(Math.abs(x-.5)<.2)continue
-  c.fillStyle='rgba(200,231,255,'+(.15+rnd()*.5)+')'
-  c.beginPath();c.arc(x*w,y*h,.3+rnd()*.94,0,Math.PI*2);c.fill()
- }
- c.globalCompositeOperation='source-over'
- const g=c.createLinearGradient(0,h*.53,0,h);g.addColorStop(0,'transparent');g.addColorStop(1,'#070a12')
- c.fillStyle=g;c.fillRect(0,0,w,h)
-}
 const samples=Array.from({length:61},(_,t)=>{
  const spike=Math.exp(-((t-38)**2)/10)
  return {ping:Math.round(11+3*Math.sin(t*.85)+2*Math.cos(t*2.7)+233*spike+66*Math.exp(-((t-15)**2)/13)+36*Math.exp(-((t-51)**2)/4)),
@@ -92,8 +55,20 @@ $('prev').onclick=()=>{pause();step(-1)}
 $('next').onclick=()=>{pause();step(1)}
 for(const id of ['ping','traffic'])$(id).onclick=()=>{ping=id==='ping';$('ping').setAttribute('aria-pressed',ping);$('traffic').setAttribute('aria-pressed',!ping);render()}
 range.oninput=()=>{pause();render()}
-window.addEventListener('resize',()=>{lights();render()})
-lights();render()
+$('peak').onclick=()=>{
+ pause()
+ const key=ping?'ping':'down'
+ range.value=samples.reduce((best,d,i)=>d[key]>samples[best][key]?i:best,0)
+ render()
+}
+$('theme').onclick=()=>{
+ const night=document.body.classList.toggle('night')
+ $('theme').setAttribute('aria-pressed',String(night))
+ $('theme').textContent=night?'☀ Закат':'☾ Ночь'
+ drawCity()
+}
+window.addEventListener('resize',()=>{drawCity();render()})
+drawCity();render()
 document.querySelectorAll('[data-img]').forEach(button=>button.onclick=()=>{
  document.querySelector('[data-img][aria-pressed="true"]').setAttribute('aria-pressed','false')
  button.setAttribute('aria-pressed','true')

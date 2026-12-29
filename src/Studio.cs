@@ -39,11 +39,10 @@ internal partial class MainWindow {
   var logo=Mark();
   var name=T("HOP/01",21,fg,true);name.Margin=new Thickness(9,0,20,0);
   var left=Line(logo,name,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
-  var controls=Line(Btn(winter?"❄  Зима":"❄",()=>{winter=!winter;Persist();Draw();},winter,"Зимняя палитра"),
-    Btn(light?"☾":"☼",()=>{light=!light;Persist();Draw();},false,"Светлая или тёмная тема"),
-    Btn(paused?"▶  Пуск":"Ⅱ  Пауза",TogglePause,paused,"Пробел — остановить или продолжить замеры"),
-    Btn("Виджет",ToggleMini,false,"Закрепить мини-панель"),Btn("Отчёт  ↗",Report,true));
-  var top=Between(left,controls);top.Margin=M(0,15);DockPanel.SetDock(top,Dock.Top);return top;
+  var controls=Line(IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
+   IconBtn("widget","Мини-виджет",ToggleMini),IconBtn("report","Отчёт и CSV",Report),
+   Btn("PRO",Pro,true),IconBtn("settings","Оформление и действия",More));
+  var top=Between(left,controls);top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
   paused=!paused;Draw();
@@ -54,7 +53,7 @@ internal partial class MainWindow {
   var clock=T(now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   var row=Between(T(status,13,now==null?amber:sub),clock);
-  var outer=new Grid{Height=46,Margin=M(0,12),ClipToBounds=true};
+  var outer=new Grid{Height=34,Margin=M(0,9),ClipToBounds=true};
   outer.Children.Add(new Border{CornerRadius=new CornerRadius(9),Background=B(card)});
   if(winter)outer.Children.Add(new Aurora{Opacity=light?.42:1});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);

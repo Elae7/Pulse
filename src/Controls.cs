@@ -1,0 +1,49 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System;
+namespace Pulse {
+internal partial class MainWindow {
+ Button IconBtn(string kind,string label,Action action){
+  string data=kind=="play"?"M6 4 L17 10 L6 16 Z":kind=="pause"?"M7 4 V16 M13 4 V16":kind=="widget"?"M2 4 H18 V15 H2 Z M10 9 H16 V13 H10 Z":kind=="report"?"M5 2 H12 L16 6 V18 H5 Z M8 9 H13 M8 13 H13":"M3 5 H17 M3 10 H17 M3 15 H17 M7 3 V7 M13 8 V12 M9 13 V17";
+  var b=Btn("",action,false,label);
+  b.Padding=new Thickness(9,7,9,7);
+  var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Stroke=B(fg),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=18,Height=18,Stretch=Stretch.Uniform};
+  b.Content=path;
+  System.Windows.Automation.AutomationProperties.SetName(b,label);
+  if(SystemParameters.ClientAreaAnimation){
+   var scale=new ScaleTransform(1,1);b.RenderTransform=scale;b.RenderTransformOrigin=new Point(.5,.5);
+   Action<double> animate=v=>{
+    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(110));
+    scale.BeginAnimation(ScaleTransform.ScaleXProperty,a);scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
+   };
+   b.MouseEnter+=(s,e)=>animate(1.055);b.MouseLeave+=(s,e)=>animate(1);
+   b.PreviewMouseDown+=(s,e)=>animate(.94);b.PreviewMouseUp+=(s,e)=>animate(1.055);
+  }
+  return b;
+ }
+ void More(){
+  StackPanel p;var w=Popup("Настройки",out p);
+  p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{light=!light;Persist();w.Close();Draw();}));
+  p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
+  p.Children.Add(Btn("Брандмауэр, DNS и уведомления",()=>{w.Close();Tools();}));
+  if(now!=null)p.Children.Add(Btn("Сведения об адаптере",()=>{w.Close();Info();}));
+  w.ShowDialog();
+ }
+ void Pro(){
+  StackPanel p;var w=Popup("HOP/01 Pro",out p);
+  p.Children.Add(Desc("Концепция. Все текущие функции доступны бесплатно."));
+  Plan(p,"Подписка Pro","История за 90 дней, сравнение периодов и свои правила оповещений.");
+  Plan(p,"Разовые пакеты","Облачные проверки доступности из нескольких регионов. Оплата за проверку.");
+  Plan(p,"Lifetime","Разовая лицензия на локальные функции Pro для тех, кому не нужны облачные проверки.");
+  Plan(p,"Команды","Общий обзор по компьютерам, роли и экспорт для поддержки.");
+  var upgrade=Btn("Перейти на Pro",()=>{},true,"Оплата пока не подключена");
+  upgrade.IsEnabled=false;p.Children.Add(upgrade);
+  p.Children.Add(Desc("Продажи ещё не открыты."));w.ShowDialog();
+ }
+ void Plan(StackPanel list,string title,string text){
+  list.Children.Add(T(title,15,fg,true));list.Children.Add(Desc(text));
+ }
+}
+}
