@@ -13,9 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using System.Reflection;
-[assembly:AssemblyTitle("Pulse")]
+[assembly:AssemblyTitle("HOP/01")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.0.0.0")]
+[assembly:AssemblyVersion("2.1.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -39,24 +39,24 @@ internal partial class MainWindow:Window {
   if(args.Length==2&&args[0]=="--check")return window.Check(args[1]);
   using(var gate=new System.Threading.Mutex(false,"Local\\PulseDesktop2")){
    bool acquired;try{acquired=gate.WaitOne(0);}catch(System.Threading.AbandonedMutexException){acquired=true;}
-   if(!acquired){MessageBox.Show("Pulse уже запущен. Нажмите правой кнопкой на значок у часов и выберите «Открыть Pulse».","Pulse");return 0;}
+   if(!acquired){MessageBox.Show("HOP/01 уже запущен. Нажмите правой кнопкой на значок у часов и выберите «Открыть HOP/01».","HOP/01");return 0;}
    try{app.Run(window);}finally{gate.ReleaseMutex();}
   }return 0;
  }
  MainWindow(){
-  Title="Pulse 2.0  ·  Монитор сети";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Title="HOP/01   ·   Winter Edition   /   2.1";FontFamily=new FontFamily("Segoe UI");FontSize=14;
   Width=Math.Min(1160,SystemParameters.WorkArea.Width*.94);Height=Math.Min(856,SystemParameters.WorkArea.Height*.94);MinWidth=860;MinHeight=570;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
-  try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
+  try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("winter="))winter=line=="winter=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
   timer.Tick+=delegate{SampleNow();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();};
-  PreviewKeyDown+=(o,e)=>{if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
+  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
   Draw();
  }
  void Persist(){
-  try{Directory.CreateDirectory(Path.GetDirectoryName(config));File.WriteAllLines(config,new[]{"light="+(light?"1":"0"),"notify="+(notify?"1":"0")}.Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);}
+  try{Directory.CreateDirectory(Path.GetDirectoryName(config));File.WriteAllLines(config,new[]{"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")}.Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);}
   catch{MessageBox.Show(this,"Изменения доступны только в текущем сеансе.");}
  }
  void Note(string label,string info){log.Insert(0,Tuple.Create(DateTime.Now,label,info));if(log.Count>250)log.RemoveAt(log.Count-1);}
@@ -102,7 +102,7 @@ internal partial class MainWindow:Window {
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
  Border PanelBox(UIElement el,int pad=18){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
  Button Btn(string label,Action act,bool active=false,string hint=null){
-  var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(13,9,13,9),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
+  var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
   var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(8));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
@@ -112,19 +112,14 @@ internal partial class MainWindow:Window {
  }
  void Navigate(int n){page=n;Draw();view.ScrollToTop();}
  void Draw(){
-  bg=light?"#F3F5FA":"#0E1119";card=light?"#FFFFFF":"#161B25";edge=light?"#DFE4EE":"#293140";fg=light?"#162035":"#F3F5FC";sub=light?"#57657B":"#A7B2C7";purple=light?"#6C49DA":"#B297FF";blue=light?"#027DAB":"#55CEFA";green=light?"#068066":"#5CE1B7";amber=light?"#AD5602":"#FFBF69";tint=light?"#EBE7FF":"#302747";
+  Palette();
   Background=B(bg);double scroll=view==null?0:view.VerticalOffset;
   var root=new DockPanel{Margin=new Thickness(26,18,26,16)};
-  var logo=new Border{Background=new LinearGradientBrush(Color.FromRgb(93,187,255),Color.FromRgb(114,58,227),55),Width=35,Height=35,CornerRadius=new CornerRadius(10),Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M 5,18 L 11,18 14,8 20,27 24,14 26,18 30,18"),Stroke=Brushes.White,StrokeThickness=2.7,StrokeLineJoin=PenLineJoin.Round}};
-  var name=T("Pulse",23,fg,true);name.Margin=new Thickness(10,0,24,0);
-  var top=Between(Line(logo,name,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2)),
-   Line(Btn(light?"Тёмная":"Светлая",()=>{light=!light;Persist();Draw();},false,"Сменить тему"),Btn(paused?"Продолжить":"Пауза",()=>{paused=!paused;if(!paused&&now!=null&&(DateTime.Now-now.At).TotalSeconds>15){history.Clear();history.Add(now);Note("Замеры возобновлены","Новый интервал");}Draw();if(paused)RefreshTray();if(!paused)SampleNow();},paused,"Остановить или возобновить замеры"),Btn("Виджет",ToggleMini,false,"Также по клику на значок у часов"),Btn("Отчёт",Report,true)));
-  top.Margin=M(0,18);DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);
+  root.Children.Add(Header());
   body=new StackPanel{Margin=new Thickness(0,0,5,0)};box=null;
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
   root.Children.Add(view);Content=root;
-  string status=paused?"Пауза":now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+"   /   "+now.Ip+"   /   "+now.Adapter;
-  var heading=Between(T(status,13,now==null||paused?amber:sub),T(now==null?"":"●   "+(paused?"На паузе":"Замер в "+now.At.ToString("HH:mm:ss")),12,paused?amber:green));heading.Margin=M(0,16);body.Children.Add(heading);
+  body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
   if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null)Inventory();
   view.ScrollToVerticalOffset(scroll);
@@ -133,7 +128,7 @@ internal partial class MainWindow:Window {
   var v=T(value,29,fg,true);var u=T("  "+unit,12,sub);u.Margin=M(9);
   var p=Stack(T(label,13,color,true),Line(v,u));p.Children[1].SetValue(MarginProperty,M(4,3));
   var spark=new Plot(history.Skip(Math.Max(0,history.Count-28)).Select(get).ToArray(),null,color,blue,sub,edge){Height=27};
-  p.Children.Add(spark);return PanelBox(p,15);
+  p.Children.Add(spark);return Frost(PanelBox(p,15),color);
  }
  void Overview(){
   var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-6,0,-6,14)};
@@ -143,16 +138,18 @@ internal partial class MainWindow:Window {
   body.Children.Add(metrics);
   var range=Line();foreach(int n in new[]{1,5,15}){int k=n;range.Children.Add(Btn(k+" мин",()=>{minutes=k;Draw();},k==minutes));}
   var data=history.Where(x=>(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
-  var legend=Line(T("●  Загрузка     ",12,purple),T("●  Отдача     ",12,blue),T("Мбит/с",12,sub));legend.Margin=M(8,10);
-  var graph=new Plot(data.Select(z=>z.Down).ToArray(),data.Select(z=>z.Up).ToArray(),purple,blue,sub,edge){Height=165,Times=data.Select(z=>z.At).ToArray()};
-  var chart=PanelBox(Stack(Between(T("Трафик компьютера",17,fg,true),range),legend,graph));chart.Margin=new Thickness(0,0,14,0);
+  var legend=Line(T(mode==0?"●  Загрузка     ":"●  До шлюза    ",12,purple),T(mode==0?"●  Отдача     ":"",12,blue),T(mode==0?"Мбит/с":"мс",12,sub));legend.Margin=M(8,10);
+  var readout=T(data.Last().At.ToString("HH:mm:ss"),12,sub);readout.FontFamily=new FontFamily("Consolas");
+  var graph=new Plot(data.Select(z=>mode==0?z.Down:z.Ping).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),purple,blue,sub,edge){Height=165,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout};
+  var tabs=Line(Btn("Трафик",()=>SelectPlot(0),mode==0),Btn("Пинг",()=>SelectPlot(1),mode==1));
+  var chart=PanelBox(Stack(Between(tabs,range),Between(legend,readout),graph));chart.Margin=new Thickness(0,0,14,0);
   var replies=data.Where(z=>!double.IsNaN(z.Ping)).Select(z=>z.Ping).ToList();
   string hint=Hint(data);
   var label=T(hint,13,hint.StartsWith("Стабильно")?green:amber,true);label.TextWrapping=TextWrapping.Wrap;label.Margin=M(11,10);
   var diag=PanelBox(Stack(Between(T("Диагностика",17,fg,true),Btn("Детали",Info)),label,
    Pair("Шлюз",now.Gateway),Pair("Средняя задержка",replies.Count==0?"—":F(Math.Round(replies.Average()))+" мс"),
    Pair("Без ответа",!now.Probe?"—":(data.Count-replies.Count)+" из "+data.Count),Pair("Скорость линии",now.Link>0?now.Link+" Мбит/с":"—")));
-  var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,14);body.Children.Add(g);
+  Frost(diag,green);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,14);body.Children.Add(g);
  }
  string Hint(List<Sample> data){
   if(!now.Probe)return "Шлюз вне частной сети";

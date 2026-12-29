@@ -20,10 +20,10 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pulse 2.0",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="HOP/01 2.1",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
-   menu.Items.Add("Открыть Pulse",null,(s,e)=>Restore());
+   menu.Items.Add("Открыть HOP/01",null,(s,e)=>Restore());
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
    var alarm=new Forms.ToolStripMenuItem("Уведомления"){CheckOnClick=true,Checked=notify};
    alarm.CheckedChanged+=delegate{notify=alarm.Checked;Persist();};
@@ -53,20 +53,20 @@ internal partial class MainWindow{
   mini.Show();mini.Top=Math.Max(area.Top,area.Bottom-mini.ActualHeight-12);mini.Activate();
  }
  Border MiniBody(){
-  var title=Between(T("Pulse",17,fg,true),Line(Btn(pin?"Открепить":"Закрепить",()=>{pin=!pin;mini.Content=MiniBody();},pin),Btn("×",()=>mini.Hide())));
+  var title=Between(T("HOP/01",17,fg,true),Line(Btn(pin?"Открепить":"Закрепить",()=>{pin=!pin;mini.Content=MiniBody();},pin),Btn("×",()=>mini.Hide())));
   var speed=Between(T("↓  "+(now==null?"—":F(now.Down)),21,purple,true),T("↑  "+(now==null?"—":F(now.Up)),21,blue,true));speed.Margin=M(12,2);
   var list=history.Skip(Math.Max(history.Count-24,0)).ToList();
   var plot=new Plot(list.Select(x=>x.Down).ToArray(),null,purple,blue,sub,edge){Height=32,Margin=M(5,8)};
   string info=paused?"Пауза":now==null?"Нет сети":F(now.Ping)+" мс   ·   "+(now.Wifi?"Wi-Fi  "+F(now.Signal)+" %":"Ethernet");
-  return PanelBox(Stack(title,speed,T("Мбит/с  ·  график загрузки",11,sub),plot,Between(T(info,12,sub),Btn("Открыть",Restore,true))),14);
+  return Frost(PanelBox(Stack(title,speed,T("Мбит/с  ·  график загрузки",11,sub),plot,Between(T(info,12,sub),Btn("Открыть",Restore,true))),14),purple);
  }
  void Alert(string msg){
-  if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"Pulse",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
+  if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"HOP/01",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
  }
  void RefreshTray(){
   if(mini!=null&&mini.IsVisible)mini.Content=MiniBody();
   if(tray==null)return;
-  string tip=paused?"Pulse · Пауза":now==null?"Pulse · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
+  string tip=paused?"HOP/01 · Пауза":now==null?"HOP/01 · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
   tray.Text=tip.Substring(0,Math.Min(63,tip.Length));
   if(paused)return;
   slow=now!=null&&now.Ping>100?slow+1:0;

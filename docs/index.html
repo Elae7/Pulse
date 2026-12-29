@@ -1,47 +1,47 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HOP/01 — монитор подключения для Windows</title>
-<meta name="description" content="Сколько миллисекунд до роутера? Трафик ПК, сигнал Wi-Fi и история задержек за неделю. Pulse 2.0 для Windows, 81 КБ.">
-<meta name="theme-color" content="#efeee8"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOP/01 — Winter Edition 2.1 для Windows</title>
+<meta name="description" content="Трафик компьютера, пинг до роутера и сигнал Wi-Fi. Выберите момент на шкале времени или закрепите мини-виджет у часов.">
+<meta name="theme-color" content="#070a12"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css">
 <script defer src="site.js"></script></head>
 <body>
-<header><nav><a class="brand" href="#" aria-label="HOP/01, наверх"><img src="mark.svg" width="38" height="38" alt=""> HOP/01</a>
-<div class="links"><a href="#inside">Интерфейс</a><a href="#about">Как работает</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a></div></nav></header>
-<main><section class="hero">
-<div class="intro"><small><b></b> СЕТЕВОЙ МОНИТОР　 /　 WINDOWS</small>
-<h1 aria-label="HOP/01">HOP<span>/</span>01</h1>
-<h2>Сколько мс до роутера?</h2>
-<p>Когда голос в Discord превращается в робота, первым делом проверь первый хоп — от компьютера до роутера.</p>
-<a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.0.0/Pulse.exe"><svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg> Скачать для Windows <span>↓</span></a>
-<div class="meta">Pulse.exe　 /　 2.0.0　 /　 81 КБ</div>
-<a class="verify" href="#check">Как проверить файл?</a></div>
-<div class="scope">
-<div class="rail"><span><i></i> ПК　→　РОУТЕР</span><span>ДЕМО　/　01</span></div>
-<div class="reading"><strong id="val">248</strong> мс <span id="state">Скачок задержки</span></div>
-<div class="terrain"><canvas aria-hidden="true"></canvas></div>
-<div class="control"><div class="rail"><label for="pos">СДВИНЬ МАРКЕР</label><output id="time" for="pos"></output></div>
-<input aria-label="Момент измерения" min="0" max="60" value="38" type="range" id="pos">
-<div class="ticks" aria-hidden="true"></div></div></div>
+<header><nav><a class="brand" href="#" aria-label="HOP/01"><img src="mark.svg" width="32" height="32" alt="">HOP/01</a>
+<div class="links"><a href="#demo">Демо</a><a href="#tour">Интерфейс</a><a href="#faq">Вопросы</a></div>
+<a class="gh" href="https://github.com/Elae7/Pulse">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<canvas id="aurora" aria-hidden="true"></canvas>
+<div class="edition"><span>❄</span> WINTER EDITION <b>/</b> V2.1</div>
+<h1>HOP<span>/</span>01</h1>
+<p>Перемотай график. Найди скачок пинга.</p>
+<div class="actions"><a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.1.0/HOP01.exe"><svg width="17" height="17" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg>Скачать для Windows</a><a class="alt" href="#tour">Посмотреть внутри ↓</a></div>
+<small>Один EXE　·　84 КБ　·　Без установки</small>
 </section>
-<div class="strip"><span>01 &nbsp; / &nbsp; Без установки</span><span>02 &nbsp; / &nbsp; Без регистрации</span><span>03 &nbsp; / &nbsp; Данные на твоём ПК</span></div>
-<section id="inside">
-<div><small>01　 /　 ИНТЕРФЕЙС</small><h2>Открой и смотри.</h2>
+<section class="studio" id="demo" aria-label="Интерактивная демонстрация">
+<div class="bar"><div class="brand"><img src="mark.svg" alt="" width="24" height="24">HOP/01</div><div class="demo"><i></i> ДЕМО</div><div class="right">ПК　→　РОУТЕР</div></div>
+<div class="panels"><div class="plot">
+<div class="bar"><button id="ping" aria-pressed="true">Пинг</button><button id="traffic" aria-pressed="false">Трафик</button><time id="stamp"></time></div>
+<div class="timeline"><canvas id="wave"></canvas><input id="pos" aria-label="Время на графике" type="range" min="0" max="60" value="38"></div>
+<div class="bar bottom"><button id="prev" aria-label="Предыдущий замер">◀</button><button id="play" aria-label="Запустить или остановить демо">▶</button><button id="next" aria-label="Следующий замер">▶</button><small>Потяни маркер по шкале</small></div>
+</div><div class="inspect"><div class="cap" id="caption">ДО ШЛЮЗА</div><div class="reading"><strong id="val">245</strong> <span id="unit">мс</span></div><div id="state"></div><div class="pair">Загрузка <b id="down"></b></div><div class="pair">Отдача <b id="up"></b></div><div class="pair">Сигнал Wi-Fi <b id="wifi"></b></div></div></div>
+</section>
+<p class="hint">Пример данных. Сайт не измеряет твою сеть.</p>
+<section id="tour" class="wrap"><div class="copy">
+<div class="cap">01　 /　 РАБОЧЕЕ ОКНО</div><h2>Всё под рукой.</h2>
 <div class="tabs">
-<button aria-pressed="true" data-img="dark">Обзор<span>Узнай, сколько данных передаёт компьютер и как быстро отвечает роутер.</span></button>
-<button aria-pressed="false" data-img="mini">Виджет<span>Закрепи скорость и пинг поверх окон. Места хватит даже на маленьком экране.</span></button>
-<button aria-pressed="false" data-img="map">Карта сети<span>Подпиши устройства из кэша Windows. Старые записи могут оставаться после отключения.</span></button>
-<button aria-pressed="false" data-img="week">Неделя<span>Посмотри, в какие часы росла задержка или пропадали ответы.</span></button>
-<button aria-pressed="false" data-img="light">Светлая тема<span>Переключись одной кнопкой. Приложение запомнит выбор.</span></button>
-</div></div><div class="screen"><img src="dark.png" id="screen" alt="Обзор Pulse 2.0 на демонстрационных данных"></div>
+<button aria-pressed="true" data-img="dark">Обзор<span>Выбери трафик или пинг. Наведи курсор на шкалу, чтобы узнать точное время и значение.</span></button>
+<button aria-pressed="false" data-img="mini">Виджет<span>Нажми на значок у часов. Закрепи мини-панель поверх окон и перетащи в любой угол.</span></button>
+<button aria-pressed="false" data-img="map">Карта сети<span>Подпиши соседей из кэша Windows. Записи могут сохраняться после отключения устройств.</span></button>
+<button aria-pressed="false" data-img="week">История<span>Сравни семь дней по часам. Цвет показывает задержки и пропущенные ответы роутера.</span></button>
+<button aria-pressed="false" data-img="light">Светлая тема<span>Смени тему или выключи зимнее сияние. Приложение запомнит выбор.</span></button>
+</div></div><div class="screen"><img src="dark.png" id="screen" alt="HOP/01 с примером данных"></div>
 </section>
-<section id="about"><div><small>02　 /　 ПЕРЕД СТАРТОМ</small><h2>На один хоп<br>ближе.</h2></div>
-<div>
-<details open><summary>Что означает скачок пинга?</summary><p>Если задержка растёт уже до роутера, стоит проверить Wi-Fi и нагрузку на домашнюю сеть. Один пропущенный ответ ещё не доказывает сбой. Роутер может ограничивать ответы на ping.</p></details>
-<details><summary>Можно узнать, кто занял весь канал?</summary><p>График показывает трафик выбранного адаптера на твоём ПК, включая локальный обмен. Для сравнения всех клиентов нужны данные роутера.</p></details>
-<details><summary>Почему скачивается Pulse.exe?</summary><p>HOP/01 — новое имя проекта. Опубликованная версия 2.0 по-прежнему называется Pulse. Для неё нужны Windows 10 или 11, .NET Framework 4.8 и подключение IPv4 со шлюзом.</p></details>
-<details id="check"><summary>Как проверить загрузку?</summary><p>У файла нет цифровой подписи. Открой PowerShell в папке загрузки и выполни <code>Get-FileHash .\Pulse.exe</code>. Сравни результат с <a href="https://github.com/Elae7/Pulse/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256 из релиза</a>. Если значения отличаются, не запускай файл.</p></details>
-<details><summary>Что отправляется в сеть?</summary><p>Pulse проверяет доступность частного шлюза. Проверку DNS для example.org ты запускаешь вручную. История остаётся на компьютере. На сайте показан пример, без измерений твоей сети.</p></details>
-</div></section></main>
-<footer><span>HOP/01　 © Elae7</span><a href="https://github.com/Elae7/Pulse/issues">Сообщить о проблеме ↗</a></footer>
+<section class="wrap" id="faq"><div><div class="cap">02　 /　 FAQ</div><h2>Перед стартом.</h2></div>
+<div><details open><summary>Что такое HOP/01?</summary><p>Первый хоп — путь от компьютера до роутера. HOP/01 показывает, как быстро отвечает роутер, сколько трафика проходит через адаптер ПК и насколько сильный сигнал Wi-Fi.</p></details>
+<details><summary>Нужен ли пароль от роутера?</summary><p>Нет. Приложение читает данные Windows. График отражает обмен этого компьютера. Чтобы увидеть расход каждого устройства, нужны счётчики роутера.</p></details>
+<details><summary>Как перейти с Pulse 2.0?</summary><p>Закрой Pulse через меню у часов. Запусти HOP01.exe. Локальная история и названия устройств сохранятся. Нужны Windows 10 или 11 с .NET Framework 4.8 и подключение IPv4 со шлюзом.</p></details>
+<details id="check"><summary>Как проверить файл?</summary><p>У файла нет цифровой подписи. В папке загрузки выполни в PowerShell <code>Get-FileHash .\HOP01.exe</code>. Сравни результат с <a href="https://github.com/Elae7/Pulse/releases/download/v2.1.0/SHA256SUMS.txt">SHA-256 из релиза</a>. Если значения отличаются, не запускай файл.</p></details>
+<details><summary>Куда уходят данные?</summary><p>История хранится на этом ПК. HOP/01 проверяет задержку до частного шлюза. Запрос DNS для example.org отправляется по кнопке. Телеметрии нет.</p></details></div></section>
+</main><footer><span>HOP/01　 © Elae7</span><a href="https://github.com/Elae7/Pulse/releases/tag/v2.1.0">Релиз 2.1 ↗</a><a href="https://github.com/Elae7/Pulse/issues">Обратная связь ↗</a></footer>
 </body></html>
