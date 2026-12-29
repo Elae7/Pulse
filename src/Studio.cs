@@ -9,13 +9,13 @@ internal partial class MainWindow {
  bool winter=false;
  int mode=1;
  void Palette(){
-  bg=light?"#F4F5F7":winter?"#090E19":"#0D1117";
-  card=light?"#FFFFFF":winter?"#111B2B":"#161B22";
-  edge=light?"#E2E5EA":winter?"#29394E":"#30363D";
-  fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2B0C7";
-  purple=light?"#036B9C":winter?"#72D9FF":"#73E5B4";
-  blue=light?"#7135BE":"#B1A1FC";green=light?"#007958":"#5AD6BA";
-  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#17372F";
+  bg=light?"#F4F5F7":winter?"#090E19":"#0D0F14";
+  card=light?"#FFFFFF":winter?"#111B2B":"#191C24";
+  edge=light?"#E2E5EA":winter?"#29394E":"#303440";
+  fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2ADBF";
+  purple=light?"#036B9C":winter?"#72D9FF":"#82BEFF";
+  blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#6FDEC8";
+  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#203452";
  }
  Brush Glass(string accent){
   var g=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,.8)};
@@ -32,18 +32,23 @@ internal partial class MainWindow {
   box.Child=layer;return box;
  }
  Border Mark(){
-  return new Border{Width=34,Height=34,CornerRadius=new CornerRadius(9),Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#8DFBD2"),(Color)ColorConverter.ConvertFromString("#209A64"),55),
-   Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M6,21 C12,21 10,10 16,10 M11,24 C18,24 16,10 23,10 M18,24 C24,24 22,13 28,13"),Stroke=B("#0D251C"),StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeThickness=2.8}};
+  return new Border{Width=34,Height=34,CornerRadius=new CornerRadius(9),Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#79D8FF"),(Color)ColorConverter.ConvertFromString("#9173F6"),55),
+   Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M10 26 V15 A7 7 0 1 1 17 22 M17 15 h.05"),Stroke=B("#0B1123"),StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeThickness=4.2}};
  }
  UIElement Header(){
   var logo=Mark();
-  var name=T("RILO",20,fg,true);name.Margin=new Thickness(9,0,20,0);
-  var lux=T("LUX",11,blue,true);lux.Margin=new Thickness(-12,0,14,0);
-  var left=Line(logo,name,lux,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
-  var controls=Line(IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
+  var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
+  var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
+  var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),IconBtn("theme","Переключить тему",SwitchTheme),IconBtn("report","Отчёт и CSV",Report),IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
    IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Pro β",()=>Navigate(5),true,"Лаборатория · бесплатно"),IconBtn("settings","Оформление и действия",More));
-  var top=Between(left,controls);top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
+   Btn("Инструменты",()=>Navigate(5),page==5,"Сбои, сравнение, порты ПК и контроль"),IconBtn("settings","Оформление и действия",More));
+  var top=Between(left,controls);
+  Action fit=()=>{
+   bool compact=top.ActualWidth<805;
+   controls.Children[1].Visibility=controls.Children[2].Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+   name.Visibility=top.ActualWidth<685?Visibility.Collapsed:Visibility.Visible;
+  };
+  top.SizeChanged+=delegate{fit();};top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
   paused=!paused;Draw();
@@ -51,7 +56,7 @@ internal partial class MainWindow {
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(page==5&&labTab==2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  var clock=T(page==5&&labTab>=2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
@@ -59,7 +64,7 @@ internal partial class MainWindow {
    signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
    signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
-   var left=Line(T(now.Wifi?"Wi-Fi":"Ethernet",14,fg,true),T("   /   ПК",12,sub));
+   var left=Line(T("‹ ",16,blue,true),T(now.Wifi?"Wi-Fi":"Ethernet",14,purple,true),T(" ›",16,blue,true),T("   ПК",12,sub));
    var right=Line(T("Роутер     ",12,sub),clock);
    signal.Margin=new Thickness(16,3,16,3);
    row=Columns(new[]{-1.0,1,-1},left,signal,right);

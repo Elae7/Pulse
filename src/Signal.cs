@@ -50,13 +50,13 @@ internal sealed class Signal:Grid {
   Connected=!double.IsNaN(ping);
   strength=Connected?Math.Min(1,Math.Max(0,ping/245)):0;
   Period=1.55+2.7*strength;
-  ink=new LinearGradientBrush(light?Color.FromRgb(0,127,99):Color.FromRgb(45,255,194),
-    light?Color.FromRgb(91,58,192):Color.FromRgb(180,141,255),0);
-  ink.GradientStops.Add(new GradientStop(light?Colors.SteelBlue:Colors.DeepSkyBlue,.5));
+  ink=new LinearGradientBrush(light?Color.FromRgb(0,127,99):Color.FromRgb(106,211,255),
+    light?Color.FromRgb(91,58,192):Color.FromRgb(205,165,255),0);
+  ink.GradientStops.Add(new GradientStop(light?Colors.SteelBlue:Color.FromRgb(122,154,255),.5));
   ink.Freeze();
   if(!Connected)return;
   var glow=new RadialGradientBrush(light?Colors.Navy:Colors.White,Colors.Transparent);
-  glow.GradientStops.Add(new GradientStop(light?Colors.RoyalBlue:Colors.Aquamarine,.23));
+  glow.GradientStops.Add(new GradientStop(light?Colors.RoyalBlue:Color.FromRgb(122,154,255),.23));
   glow.Freeze();
   Children.Add(new Ellipse{Width=17,Height=17,Fill=glow,HorizontalAlignment=HorizontalAlignment.Left,
    VerticalAlignment=VerticalAlignment.Top,RenderTransform=position});
@@ -72,6 +72,13 @@ internal sealed class Signal:Grid {
   position.X=ActualWidth*t-8.5;position.Y=Y(t,0)-8.5;
  }
  protected override void OnRender(DrawingContext dc){
+  var tick=new Pen(light?Brushes.SlateGray:Brushes.LightGray,1);
+  tick.Freeze();dc.PushOpacity(.18);
+  for(double x=12;x<ActualWidth-4;x+=24)for(double y=10;y<ActualHeight-2;y+=24){
+   dc.DrawLine(tick,new Point(x-2,y),new Point(x+2,y));
+   dc.DrawLine(tick,new Point(x,y-2),new Point(x,y+2));
+  }
+  dc.Pop();
   if(!Connected){
    dc.DrawLine(new Pen(Brushes.SlateGray,1),new Point(0,ActualHeight/2),new Point(ActualWidth,ActualHeight/2));
    return;

@@ -56,7 +56,7 @@ internal partial class MainWindow {
  }
  Window Popup(string title,out StackPanel p){
   p=Stack(T(title,21,fg,true));p.Margin=new Thickness(23);
-  var w=new Window{Title="RILO",Owner=this,Width=480,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Content=p,Background=B(card),FontFamily=FontFamily,ShowInTaskbar=false};
+  var w=new Window{Title="Pinglo",Owner=this,Width=480,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Content=p,Background=B(card),FontFamily=FontFamily,ShowInTaskbar=false};
   w.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)w.Close();};return w;
  }
  TextBlock Desc(string value){
@@ -94,7 +94,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("RILO Lux 2.5.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("Pinglo 2.6.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);
@@ -104,7 +104,7 @@ internal partial class MainWindow {
  }
  static string Cell(string s){if(s.Length>0&&"=+-@\r\t".Contains(s[0]))s="'"+s;return "\""+s.Replace("\"","\"\"")+"\"";}
  void Export(int kind){
-  var dlg=new SaveFileDialog{FileName="RILO-"+new[]{"metrics","devices","events"}[kind]+".csv",Filter="CSV (*.csv)|*.csv"};
+  var dlg=new SaveFileDialog{FileName="Pinglo-"+new[]{"metrics","devices","events"}[kind]+".csv",Filter="CSV (*.csv)|*.csv"};
   if(dlg.ShowDialog()!=true)return;
   var table=new List<string[]>();
   if(kind==0){table.Add(new[]{"Время","Загрузка Мбит/с","Отдача Мбит/с","До шлюза мс","Сигнал %"});foreach(var r in history)table.Add(new[]{r.At.ToString("s"),F(r.Down),F(r.Up),F(r.Ping),F(r.Signal)});}

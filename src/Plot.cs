@@ -15,7 +15,7 @@ internal class Plot:FrameworkElement {
   get {return cursor<0 ? (DateTime?)null : Times[cursor];}
  }
  public void RestoreMarker(DateTime? time){
-  if(time.HasValue)cursor=Math.Max(0,Array.IndexOf(Times,time.Value));
+  if(time.HasValue)cursor=Array.IndexOf(Times,time.Value);
  }
  static Brush BrushOf(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
  public Plot(double[] a,double[] b,string one,string two,string sub,string edge){

@@ -20,9 +20,13 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string screen in new[]{"dark","light","map","week","mini","ping","lab"}){
+  foreach(string screen in new[]{"dark","light","map","week","mini","ping","lab","guard"}){
    if(screen=="lab"){history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;}
-   page=screen=="lab"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
+   if(screen=="guard"){
+    labTab=3;now.Dns="192.0.2.10";checkpoint=Capture(now,"Включён");checkpointAt=start;
+    now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;
+   }
+   page=screen=="lab"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
    var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0||page==5?528:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
@@ -53,7 +57,12 @@ internal partial class MainWindow{
   series.Add(new Sample{Ping=double.NaN,Probe=true,At=DateTime.Today.AddSeconds(22)});
   if(Percentile95(series)!=19||!double.IsNaN(Percentile95(new List<Sample>())))return 20;
   if(Changes(new[]{"A","B"},new[]{"B","C"}).Length!=2)return 21;
-  page=5;for(labTab=0;labTab<3;labTab++)Draw();
+  page=5;for(labTab=0;labTab<4;labTab++)Draw();
+  var digest=new string('A',64);
+  if(!MatchDigest(digest,digest.ToLowerInvariant()+"  Pinglo.exe").StartsWith("Совпадает")||
+     !MatchDigest(digest,new string('0',64)).StartsWith("Не совпадает"))return 22;
+  var oldConfig=Capture(now,"Включён");now.Dns="192.0.2.53";
+  if(oldConfig[3]==Capture(now,"Включён")[3])return 23;
   var slowWave=new Signal(245,false,0);
   var fastWave=new Signal(9,true,0);
   if(!fastWave.Connected||slowWave.Period<=fastWave.Period||new Signal(double.NaN,false,0).Connected)return 17;

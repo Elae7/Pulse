@@ -20,10 +20,10 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="RILO Lux 2.5.0",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.6.0",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
-   menu.Items.Add("Открыть RILO",null,(s,e)=>Restore());
+   menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
    var alarm=new Forms.ToolStripMenuItem("Уведомления"){CheckOnClick=true,Checked=notify};
    alarm.CheckedChanged+=delegate{notify=alarm.Checked;Persist();};
@@ -53,7 +53,7 @@ internal partial class MainWindow{
   mini.Show();mini.Top=Math.Max(area.Top,area.Bottom-mini.ActualHeight-12);mini.Activate();
  }
  Border MiniBody(){
-  var title=Between(T("RILO",17,fg,true),Line(Btn(pin?"Открепить":"Закрепить",()=>{pin=!pin;mini.Content=MiniBody();},pin),Btn("×",()=>mini.Hide())));
+  var title=Between(T("Pinglo",17,fg,true),Line(Btn(pin?"Открепить":"Закрепить",()=>{pin=!pin;mini.Content=MiniBody();},pin),Btn("×",()=>mini.Hide())));
   var speed=Between(T("↓  "+(now==null?"—":F(now.Down)),21,purple,true),T("↑  "+(now==null?"—":F(now.Up)),21,blue,true));speed.Margin=M(12,2);
   var list=history.Skip(Math.Max(history.Count-24,0)).ToList();
   var plot=new Plot(list.Select(x=>x.Down).ToArray(),null,purple,blue,sub,edge){Height=32,Margin=M(5,8)};
@@ -61,12 +61,12 @@ internal partial class MainWindow{
   return Frost(PanelBox(Stack(title,speed,T("Мбит/с  ·  график загрузки",11,sub),plot,Between(T(info,12,sub),Btn("Открыть",Restore,true))),14),purple);
  }
  void Alert(string msg){
-  if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"RILO",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
+  if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"Pinglo",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
  }
  void RefreshTray(){
   if(mini!=null&&mini.IsVisible)mini.Content=MiniBody();
   if(tray==null)return;
-  string tip=paused?"RILO · Пауза":now==null?"RILO · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
+  string tip=paused?"Pinglo · Пауза":now==null?"Pinglo · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
   tray.Text=tip.Substring(0,Math.Min(63,tip.Length));
   if(paused)return;
   slow=now!=null&&now.Ping>100?slow+1:0;
@@ -92,7 +92,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="RILO/2.5";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.6";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

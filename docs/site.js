@@ -51,7 +51,7 @@ function render(){
  $('caption').textContent=ping?'ДО РОУТЕРА':'ЗАГРУЗКА'
  $('val').textContent=ping?ms:fmt(d.down);$('unit').textContent=ping?'мс':'Мбит/с'
  $('state').textContent=ping?(ms>100?'Скачок задержки':ms>40?'Выше обычного':'Ровный сигнал'):'↑ '+fmt(d.up)+' Мбит/с'
- $('state').style.color=ping?(ms>40?'#ffc280':'#76e3bd'):'#beafff'
+ $('state').style.color=ping?(ms>40?'#ffc280':'#6fdec8'):'#beafff'
  $('down').textContent=fmt(d.down)+' Мбит/с';$('up').textContent=fmt(d.up)+' Мбит/с';$('wifi').textContent=d.wifi+' %'
  range.setAttribute('aria-valuetext',time(t)+' '+$('val').textContent+' '+$('unit').textContent)
  const alt=samples===laggy?smooth:laggy
@@ -81,14 +81,14 @@ function render(){
   c.restore()
  }
  for(let key of ping?['ping']:['down','up']){
-  const color=key==='up'?'#ba9bff':'#73e5b4'
+  const color=key==='up'?'#ba9bff':'#82beff'
   c.beginPath();c.moveTo(l,y(samples[0][key]))
   for(let i=1;i<=60;i++){let mid=x(i-.5);c.bezierCurveTo(mid,y(samples[i-1][key]),mid,y(samples[i][key]),x(i),y(samples[i][key]))}
   c.lineWidth=2;c.strokeStyle=color;c.stroke();c.lineTo(r,base);c.lineTo(l,base)
   const g=c.createLinearGradient(0,10,0,base);g.addColorStop(0,color+'66');g.addColorStop(1,color+'04');c.fillStyle=g;c.fill()
  }
- c.lineWidth=1;line(x(t),1,x(t),base,'#b0ffda')
- c.fillStyle='#39bfa7';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
+ c.lineWidth=1;line(x(t),1,x(t),base,'#82beff')
+ c.fillStyle='#82beff';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
 }
 function pause(){
  clearInterval(timer)
@@ -125,8 +125,8 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   document.querySelector('[data-img][aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
-  screenImage.src=button.dataset.img+'.png?v=lux250'
-  screenImage.alt=button.textContent+' · демо RILO'
+  screenImage.src=button.dataset.img+'.png?v=pinglo260'
+  screenImage.alt=button.textContent+' · демо Pinglo'
  }
 })
 screenImage.onload=()=>screenImage.classList.add('swap')
@@ -146,11 +146,11 @@ function showImage(sticker){
    if(image.naturalWidth){
     stickerCanvas.getContext('2d').drawImage(image,0,0,800,740)
     $('gift').href=stickerCanvas.toDataURL('image/png')
-    $('gift').download='RILO-neko.png'
+    $('gift').download='Pinglo-neko.png'
    }
   }catch{
    $('gift').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 148\" fill=\"none\" stroke=\"#10161e\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<defs><path id=\"cat\" d=\"M22 68Q17 31 25 17Q30 11 61 34Q79 30 95 34Q126 10 131 17Q139 36 134 65C163 116 116 130 78 130S-2 112 22 68Z\"/></defs>\n<use href=\"#cat\" fill=\"white\" stroke=\"white\" stroke-width=\"17\"/>\n<use href=\"#cat\" fill=\"#fafafa\"/>\n<path d=\"M30 46L31 29L46 39M111 39L125 29L126 47\" fill=\"#ff91b6\" stroke-width=\"3\"/>\n<path d=\"M13 68Q80 49 143 68L136 94Q130 105 93 98L80 85L67 98Q28 105 21 93Z\" fill=\"#10161e\"/>\n<path d=\"M35 79H45L51 67M49 85L57 69M56 85L64 70H72M100 77L110 70L119 77\" stroke=\"#77f6ac\" stroke-width=\"5\"/>\n<path d=\"M70 110Q76 116 80 108Q84 116 90 110\" stroke-width=\"3\"/>\n<path d=\"M36 107H47M111 107H122\" stroke=\"#ff4d8d\"/>\n<path d=\"M65 36L72 45M80 34L85 42M94 37L97 42\" stroke-width=\"4\"/>\n<path d=\"M140 25Q141 12 148 11Q141 8 140 3Q137 10 131 11Q139 14 140 25Z\" fill=\"#ff4d8d\" stroke=\"#ff4d8d\" stroke-width=\"2\"/>\n</svg>")
-   $('gift').download='RILO-neko.svg'
+   $('gift').download='Pinglo-neko.svg'
   }
  }
  $('modal').showModal()
@@ -176,15 +176,15 @@ function toggleDev(){
  const enabled=document.body.classList.toggle('secret')
  $('cat').setAttribute('aria-pressed',String(enabled))
  $('dev').setAttribute('aria-pressed',String(enabled))
- $('hint').textContent=enabled?'// dev mode · Пока ты искал баг, кот спрятался в зелёной сетке.':compare?comparisonHint:normalHint
+ $('hint').textContent=enabled?'// dev mode · Пока ты искал баг, кот спрятался в синей сетке.':compare?comparisonHint:normalHint
  if(enabled)petals()
  else $('sakura').replaceChildren()
 }
 $('cat').onclick=toggleDev
 $('dev').onclick=toggleDev
 document.addEventListener('keydown',event=>{
- if(event.target.tagName==='INPUT'&&event.target.type==='text'||$('offer').open)return
- if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||$('modal').open||$('offer').open)return
+ if(event.target.tagName==='INPUT'&&event.target.type==='text')return
+ if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||$('modal').open)return
  if(event.key==='/'||event.code==='Slash'){
   event.preventDefault()
   toggleDev()
@@ -204,7 +204,7 @@ const notes=[
 ]
 const cells=$('cells')
 const secret=73
-const palette=['#242c36','#0e4429','#006d32','#26a641','#39d353']
+const palette=['#242937','#253858','#42588f','#6684d9','#93c3ff']
 let gridSeed=73
 for(let i=0;i<110;i++){
  const cell=document.createElement('button')
@@ -241,12 +241,80 @@ for(let i=0;i<110;i++){
 $('launch').onclick=()=>{
  if(!timer){range.value=28;$('play').click();render()}
 }
-$('proInfo').onclick=()=>{pause();$('offer').showModal()}
-$('offer').querySelector('.back').onclick=()=>$('demo').scrollIntoView({block:'center'})
-if(location.protocol==='file:'&&!document.body.hasAttribute('data-preview')){
+
+// Each cross blooms quickly and settles independently after the pointer passes.
+const hero=$('grid').parentElement
+let field,cellsXY=[],paint=0,lastTick=0,inside=false,shown=true
+let x=0,y=0,aimX=0,aimY=0
+function scheduleTicks(){
+ if(!paint&&shown&&!document.hidden)paint=requestAnimationFrame(drawTicks)
+}
+function layoutTicks(){
+ field=canvas('grid')
+ const {w,h}=field,step=w<650?32:47
+ cellsXY=[]
+ for(let a=w/2%step;a<w;a+=step){
+  for(let b=step/2;b<h;b+=step){
+   const side=Math.abs(a-w/2)/(w*.5)
+   cellsXY.push({a,b,k:0,alpha:.035+.23*side*side})
+  }
+ }
+ scheduleTicks()
+}
+function drawTicks(now){
+ paint=0
+ if(!field)return
+ const dt=lastTick?Math.min(50,now-lastTick):16
+ lastTick=now
+ const {ctx,w,h}=field
+ const ease=1-Math.exp(-dt/58)
+ x+=(aimX-x)*ease
+ y+=(aimY-y)*ease
+ const radius=w<650?100:195
+ let active=false
+ ctx.clearRect(0,0,w,h)
+ for(const point of cellsXY){
+  const {a,b}=point
+  const d=((a-x)**2+(b-y)**2)/(radius*radius)
+  const target=inside&&!reduced.matches?Math.max(0,1-d)**3:0
+  const diff=target-point.k
+  if(Math.abs(diff)>.002){
+   point.k+=diff*(1-Math.exp(-dt/(diff>0?65:265)))
+   active=true
+  }else point.k=target
+  const k=point.k,angle=k*Math.PI*.42,r=2.65+2.35*k
+  const u=Math.cos(angle)*r,v=Math.sin(angle)*r
+  ctx.globalAlpha=Math.min(.92,point.alpha+.7*k)
+  ctx.strokeStyle='rgb('+Math.round(160-37*k)+','+Math.round(172+25*k)+','+Math.round(199+56*k)+')'
+  ctx.lineWidth=1+.55*k
+  ctx.beginPath()
+  ctx.moveTo(a-u,b-v);ctx.lineTo(a+u,b+v)
+  ctx.moveTo(a+v,b-u);ctx.lineTo(a-v,b+u)
+  ctx.stroke()
+ }
+ if(active||inside&&(Math.abs(aimX-x)+Math.abs(aimY-y)>.2))scheduleTicks()
+ else lastTick=0
+}
+function follow(e){
+ if(reduced.matches)return
+ const box=hero.getBoundingClientRect()
+ aimX=e.clientX-box.left;aimY=e.clientY-box.top
+ if(!inside){x=aimX;y=aimY}
+ inside=true
+ scheduleTicks()
+}
+function releaseTicks(){inside=false;scheduleTicks()}
+hero.onpointermove=follow
+hero.onpointerdown=follow
+hero.onpointerup=e=>{if(e.pointerType!=='mouse')releaseTicks()}
+hero.onpointerleave=hero.onpointercancel=releaseTicks
+new ResizeObserver(layoutTicks).observe(hero)
+new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown)scheduleTicks();else inside=false}).observe(hero)
+reduced.addEventListener('change',layoutTicks)
+document.addEventListener('visibilitychange',releaseTicks)
+
+if(location.protocol==='file:'){
  for(const link of document.querySelectorAll('a[href*="/releases/download/"]')){
   link.href='../dist/'+link.href.split('/').pop()
-  link.download=link.href.split('/').pop()
  }
- document.querySelector('footer a').href='../RELEASE.md'
 }

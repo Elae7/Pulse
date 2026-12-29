@@ -1,43 +1,34 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RILO Lux · Монитор сети для Windows</title>
-<meta name="description" content="Проверь пинг до роутера, трафик ПК и сигнал Wi-Fi. Попробуй интерактивное демо RILO для Windows.">
+<title>Pinglo · Монитор сети для Windows</title>
+<meta name="description" content="Проверь пинг до роутера, трафик ПК и сигнал Wi-Fi. Попробуй интерактивное демо Pinglo для Windows.">
 <meta name="theme-color" content="#0d1117">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=lux250">
-<script defer src="site.js?v=lux250"></script><script defer src="signal.js?v=lux250"></script></head>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=pinglo260">
+<script defer src="site.js?v=pinglo260"></script></head>
 <body>
 <header><nav>
-<a href="#" class="brand"><img src="mark.svg?v=lux250" width="31" height="31" alt="">RILO <sup>LUX</sup></a>
-<div class="links"><a href="#demo">Демо</a><a href="#plans">Тарифы</a><a href="#faq">FAQ</a></div>
-<div class="links"><button id="dev" aria-label="Режим разработчика" aria-pressed="false" title="Dev Mode · /">/</button><a class="git" href="https://github.com/Elae7/Pulse">GitHub ↗</a></div>
+<a href="#" class="brand"><img src="mark.svg?v=pinglo260" width="31" height="31" alt="">Pinglo</a>
+<div class="links"><a href="#demo">Демо</a><a href="#inside">Инструменты</a><a href="#support">Поддержать</a></div>
+<div class="links"><button id="dev" aria-pressed="false" aria-label="Секретный режим">/</button><a class="git" href="https://github.com/Elae7/Pulse/releases/download/v2.6.0/Pinglo.exe" download>Скачать ↓</a></div>
 </nav></header>
-<main>
-<div class="jp" lang="ja" aria-hidden="true">最初の一歩</div><div class="jp end" lang="ja" aria-hidden="true">接続の記録</div>
-<section class="hero">
-<div class="release"><i></i> RILO LUX　/　Windows　<span>v2.5.0-beta.1</span></div>
-<div class="stage">
-<canvas id="ribbon" aria-hidden="true"></canvas>
-<div class="node pc"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M1 20h22"/></svg>ПК</div>
-<div class="node router"><svg viewBox="0 0 24 24"><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 17.5h1m3 0h1M5 6q7-6 14 0M8 9q4-3 8 0m-4 2h.2"/></svg>Роутер</div>
-<h1>RILO</h1>
-<div class="modes" aria-label="Цвет волны"><button aria-label="Спектр" aria-pressed="true"></button><button aria-label="Мята" aria-pressed="false"></button><button aria-label="Сирень" aria-pressed="false"></button></div>
-</div>
-<p>Где тормозит Wi-Fi? Найди скачок на графике.</p>
-<div class="cta"><a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/RILO.exe"><svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg> Скачать бету</a>
-<a id="launch" class="try" href="#demo">Запустить демо</a></div>
-<small>Бесплатно　·　<a href="https://github.com/Elae7/Pulse/releases/tag/v2.4.0">Стабильная 2.4 ↗</a></small>
-</section>
+<main><section class="hero stage">
+<canvas id="grid" aria-hidden="true"></canvas>
+<h1>Лагает Wi-Fi?<br><span>Проверь пинг<span class="dot">.</span></span></h1>
+<p>Задержка до роутера и сигнал Wi-Fi в одном окне.</p>
+<div class="cta"><a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.6.0/Pinglo.exe" download>Скачать бесплатно　↓</a>
+<a id="launch" class="try" href="#demo">▶　Демо</a></div>
+<small>Windows 10/11　·　121 КБ　·　Без установки</small></section>
 <section class="studio" id="demo" aria-label="Демонстрация на примере данных">
 <button class="cat" aria-pressed="false" id="cat" aria-label="Кот в очках. Включить или выключить секретный режим" title="にゃん？"><img src="neko.svg" alt="" width="90" height="84"></button>
-<div class="bar top"><strong class="brand"><img src="mark.svg?v=lux250" width="23" height="23" alt="">RILO <sup>LUX</sup></strong>
+<div class="bar top"><strong class="brand"><img src="mark.svg?v=pinglo260" width="23" height="23" alt="">Pinglo</strong>
 <div class="tabs"><button id="ping" aria-pressed="true">Пинг</button><button id="traffic" aria-pressed="false">Трафик</button></div>
 <div class="scenes" role="group" aria-label="Пример сети"><button id="lag" aria-pressed="true">Сбой Wi-Fi</button><button id="stable" aria-pressed="false">Стабильно</button></div>
 <span class="demo"><i></i> ДЕМО</span></div>
 <div class="console">
-<form id="ask"><label for="query">RILO <b>›</b></label><input id="query" type="text" autocomplete="off" maxlength="120" placeholder="Спроси про демо…" aria-label="Вопрос о демоданных"><button aria-label="Задать вопрос">↵</button></form>
+<form id="ask"><label for="query">Pinglo <b>›</b></label><input id="query" type="text" autocomplete="off" maxlength="120" placeholder="Спроси о графике…" aria-label="Вопрос о демоданных"><button aria-label="Задать вопрос">↵</button></form>
 <div id="prompts"><button>Когда лагало?</button><button>А без сбоя?</button><button>Что с трафиком?</button></div>
-<p id="answer" role="status">Я покажу, что случилось в эту минуту. Выбери вопрос или напиши свой.</p>
+<p id="answer" role="status">Выбери вопрос, чтобы найти ответ на графике.</p>
 </div>
 <div class="panels"><div class="plot">
 <div class="bar"><span id="axis">ПК → РОУТЕР · мс</span><time id="stamp"></time></div>
@@ -45,37 +36,33 @@
 <div class="bar bottom"><button id="prev" aria-label="Назад на секунду">◀</button><button id="play" aria-label="Воспроизвести демо">▶</button><button id="next" aria-label="Вперёд на секунду">▶</button><button id="compare" title="Пунктиром показан другой сценарий" aria-pressed="false">Сравнить</button><button id="peak">К пику ↗</button></div>
 </div><div class="inspect"><div id="caption">ДО РОУТЕРА</div><div class="reading"><strong id="val">245</strong> <span id="unit">мс</span></div><div id="state"></div><div class="pair">Загрузка <b id="down"></b></div><div class="pair">Отдача <b id="up"></b></div><div class="pair">Wi-Fi <b id="wifi"></b></div></div></div>
 </section>
-<p class="hint" id="hint" aria-live="polite">Потяни маркер или переключи сценарий. Здесь только демоданные.</p>
-<section id="plans" aria-label="Тарифы">
-<article><header><h2>Free</h2><b>0 ₽</b></header><p>Живая волна, карта сети, история за неделю, мини-виджет и отчёты.</p><a id="free" href="https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/RILO.exe">Скачать бету ↓</a></article>
-<article><header><h2>Pro β</h2><b>Сейчас бесплатно</b></header><p>Поймай сбой, сравни два замера и проверь, какие порты использует твой ПК.</p><button id="proInfo">Открыть лабораторию ↗</button></article>
-</section>
+<p class="hint" id="hint" aria-live="polite">Перетащи маркер. Данные демонстрационные.</p>
 <div class="bento" id="inside">
-<section class="tour"><h2>Внутри RILO Lux</h2>
-<div class="views"><button data-img="dark" aria-pressed="true">Обзор</button><button data-img="lab" aria-pressed="false">Pro β</button><button data-img="map" aria-pressed="false">Карта</button><button data-img="week" aria-pressed="false">Неделя</button><button data-img="mini" aria-pressed="false">Виджет</button><button data-img="light" aria-pressed="false">Светлая</button></div>
-<button id="zoom" aria-label="Увеличить снимок"><img id="screen" src="ping.png?v=lux250" alt="Обзор RILO"></button></section>
-<section class="notes"><div class="bar"><h2>Записки из кода</h2><span lang="ja">ひみつ</span></div>
+<section class="tour"><h2>Внутри Pinglo</h2>
+<div class="views"><button data-img="dark" aria-pressed="true">Обзор</button><button data-img="lab" aria-pressed="false">Сбои</button><button data-img="guard" aria-pressed="false">Контроль</button><button data-img="map" aria-pressed="false">Карта</button><button data-img="week" aria-pressed="false">Неделя</button><button data-img="mini" aria-pressed="false">Виджет</button><button data-img="light" aria-pressed="false">Светлая</button></div>
+<button id="zoom" aria-label="Увеличить снимок"><img id="screen" src="ping.png?v=pinglo260" alt="Обзор Pinglo"></button></section>
+<section class="notes"><div class="bar"><h2>Пасхалка</h2><span lang="ja">ひみつ</span></div>
 <div id="cells" role="group" aria-label="Сетка заметок. Используй стрелки и Enter"></div>
-<p id="note" aria-live="polite">Здесь спрятался кот. Найди клетку с точкой.</p></section>
+<p id="note" aria-live="polite">Найди точку в сетке.</p></section>
 <section id="faq"><h2>Перед запуском</h2>
 
-<details><summary>Что измеряет RILO?</summary><p>Волна показывает пинг до роутера в замедленном движении. В приложении доступны пинг, сигнал Wi-Fi и обмен данными на этом ПК. Для сравнения расхода всех устройств нужны счётчики роутера.</p></details>
-<details><summary>Как запустить и проверить EXE?</summary><p>Закрой прежнюю версию через значок у часов. Для запуска нужны Windows 10/11, .NET Framework 4.8 и IPv4 со шлюзом. У файла нет цифровой подписи. Сравни <code>Get-FileHash .\RILO.exe</code> с <a href="https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/SHA256SUMS.txt">SHA-256 релиза</a>.</p></details>
+<details><summary>Что измеряет Pinglo?</summary><p>Задержку до роутера, трафик ПК и сигнал Wi-Fi. Пинг до игрового сервера может быть другим.</p></details>
+<details><summary>Что проверяет «Контроль»?</summary><p>Сравнивает настройки DNS, шлюза и брандмауэра с твоим снимком. Здесь же можно сверить SHA-256 файла. Нажми Ctrl + K для поиска действий.</p></details>
+<details><summary>Как запустить?</summary><p>Закрой предыдущую версию через значок у часов. Открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. Файл без цифровой подписи. <a href="https://github.com/Elae7/Pulse/releases/download/v2.6.0/SHA256SUMS.txt">SHA-256</a></p></details>
 <details><summary>Куда уходят данные?</summary><p>История хранится на ПК семь дней. Приложение проверяет задержку до частного шлюза. Только по кнопке выполняются проверки DNS и HTTPS для example.org и запрос версии на GitHub.</p></details>
 </section></div></main>
-<section id="support" hidden><h2>Поддержать RILO</h2><p>Добровольный перевод автору. Все функции доступны и без него.</p><a id="tip" target="_blank" rel="noopener noreferrer">Открыть ЮMoney ↗</a></section>
-<footer><span>RILO　© Elae7</span><a href="https://github.com/Elae7/Pulse/releases/tag/v2.5.0-beta.1">Бета 2.5.0 ↗</a><a href="https://github.com/Elae7/Pulse/issues/new?title=RILO+2.5+beta&amp;body=Что+проверил%3A%0AЧто+получилось%3A%0AЧто+помешало%3A%0AБез+IP%2C+MAC+и+личных+данных.">Оставить отзыв ↗</a></footer>
-<dialog id="modal" aria-label="Просмотр"><form method="dialog"><button aria-label="Закрыть">×</button></form><img id="full" alt=""><a id="gift" href="neko.svg" download="RILO-neko.svg">Забрать стикер ↓</a></dialog>
+<section id="support" aria-labelledby="supportTitle">
+ <div><h2 id="supportTitle">Поддержать автора</h2>
+ <p>Поставь звезду на GitHub или расскажи, что улучшить.</p></div>
+ <div class="support-actions">
+ <a id="star" href="https://github.com/Elae7/Pulse" target="_blank" rel="noopener noreferrer">☆ GitHub</a>
+ <a id="feedback" target="_blank" rel="noopener noreferrer" href="https://github.com/Elae7/Pulse/issues/new?title=Pinglo%20%E2%80%94%20">Оставить отзыв ↗</a>
+ <button id="share" type="button">Поделиться</button>
+ <a id="tip" hidden target="_blank" rel="noopener noreferrer">ЮMoney ↗</a></div>
+ <small id="shareInfo" role="status">Отзывы на GitHub публичны. Не указывай адреса устройств.</small>
+ <input id="shareURL" hidden readonly aria-label="Ссылка на проект">
+ </section>
+<footer><span>Pinglo　·　2.6.0</span><a href="https://github.com/Elae7/Pulse">Pinglo на GitHub ↗</a></footer>
+<dialog id="modal" aria-label="Просмотр"><form method="dialog"><button aria-label="Закрыть">×</button></form><img id="full" alt=""><a id="gift" href="neko.svg" download="Pinglo-neko.svg">Забрать стикер ↓</a></dialog>
 <div id="sakura" aria-hidden="true"></div>
-<dialog id="offer" aria-labelledby="offerTitle">
- <form method="dialog"><button aria-label="Закрыть">×</button></form>
- <small>RILO　/　PRO BETA</small>
- <h2 id="offerTitle">Лаборатория</h2>
- <p>Открой Pro β в приложении. Все три инструмента уже работают без ключа.</p>
- <div class="pair">Сбои <b>Время и сигнал</b></div>
- <div class="pair">До и после <b>Сравнение P95</b></div>
- <div class="pair">Порты ПК <b>Изменения TCP / UDP</b></div>
- <p>490 ₽ навсегда — ориентир для будущей версии. Сейчас оплата отключена.</p>
- <a class="download" href="https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/RILO.exe">Скачать бесплатно ↓</a>
- <form method="dialog"><button class="back">Вернуться к демо</button></form>
-</dialog><script defer src="desk.js?v=lux250"></script></body></html>
+<script defer src="desk.js?v=pinglo260"></script></body></html>

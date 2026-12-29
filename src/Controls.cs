@@ -7,9 +7,11 @@ namespace Pulse {
 internal partial class MainWindow {
  Button IconBtn(string kind,string label,Action action){
   string data=kind=="play"?"M6 4 L17 10 L6 16 Z":kind=="pause"?"M7 4 V16 M13 4 V16":kind=="widget"?"M2 4 H18 V15 H2 Z M10 9 H16 V13 H10 Z":kind=="report"?"M5 2 H12 L16 6 V18 H5 Z M8 9 H13 M8 13 H13":"M3 5 H17 M3 10 H17 M3 15 H17 M7 3 V7 M13 8 V12 M9 13 V17";
+  if(kind=="search")data="M15 9 A6 6 0 1 1 3 9 A6 6 0 1 1 15 9 M13.5 13.5 L19 19";
+  if(kind=="theme")data="M10 2 A8 8 0 1 0 10 18 A8 8 0 1 0 10 2 M10 2 V18 M13 5 V15 M16 8 V12";
   var b=Btn("",action,false,label);
   b.Padding=new Thickness(9,7,9,7);
-  var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Stroke=B(fg),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=18,Height=18,Stretch=Stretch.Uniform};
+  var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Stroke=B(kind=="search"?purple:kind=="theme"?blue:kind=="report"?green:fg),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=18,Height=18,Stretch=Stretch.Uniform};
   b.Content=path;
   System.Windows.Automation.AutomationProperties.SetName(b,label);
   return b;
@@ -27,18 +29,18 @@ internal partial class MainWindow {
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
+  p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{light=!light;Persist();w.Close();Draw();}));
   p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
   p.Children.Add(Btn("Брандмауэр, DNS и уведомления",()=>{w.Close();Tools();}));
   if(now!=null)p.Children.Add(Btn("Сведения об адаптере",()=>{w.Close();Info();}));
-  p.Children.Add(Btn("Тарифы и обновления",()=>{w.Close();Pro();}));
+  p.Children.Add(Btn("О приложении",()=>{w.Close();Pro();}));
   w.ShowDialog();
  }
  void Pro(){
-  StackPanel p;var w=Popup("RILO   /   Тарифы",out p);
-  p.Children.Add(Desc("Версия 2.5.0 beta 1   ·   Без регистрации и списаний"));
-  Plan(p,"Free    /    0 ₽    ·    Текущий тариф","Все функции версии 2.5. Графики, карта, виджет, история за неделю и отчёты.");
-  Plan(p,"Pro   /   Бесплатная бета","Разбор сбоев, сравнение до и после, порты ПК. Для будущей версии рассматриваем 490 ₽ навсегда. Оплата отключена.");
+  StackPanel p;var w=Popup("О Pinglo",out p);
+  p.Children.Add(Desc("Версия 2.6.0   ·   Без регистрации и списаний"));
+  Plan(p,"Pinglo для Windows","Измеряет связь с роутером каждые четыре секунды. В разделе «Инструменты» можно сравнить замеры и проверить порты этого ПК.");
   var status=Desc("Проверка версии на GitHub запускается вручную.");
   Button check=null;
   check=Btn("Проверить обновления",async ()=>{

@@ -1,21 +1,27 @@
-<img src="docs/neko.svg" width="72" align="right" alt="Нэко">
+# <img src="docs/mark.svg" width="32" alt=""> Pinglo
 
-# <img src="docs/mark.svg" width="32" alt=""> RILO Lux
+Лагает Wi-Fi? Нажми **«К пику»** и найди самый долгий ответ роутера на графике.
 
-Пинг до роутера, трафик ПК и сигнал Wi-Fi в одном окне. Волна между ПК и роутером становится шире, когда растёт пинг. В трее анимация останавливается, замеры продолжаются.
+**[Скачать для Windows · 121 КБ](https://github.com/Elae7/Pulse/releases/download/v2.6.0/Pinglo.exe)**　[Демо](https://elae7.github.io/Pulse/)　[Инструкция](docs/guide.md)　[SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.6.0/SHA256SUMS.txt)
 
-**[Скачать бету для Windows · 109 КБ](https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/RILO.exe)**　[Попробовать демо](https://elae7.github.io/Pulse/#demo)　[Инструкция](docs/guide.md)　[SHA-256](https://github.com/Elae7/Pulse/releases/download/v2.5.0-beta.1/SHA256SUMS.txt)
+[![Pinglo на примере демонстрационных данных](docs/ping.png)](https://elae7.github.io/Pulse/)
 
-[![RILO · Обзор на демонстрационных данных](docs/ping.png)](https://elae7.github.io/Pulse/#demo)
+### Что можно проверить
 
-**Лагает?** Нажми пробел, чтобы остановить замеры. Щёлкни по пику на графике и изучи соседние замеры стрелками. Кнопка «Проверить связь» открывает тесты DNS и HTTPS.
+| Задача | Где смотреть |
+| --- | --- |
+| Когда подскочил пинг и какой был сигнал | [Сбои](docs/lab.png) |
+| Помогло ли перемещение ближе к роутеру | До и после |
+| Что изменилось в локальных TCP и UDP привязках | Порты ПК |
+| Изменились ли DNS, шлюз или состояние брандмауэра | [Контроль](docs/guard.png) |
+| Совпадает ли SHA-256 файла с образцом | Ctrl + K → SHA256 |
 
-[Карта сети](docs/map.png) · [Неделя измерений](docs/week.png) · [Мини-виджет](docs/mini.png) · [Светлая тема](docs/light.png)
+[Карта сети](docs/map.png)　[Неделя](docs/week.png)　[Виджет](docs/mini.png)　[Светлая тема](docs/light.png)
 
-Windows 10/11 · .NET Framework 4.8 · Без установки и цифровой подписи
+Pinglo использует данные Windows и измеряет задержку до локального роутера. Карта включает записи из кэша, а список портов относится только к этому ПК. Проверки DNS, HTTPS и обновлений запускаются вручную.
 
-**[Pro β](docs/lab.png)** открыта бесплатно. Проверь скачки задержки, сравни два периода и посмотри, как изменился список локальных портов. Доступность портов из интернета не проверяется.
+**Windows 10/11** · .NET Framework 4.8 · Без установки и цифровой подписи
 
-[Стабильная версия 2.4](https://github.com/Elae7/Pulse/releases/tag/v2.4.0) · [Оставить отзыв без личных данных](https://github.com/Elae7/Pulse/issues/new)
+Pinglo продолжает RILO. Для перехода закрой предыдущую версию через значок у часов. Настройки и история сохраняются.
 
-<sub>Подсказка от Нэко — нажми <kbd>/</kbd> на [сайте](https://elae7.github.io/Pulse/).</sub>
+[Сообщить об ошибке](https://github.com/Elae7/Pulse/issues/new) · Не публикуй адреса устройств или скриншоты портов.

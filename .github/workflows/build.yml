@@ -1,4 +1,4 @@
-name: Build RILO
+name: Build Pinglo
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -15,8 +15,8 @@ jobs:
         run: .\test.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: RILO-Windows
+          name: Pinglo-Windows
           path: |
-            dist/RILO.exe
+            dist/Pinglo.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error

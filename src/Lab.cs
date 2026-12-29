@@ -57,11 +57,13 @@ internal partial class MainWindow {
   return "Пик   "+Incident(answered);
  }
  void Lab(){
-  var bar=Between(T("PRO   /   Лаборатория",19,fg,true),Line(
+  var bar=Between(T("Инструменты",19,fg,true),Line(
     Btn("Сбои",()=>{labTab=0;Draw();},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
-    Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2)));
+    Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
+    Btn("Контроль",()=>{labTab=3;Draw();},labTab==3)));
   bar.Margin=M(5,14);body.Children.Add(bar);
+  if(labTab==3){Guard();return;}
   var p=Stack();
   if(labTab==2){
    var tools=Line(Btn("Снять список",ReadPorts,true));
@@ -80,7 +82,7 @@ internal partial class MainWindow {
   }else{
    var values=now==null?new List<Sample>():WindowOf(history);
    var incidents=values.Where(z=>double.IsNaN(z.Ping)||z.Ping>=100).Reverse().ToList();
-   string report="RILO / Последние 5 минут или меньше"+Environment.NewLine+Result(values)+Environment.NewLine+Detail(values);
+   string report="Pinglo / Последние 5 минут или меньше"+Environment.NewLine+Result(values)+Environment.NewLine+Detail(values);
    if(labTab==0){
     p.Children.Add(T("Последние 5 минут   /   "+Result(values),14,green,true));
     var peak=Desc(Detail(values));peak.Margin=M(8,7);p.Children.Add(peak);
@@ -105,14 +107,14 @@ internal partial class MainWindow {
     if(baseline!=null){
      var delta=Percentile95(after)-Percentile95(baseline);
      p.Children.Add(Desc(double.IsNaN(Percentile95(baseline))?"В первом периоде нет ответов. Повтори замер.":double.IsNaN(delta)?(paused?"Замеры на паузе":"Жду ответа роутера"):delta==0?"P95 без изменений":"P95 "+(delta>0?"вырос":"снизился")+" на "+F(Math.Abs(delta))+" мс"));
-     report="RILO / До: "+Result(baseline)+Environment.NewLine+"После: "+Result(after);
+     report="Pinglo / До: "+Result(baseline)+Environment.NewLine+"После: "+Result(after);
     }
    }
    var meaning=Desc("P95 — задержка, в которую уложились 95% ответов роутера. Пропуски считаются отдельно.");meaning.Margin=M(9,9);p.Children.Add(meaning);
    Button copy=null;copy=Btn("Копировать отчёт без IP и MAC",()=>Copy(report,copy));p.Children.Add(copy);
   }
   body.Children.Add(PanelBox(p,16));
-  body.Children.Add(Desc("Бесплатная бета Pro    ·    Данные лаборатории остаются в памяти ПК."));
+  body.Children.Add(Desc("Снимки хранятся в памяти до выхода."));
  }
 }
 }

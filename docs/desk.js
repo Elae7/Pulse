@@ -17,10 +17,14 @@
   }else if(/лаг|пинг|тормоз|сбо|пик|плох|вай|wi.?fi|интернет|задерж|почему/.test(q)){
    mode=0
    answer='В '+stamp+' пинг до роутера вырос до '+laggy[peak].ping+' мс. Сигнал Wi-Fi упал до '+laggy[peak].wifi+'%. Проверь связь поближе к роутеру.'
+  }else if(/контроль|шлюз|dns|днс/.test(q)){
+   answer='Открой Инструменты → Контроль. Нажми «Запомнить», затем «Сравнить», чтобы увидеть изменения DNS и шлюза.'
+  }else if(/sha|хеш|хэш|файл/.test(q)){
+   answer='В Pinglo нажми Ctrl + K, набери SHA256 и выбери файл. Вставь контрольную сумму из релиза для сравнения.'
   }else if(/порт|устройств|сосед/.test(q)){
-   answer='В приложении открой Pro β → Порты ПК. Сними список до и после запуска программы. Изменения появятся со знаками + и −.'
+   answer='В приложении открой Инструменты → Порты ПК. Сними список до и после запуска программы. Изменения появятся со знаками + и −.'
   }else if(/цен|плат|стоит|тариф|pro/.test(q)){
-   answer='В этой версии Pro β доступна бесплатно. Списаний нет.'
+   answer='Все инструменты доступны бесплатно.'
   }else{
    answer='Я разбираю пример на графике. Спроси про пинг, трафик или сравнение со стабильной сетью.'
   }
@@ -38,10 +42,32 @@
  }
  prompts.forEach(b=>b.onclick=()=>ask(b.textContent))
  $('ask').onsubmit=e=>{e.preventDefault();ask(field.value)}
+ const project='https://elae7.github.io/Pulse/'
+ $('feedback').href+='&body='+encodeURIComponent('Что я хотел проверить?\n\nЧто получилось?\n\nЧто стоит изменить?\n\nНе прикладывайте IP, MAC, список портов или личные данные.')
+ $('share').onclick=async()=>{
+  const text=$('shareInfo')
+  const fallback=$('shareURL')
+  fallback.hidden=true
+  if(navigator.share){
+   try{
+    await navigator.share({title:'Pinglo',text:'Монитор сети для Windows',url:project})
+    return
+   }catch(error){if(error.name==='AbortError')return}
+  }
+  try{
+   await navigator.clipboard.writeText(project)
+   text.textContent='Ссылка на проект скопирована.'
+  }catch{
+   fallback.hidden=false
+   fallback.value=project
+   fallback.select()
+   text.textContent='Скопируй ссылку на проект.'
+  }
+ }
  // Publish only a verified public collection URL. It never grants any feature.
  const collection=''
  if(/^https:\/\/yoomoney\.ru\//.test(collection)){
   $('tip').href=collection
-  $('support').hidden=false
+  $('tip').hidden=false
  }
 })()
