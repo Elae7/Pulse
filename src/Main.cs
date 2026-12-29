@@ -13,9 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using System.Reflection;
-[assembly:AssemblyTitle("HOP/01")]
+[assembly:AssemblyTitle("RILO")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.3.0.0")]
+[assembly:AssemblyVersion("2.3.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -39,12 +39,12 @@ internal partial class MainWindow:Window {
   if(args.Length==2&&args[0]=="--check")return window.Check(args[1]);
   using(var gate=new System.Threading.Mutex(false,"Local\\PulseDesktop2")){
    bool acquired;try{acquired=gate.WaitOne(0);}catch(System.Threading.AbandonedMutexException){acquired=true;}
-   if(!acquired){MessageBox.Show("HOP/01 уже запущен. Нажмите правой кнопкой на значок у часов и выберите «Открыть HOP/01».","HOP/01");return 0;}
+   if(!acquired){MessageBox.Show("RILO уже запущен. Нажмите правой кнопкой на значок у часов и выберите «Открыть RILO».","RILO");return 0;}
    try{app.Run(window);}finally{gate.ReleaseMutex();}
   }return 0;
  }
  MainWindow(){
-  Title="HOP/01   /   2.3";FontFamily=new FontFamily("Segoe UI");FontSize=14;
+  Title="RILO   /   2.3.1";FontFamily=new FontFamily("Segoe UI");FontSize=14;
   Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(572,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
@@ -104,12 +104,12 @@ internal partial class MainWindow:Window {
  Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
  Button Btn(string label,Action act,bool active=false,string hint=null){
   var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
-  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(8));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
+  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(14));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
   if(hint!=null)b.ToolTip=hint;
-  b.Click+=delegate{act();};return b;
+  AnimateButton(b);b.Click+=delegate{act();};return b;
  }
  void Navigate(int n){page=n;Draw();view.ScrollToTop();}
  Plot currentPlot;

@@ -12,16 +12,18 @@ internal partial class MainWindow {
   var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Stroke=B(fg),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=18,Height=18,Stretch=Stretch.Uniform};
   b.Content=path;
   System.Windows.Automation.AutomationProperties.SetName(b,label);
+  return b;
+ }
+ void AnimateButton(Button b){
   if(SystemParameters.ClientAreaAnimation){
    var scale=new ScaleTransform(1,1);b.RenderTransform=scale;b.RenderTransformOrigin=new Point(.5,.5);
    Action<double> animate=v=>{
-    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(110));
+    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?90:260)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
     scale.BeginAnimation(ScaleTransform.ScaleXProperty,a);scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
    };
-   b.MouseEnter+=(s,e)=>animate(1.055);b.MouseLeave+=(s,e)=>animate(1);
-   b.PreviewMouseDown+=(s,e)=>animate(.94);b.PreviewMouseUp+=(s,e)=>animate(1.055);
+   b.MouseEnter+=(s,e)=>animate(1.025);b.MouseLeave+=(s,e)=>animate(1);
+   b.PreviewMouseDown+=(s,e)=>animate(.965);b.PreviewMouseUp+=(s,e)=>animate(1.025);
   }
-  return b;
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
@@ -33,8 +35,8 @@ internal partial class MainWindow {
   w.ShowDialog();
  }
  void Pro(){
-  StackPanel p;var w=Popup("HOP/01   /   Тарифы",out p);
-  p.Children.Add(Desc("Версия 2.3   ·   Без регистрации и списаний"));
+  StackPanel p;var w=Popup("RILO   /   Тарифы",out p);
+  p.Children.Add(Desc("Версия 2.3.1   ·   Без регистрации и списаний"));
   Plan(p,"Free    /    0 ₽    ·    Текущий тариф","Все функции версии 2.3. Графики, карта, виджет, история за неделю и отчёты.");
   Plan(p,"Pro    /    490 ₽ навсегда    ·    В планах","Одна покупка. Планируем историю за 90 дней, сравнение периодов и свои правила оповещений. Продажи ещё не открыты.");
   var status=Desc("Проверка версии на GitHub запускается вручную.");

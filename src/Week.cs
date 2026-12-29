@@ -75,7 +75,7 @@ internal partial class MainWindow{
   }
   p.Children.Add(Desc(weekError?"Не удалось сохранить историю на диске.":"Пустые часы означают отсутствие данных. Пропущенный ответ ICMP сам по себе не доказывает сбой интернета."));
   p.Children.Add(Between(T("Только локальные итоги без IP и MAC",12,sub),Btn("Очистить историю",()=>{
-   if(MessageBox.Show(this,"Удалить сводку за семь дней?","HOP/01",MessageBoxButton.YesNo)==MessageBoxResult.Yes){hours.Clear();SaveWeek();Draw();}
+   if(MessageBox.Show(this,"Удалить сводку за семь дней?","RILO",MessageBoxButton.YesNo)==MessageBoxResult.Yes){hours.Clear();SaveWeek();Draw();}
   })));
   body.Children.Add(PanelBox(p,23));
  }

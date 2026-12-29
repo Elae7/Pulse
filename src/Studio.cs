@@ -9,18 +9,18 @@ internal partial class MainWindow {
  bool winter=false;
  int mode=1;
  void Palette(){
-  bg=light?"#F1F4F9":winter?"#090E19":"#0D1117";
+  bg=light?"#F4F5F7":winter?"#090E19":"#0D1117";
   card=light?"#FFFFFF":winter?"#111B2B":"#161B22";
-  edge=light?"#D6DEE9":winter?"#29394E":"#30363D";
+  edge=light?"#E2E5EA":winter?"#29394E":"#30363D";
   fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2B0C7";
-  purple=light?"#036B9C":winter?"#72D9FF":"#86EFBA";
-  blue=light?"#7135BE":"#BB9BFF";green=light?"#007958":"#69E6BE";
-  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#18392F";
+  purple=light?"#036B9C":winter?"#72D9FF":"#73E5B4";
+  blue=light?"#7135BE":"#B1A1FC";green=light?"#007958":"#5AD6BA";
+  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#17372F";
  }
  Brush Glass(string accent){
   var g=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,.8)};
   var col=(Color)ColorConverter.ConvertFromString(accent);
-  g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(light?22:34),col.R,col.G,col.B),0));
+  g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(light?10:17),col.R,col.G,col.B),0));
   g.GradientStops.Add(new GradientStop(Colors.Transparent,1));
   return g;
  }
@@ -32,12 +32,12 @@ internal partial class MainWindow {
   box.Child=layer;return box;
  }
  Border Mark(){
-  return new Border{Width=34,Height=34,CornerRadius=new CornerRadius(9),Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#B0FCDE"),(Color)ColorConverter.ConvertFromString("#48CD99"),55),
-   Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M4,22 H9 L14,11 M13,23 L19,11 M18,23 L24,11 H30"),Stroke=B("#101622"),StrokeThickness=3.2}};
+  return new Border{Width=34,Height=34,CornerRadius=new CornerRadius(9),Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#8DFBD2"),(Color)ColorConverter.ConvertFromString("#209A64"),55),
+   Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M6,21 C12,21 10,10 16,10 M11,24 C18,24 16,10 23,10 M18,24 C24,24 22,13 28,13"),Stroke=B("#0D251C"),StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeThickness=2.8}};
  }
  UIElement Header(){
   var logo=Mark();
-  var name=T("HOP/01",21,fg,true);name.Margin=new Thickness(9,0,20,0);
+  var name=T("RILO",20,fg,true);name.Margin=new Thickness(9,0,20,0);
   var left=Line(logo,name,Btn("Обзор",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
   var controls=Line(IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
    IconBtn("widget","Мини-виджет",ToggleMini),
@@ -55,7 +55,7 @@ internal partial class MainWindow {
   var row=Between(T(status,13,now==null?amber:sub),clock);
   var outer=new Grid{Height=34,Margin=M(0,9),ClipToBounds=true};
   outer.Children.Add(new Border{CornerRadius=new CornerRadius(9),Background=B(card)});
-  outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.35:winter?1:.64});
+  outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.35:winter?1:.36});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }

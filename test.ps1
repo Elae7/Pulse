@@ -1,10 +1,10 @@
 ﻿$ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 foreach($command in @('--self-test','--preview docs')){
- $proc=Start-Process -FilePath "$PWD\dist\HOP01.exe" -ArgumentList $command -WindowStyle Hidden -PassThru
+ $proc=Start-Process -FilePath "$PWD\dist\RILO.exe" -ArgumentList $command -WindowStyle Hidden -PassThru
  if(!$proc.WaitForExit(30000)){throw "Timeout: $command"}
  if($proc.ExitCode -ne 0){throw "Test failed: $command ($($proc.ExitCode))"}
 }
-$hash=(Get-FileHash dist\HOP01.exe -Algorithm SHA256).Hash
-[IO.File]::WriteAllText("$PWD\dist\SHA256SUMS.txt","$hash  HOP01.exe"+[Environment]::NewLine,[Text.Encoding]::ASCII)
+$hash=(Get-FileHash dist\RILO.exe -Algorithm SHA256).Hash
+[IO.File]::WriteAllText("$PWD\dist\SHA256SUMS.txt","$hash  RILO.exe"+[Environment]::NewLine,[Text.Encoding]::ASCII)
 Write-Output 'Tests passed'

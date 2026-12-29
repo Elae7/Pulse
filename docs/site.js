@@ -14,11 +14,32 @@ function canvas(id){
  const ctx=node.getContext('2d');ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);ctx.lineWidth=1
  return {ctx,w,h}
 }
-const samples=Array.from({length:61},(_,t)=>{
+const laggy=Array.from({length:61},(_,t)=>{
  const spike=Math.exp(-((t-38)**2)/10)
  return {ping:Math.round(11+3*Math.sin(t*.85)+2*Math.cos(t*2.7)+233*spike+66*Math.exp(-((t-15)**2)/13)+36*Math.exp(-((t-51)**2)/4)),
  down:13+5*Math.sin(t*.5)+17*Math.sin(t*.22)**8+10*Math.cos(t*.88)**4+3*Math.sin(t*1.7),up:3+4*Math.sin(t/3)**6+1.6*Math.cos(t*2.7),wifi:Math.round(82-38*spike+Math.sin(t)*3)}
 })
+const smooth=laggy.map((d,i)=>({
+ ping:Math.round(11+3*Math.sin(i*.85)+2*Math.cos(i*2.7)),
+ wifi:Math.round(85+Math.sin(i)*3),down:d.down+3,up:d.up+.5
+}))
+let samples=laggy,compare=false
+function scenario(stable){
+ pause()
+ samples=stable?smooth:laggy
+ $('stable').setAttribute('aria-pressed',stable)
+ $('lag').setAttribute('aria-pressed',!stable)
+ render()
+}
+$('stable').onclick=()=>scenario(true)
+$('lag').onclick=()=>scenario(false)
+$('compare').onclick=()=>{
+ compare=!compare
+ $('compare').setAttribute('aria-pressed',compare)
+ $('compare').textContent=compare?'Скрыть':'Сравнить'
+ if(!document.body.classList.contains('secret'))$('hint').textContent=compare?comparisonHint:normalHint
+ render()
+}
 const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1})
 function render(){
  const {ctx:c,w,h}=canvas('wave')
@@ -32,6 +53,12 @@ function render(){
  $('state').style.color=ping?(ms>40?'#ffc280':'#76e3bd'):'#beafff'
  $('down').textContent=fmt(d.down)+' Мбит/с';$('up').textContent=fmt(d.up)+' Мбит/с';$('wifi').textContent=d.wifi+' %'
  range.setAttribute('aria-valuetext',time(t)+' '+$('val').textContent+' '+$('unit').textContent)
+ const alt=samples===laggy?smooth:laggy
+ if(compare){
+  const second=ping?alt[t].ping+' мс':fmt(alt[t].down)+' Мбит/с'
+  $('state').textContent=(alt===smooth?'Стабильно':'Сбой Wi-Fi')+' · '+second
+  $('state').style.color='#c4ccd7'
+ }
  const l=31,r=w-12,base=h-24,x=i=>l+(r-l)*i/60,y=n=>base-n*(base-17)/(ping?280:50)
  range.style.left=l+'px';range.style.width=(r-l)+'px'
  c.font='11px Consolas, monospace';c.fillStyle='#98a8c0'
@@ -42,15 +69,25 @@ function render(){
   c.fillText(fmt(v),0,y(v)+3);c.setLineDash([3,5]);line(l,y(v),r,y(v),'#33405a');c.setLineDash([])
   if(w>410||j%2===0)c.fillText(time(j*15),Math.min(w-54,x(j*15)-24),h-4)
  }
+ if(compare){
+  const key=ping?'ping':'down'
+  c.save()
+  c.strokeStyle='#c2cbd8'
+  c.setLineDash([5,4])
+  c.beginPath()
+  alt.forEach((v,i)=>c.lineTo(x(i),y(v[key])))
+  c.stroke()
+  c.restore()
+ }
  for(let key of ping?['ping']:['down','up']){
-  const color=key==='up'?'#ba9bff':'#7adbff'
+  const color=key==='up'?'#ba9bff':'#73e5b4'
   c.beginPath();c.moveTo(l,y(samples[0][key]))
   for(let i=1;i<=60;i++){let mid=x(i-.5);c.bezierCurveTo(mid,y(samples[i-1][key]),mid,y(samples[i][key]),x(i),y(samples[i][key]))}
   c.lineWidth=2;c.strokeStyle=color;c.stroke();c.lineTo(r,base);c.lineTo(l,base)
   const g=c.createLinearGradient(0,10,0,base);g.addColorStop(0,color+'66');g.addColorStop(1,color+'04');c.fillStyle=g;c.fill()
  }
- c.lineWidth=1;line(x(t),1,x(t),base,'#9be5ff')
- c.fillStyle='#86efba';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
+ c.lineWidth=1;line(x(t),1,x(t),base,'#b0ffda')
+ c.fillStyle='#39bfa7';c.fillRect(x(t)-4,0,8,7);c.beginPath();c.arc(x(t),y(d[ping?'ping':'down']),4,0,Math.PI*2);c.fill();c.strokeStyle='white';c.stroke()
 }
 function pause(){
  clearInterval(timer)
@@ -88,7 +125,7 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
   screenImage.src=button.dataset.img+'.png'
-  screenImage.alt=button.textContent+' · демо HOP/01'
+  screenImage.alt=button.textContent+' · демо RILO'
  }
 })
 screenImage.onload=()=>screenImage.classList.add('swap')
@@ -108,11 +145,11 @@ function showImage(sticker){
    if(image.naturalWidth){
     stickerCanvas.getContext('2d').drawImage(image,0,0,800,740)
     $('gift').href=stickerCanvas.toDataURL('image/png')
-    $('gift').download='HOP01-neko.png'
+    $('gift').download='RILO-neko.png'
    }
   }catch{
-   $('gift').href='neko.svg'
-   $('gift').download='HOP01-neko.svg'
+   $('gift').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 148\" fill=\"none\" stroke=\"#10161e\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<defs><path id=\"cat\" d=\"M22 68Q17 31 25 17Q30 11 61 34Q79 30 95 34Q126 10 131 17Q139 36 134 65C163 116 116 130 78 130S-2 112 22 68Z\"/></defs>\n<use href=\"#cat\" fill=\"white\" stroke=\"white\" stroke-width=\"17\"/>\n<use href=\"#cat\" fill=\"#fafafa\"/>\n<path d=\"M30 46L31 29L46 39M111 39L125 29L126 47\" fill=\"#ff91b6\" stroke-width=\"3\"/>\n<path d=\"M13 68Q80 49 143 68L136 94Q130 105 93 98L80 85L67 98Q28 105 21 93Z\" fill=\"#10161e\"/>\n<path d=\"M35 79H45L51 67M49 85L57 69M56 85L64 70H72M100 77L110 70L119 77\" stroke=\"#77f6ac\" stroke-width=\"5\"/>\n<path d=\"M70 110Q76 116 80 108Q84 116 90 110\" stroke-width=\"3\"/>\n<path d=\"M36 107H47M111 107H122\" stroke=\"#ff4d8d\"/>\n<path d=\"M65 36L72 45M80 34L85 42M94 37L97 42\" stroke-width=\"4\"/>\n<path d=\"M140 25Q141 12 148 11Q141 8 140 3Q137 10 131 11Q139 14 140 25Z\" fill=\"#ff4d8d\" stroke=\"#ff4d8d\" stroke-width=\"2\"/>\n</svg>")
+   $('gift').download='RILO-neko.svg'
   }
  }
  $('modal').showModal()
@@ -120,6 +157,7 @@ function showImage(sticker){
 $('zoom').onclick=()=>showImage(false)
 $('modal').onclick=event=>{if(event.target===$('modal'))$('modal').close()}
 
+const comparisonHint='Пунктир показывает второй сценарий. Перетащи маркер для сравнения в одну и ту же секунду.'
 const normalHint=$('hint').textContent
 function petals(){
  if(reduced.matches)return
@@ -135,8 +173,9 @@ function petals(){
 }
 function toggleDev(){
  const enabled=document.body.classList.toggle('secret')
+ $('cat').setAttribute('aria-pressed',String(enabled))
  $('dev').setAttribute('aria-pressed',String(enabled))
- $('hint').textContent=enabled?'// dev mode · Пока ты искал баг, кот спрятался в зелёной сетке.':normalHint
+ $('hint').textContent=enabled?'// dev mode · Пока ты искал баг, кот спрятался в зелёной сетке.':compare?comparisonHint:normalHint
  if(enabled)petals()
  else $('sakura').replaceChildren()
 }
@@ -163,7 +202,7 @@ const notes=[
 ]
 const cells=$('cells')
 const secret=73
-const palette=['#252d36','#0e4429','#006d32','#26a641','#39d353']
+const palette=['#242c36','#0e4429','#006d32','#26a641','#39d353']
 let gridSeed=73
 for(let i=0;i<110;i++){
  const cell=document.createElement('button')
@@ -207,25 +246,23 @@ for(let layer=0;layer<2;layer++){
  const group=svgNode('g')
  group.setAttribute('fill','none')
  group.setAttribute('stroke','url(#film)')
- for(let i=0;i<38;i++){
-  const path=svgNode('path'),k=i/37
-  let line=''
-  for(let x=0;x<=1200;x+=4){
-   const f=x/1200
-   const envelope=Math.pow(Math.sin(Math.PI*f),.68)
-   const phase=12*f+1.9*k+layer*2.7
-   const y=185+.85*envelope*(140*Math.sin(phase)+46*Math.cos(21*f-k*2)+42*(k-.5))
-   line+=(x?'L':'M')+x+' '+y.toFixed(1)
-  }
+ for(let i=0;i<25;i++){
+  const path=svgNode('path'),k=i/24
+  const side=layer?1:-1
+  const line=`M -60 ${185+side*(42+80*k)}
+   C 130 ${185+side*(50-100*k)} 202 ${185+side*(285-125*k)} 357 ${185+side*(80-95*k)}
+   S 480 ${185-side*48} 600 185
+   C 757 185 757 ${185-side*(260-200*k)} 895 ${185-side*(113-75*k)}
+   S 1050 ${185+side*(110-150*k)} 1260 ${185-side*(85-95*k)}`
   path.setAttribute('d',line)
-  path.setAttribute('stroke-opacity',layer?'.34':'.68')
-  path.setAttribute('stroke-width',i%9?'.85':'1.6')
+  path.setAttribute('stroke-opacity',layer?'.15':'.36')
+  path.setAttribute('stroke-width',layer?'.85':'1.4')
   group.append(path)
  }
  ribbon.append(group)
 }
 stage.onpointermove=e=>{
- if(e.pointerType!=='mouse')return
+ if(e.pointerType!=='mouse'||reduced.matches)return
  const r=stage.getBoundingClientRect()
  ribbon.style.setProperty('--x',((e.clientX-r.left)/r.width-.5)*35+'px')
  ribbon.style.setProperty('--y',((e.clientY-r.top)/r.height-.5)*32+'px')
@@ -234,5 +271,13 @@ stage.onpointerleave=()=>{ribbon.style.removeProperty('--x');ribbon.style.remove
 const colors=document.querySelectorAll('.modes button')
 colors.forEach((button,i)=>button.onclick=()=>{
  colors.forEach(b=>b.setAttribute('aria-pressed',b===button))
- ribbon.querySelectorAll('g').forEach(g=>g.setAttribute('stroke',['url(#film)','#86efba','#bba3ff'][i]))
+ ribbon.querySelectorAll('g').forEach(g=>g.setAttribute('stroke',['url(#film)','#39bfa7','#9861e8'][i]))
 })
+
+if(location.protocol==='file:'){
+ for(const link of document.querySelectorAll('a[href*="/releases/download/"]')){
+  link.href='../dist/'+link.href.split('/').pop()
+  link.download=link.href.split('/').pop()
+ }
+ document.querySelector('footer a').href='../RELEASE.md'
+}
