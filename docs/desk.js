@@ -2,8 +2,8 @@
 ;(()=>{
  const prompts=[...document.querySelectorAll('#prompts button')]
  const field=$('query')
- const peak=laggy.reduce((a,b,i)=>b.ping>laggy[a].ping?i:a,0)
- const stamp='19:41:'+String(peak).padStart(2,'0')
+ const example=lagIncidents[0]
+ const peak=example.peak
  function ask(question){
   pause()
   const q=question.trim().toLowerCase()
@@ -14,9 +14,9 @@
   }else if(/скач|траф|загр|скорост|отдач|мбит/.test(q)){
    mode=2
    answer='В момент скачка ПК принимал '+fmt(laggy[peak].down)+' Мбит/с. Это текущий трафик компьютера, а не предел тарифа.'
-  }else if(/лаг|пинг|тормоз|сбо|пик|плох|вай|wi.?fi|интернет|задерж|почему/.test(q)){
+  }else if(/лаг|пинг|тормоз|сбо|пик|плох|вай|wi.?fi|интернет|задерж|почему|длил|карточ|начал/.test(q)){
    mode=0
-   answer='В '+stamp+' пинг до роутера вырос до '+laggy[peak].ping+' мс. Сигнал Wi-Fi упал до '+laggy[peak].wifi+'%. Проверь связь поближе к роутеру.'
+   answer='Сбой начался в '+time(example.start)+' и длился '+example.duration+' с. Пинг вырос до '+laggy[peak].ping+' мс, а самый слабый сигнал Wi-Fi был '+example.minWifi+' %. На графике открыт нужный участок.'
   }else if(/контроль|подключ|шлюз|dns|днс/.test(q)){
    answer='Открой Инструменты → Подключение. Нажми «Сохранить состояние», затем «Сравнить», чтобы увидеть изменения подключения.'
   }else if(/sha|хеш|хэш|файл/.test(q)){
@@ -32,8 +32,11 @@
    scenario(mode===1)
    $(mode===2?'traffic':'ping').click()
    if(compare!==(mode===1))$('compare').click()
-   range.value=peak
-   render()
+   if(mode===0)selectIncident(example)
+   else{
+    range.value=peak
+    render()
+   }
   }
   prompts.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i))
   $('answer').textContent=answer

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.6.1.0")]
+[assembly:AssemblyVersion("2.6.2.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -69,6 +69,7 @@ internal partial class MainWindow:Window {
   try{s=await Task.Run(()=>Network.Read(preferred));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){message="Windows не вернула данные адаптера. Повторю автоматически.";}
   running=false;if(paused)return;
+  RememberIncidentPoint(s);
   if(s==null){
    if(now!=null){Note("Связь потеряна","Нет данных сетевого адаптера");Alert("Нет активного сетевого подключения.");CountWeek(null,true);}
    now=null;missing=true;
@@ -106,10 +107,10 @@ internal partial class MainWindow:Window {
  }
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
  Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
- Button Btn(string label,Action act,bool active=false,string hint=null){
+ Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
   var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
   var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
-  var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,HorizontalAlignment.Center);border.AppendChild(child);
+  var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
   if(hint!=null)b.ToolTip=hint;
@@ -120,7 +121,11 @@ internal partial class MainWindow:Window {
  string lastDrawnNetwork;
  void Draw(){
   var focusedPlot=Keyboard.FocusedElement as Plot;
-  bool restoreMarker=focusedPlot!=null&&now!=null&&lastDrawnNetwork==now.Id;
+  var focusedCard=Keyboard.FocusedElement as Button;
+  DateTime? incidentCardTime=focusedCard==null?null:focusedCard.Tag as DateTime?;
+  bool restoreMarker=focusedPlot!=null&&focusedPlot==currentPlot&&now!=null&&lastDrawnNetwork==now.Id;
+  bool restoreIncidentFocus=focusedPlot!=null&&focusedPlot==incidentPlot;
+  if(page!=5||labTab!=0){selectedIncident=null;incidentPlot=null;}
   lastDrawnNetwork=now==null?null:now.Id;
   Palette();
   Background=B(bg);double scroll=view==null?0:view.VerticalOffset;
@@ -131,7 +136,7 @@ internal partial class MainWindow:Window {
   root.Children.Add(view);Content=root;
   body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
-  if(page==5)Lab();else if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
+  if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
   else if(now!=null){
    var devices=Btn("Устройства   ·   "+now.Devices.Count+"   →",()=>Navigate(1),false,"Список из кэша Windows");
    body.Children.Add(Between(devices,Line(Btn("Проверить связь",Tools,true),Btn("Сохранить отчёт",Report))));
@@ -140,6 +145,7 @@ internal partial class MainWindow:Window {
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
    currentPlot.Focus();
   }
+  if(restoreIncidentFocus&&incidentPlot!=null)incidentPlot.Focus();
   view.ScrollToVerticalOffset(scroll);
  }
  Border Metric(string label,string value,string unit,string color,Func<Sample,double> get){

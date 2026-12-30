@@ -11,7 +11,7 @@ internal partial class MainWindow {
  void SwitchTheme(){
   light=!light;Persist();Draw();RefreshTray();
  }
- void OpenLab(int tab){labTab=tab;Navigate(5);}
+ void OpenLab(int tab){selectedIncident=null;incidentPlot=null;labTab=tab;Navigate(5);}
  void Commands(){
   StackPanel panel;
   var dialog=Popup("Быстрые действия",out panel);

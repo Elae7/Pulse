@@ -56,15 +56,21 @@ internal partial class MainWindow {
   if(answered==null)return values.Count>0?"Роутер не ответил. Возможно, он блокирует ICMP.":"Дождись проверки частного шлюза.";
   return "Пик   "+Incident(answered);
  }
- void Lab(){
+ void Lab(DateTime? incidentCardTime){
   var bar=Between(T("Инструменты",19,fg,true),Line(
-    Btn("Сбои",()=>{labTab=0;Draw();},labTab==0),
+    Btn("Сбои",()=>{labTab=0;OpenIncident(null);},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
     Btn("Подключение",()=>{labTab=3;Draw();},labTab==3)));
   bar.Margin=M(5,14);body.Children.Add(bar);
   if(labTab==3){Guard();return;}
   var p=Stack();
+  Button focusedCard=null;
+  if(labTab==0&&selectedIncident!=null){
+   IncidentGraph(selectedIncident,p);
+   body.Children.Add(PanelBox(p,16));
+   return;
+  }
   if(labTab==2){
    var tools=Line(Btn("Снять список",ReadPorts,true));
    if(priorSockets!=null)tools.Children.Add(Btn(changedOnly?"Все привязки":"Только изменения",()=>{changedOnly=!changedOnly;Draw();}));
@@ -81,21 +87,20 @@ internal partial class MainWindow {
    p.Children.Add(Desc("Сделай второй снимок после запуска программы. Плюс — новая привязка, минус — исчезнувшая. Адреса остаются на ПК."));
   }else{
    var values=now==null?new List<Sample>():WindowOf(history);
-   var incidents=values.Where(z=>double.IsNaN(z.Ping)||z.Ping>=100).Reverse().ToList();
    string report="Pinglo / Последние 5 минут или меньше"+Environment.NewLine+Result(values)+Environment.NewLine+Detail(values);
    if(labTab==0){
-    p.Children.Add(T("Последние 5 минут   /   "+Result(values),14,green,true));
-    var peak=Desc(Detail(values));peak.Margin=M(8,7);p.Children.Add(peak);
-    if(values.Count>1){
-     var trace=new Plot(values.Select(s=>s.Ping).ToArray(),null,green,blue,sub,edge){Height=57,Margin=M(0,7)};
-     p.Children.Add(trace);
+    var incidents=ConnectionIncident.Find(incidentPoints);
+    p.Children.Add(Between(T("Сбои за последние 5 минут",18,fg,true),T("Сбоев: "+incidents.Count,13,sub)));
+    bool hasRecentProbes=incidentPoints.Count>0&&incidentPoints.Any(point=>point.Probe&&point.At>=incidentPoints.Last().At.AddMinutes(-5));
+    if(incidents.Count==0)p.Children.Add(Desc(hasRecentProbes?
+     "Сбоев не было. Здесь появятся скачки пинга и пропуски ответов роутера.":"Жду замеров. Сбои появятся здесь."));
+    else p.Children.Add(Desc("Нажми на карточку, чтобы увидеть этот момент на графике."));
+    foreach(var item in incidents){
+     var button=IncidentCard(item);p.Children.Add(button);
+     if(item.Start==incidentCardTime)focusedCard=button;
     }
-    p.Children.Add(T("От 100 мс или без ответа   ·   "+incidents.Count,15,fg,true));
-    foreach(var item in incidents.Take(3)){
-     var row=T(Incident(item),14,amber);row.Margin=M(7,3);p.Children.Add(row);
-    }
-    if(incidents.Count==0)p.Children.Add(Desc(values.Count==0?"Нет данных для оценки.":"За время наблюдения таких замеров не было."));
-    report+=Environment.NewLine+string.Join(Environment.NewLine,incidents.Select(Incident));
+    if(incidents.Count>0)p.Children.Add(Desc("Длительность примерная: Pinglo проверяет связь каждые 4 секунды."));
+    report+=Environment.NewLine+string.Join(Environment.NewLine,incidents.Select(IncidentSummary));
    }else{
     var snap=Btn(baseline==null?"Зафиксировать «до»":"Обновить «до»",()=>{baseline=values.Select(s=>new Sample{At=s.At,Ping=s.Ping,Probe=true}).ToList();Draw();},true);
     snap.IsEnabled=values.Count>=2;
@@ -110,11 +115,14 @@ internal partial class MainWindow {
      report="Pinglo / До: "+Result(baseline)+Environment.NewLine+"После: "+Result(after);
     }
    }
-   var meaning=Desc("P95 — задержка, в которую уложились 95% ответов роутера. Пропуски считаются отдельно.");meaning.Margin=M(9,9);p.Children.Add(meaning);
+   if(labTab==1){
+    var meaning=Desc("P95 — задержка, в которую уложились 95% ответов роутера. Пропуски считаются отдельно.");meaning.Margin=M(9,9);p.Children.Add(meaning);
+   }
    Button copy=null;copy=Btn("Копировать отчёт без IP и MAC",()=>Copy(report,copy));p.Children.Add(copy);
   }
   body.Children.Add(PanelBox(p,16));
-  body.Children.Add(Desc("Снимки хранятся в памяти до выхода."));
+  body.Children.Add(Desc(labTab==0?"Карточки хранятся на время работы Pinglo.":"Снимки хранятся в памяти до выхода."));
+  if(focusedCard!=null)focusedCard.Focus();
  }
 }
 }
