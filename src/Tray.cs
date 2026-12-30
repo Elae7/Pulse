@@ -95,7 +95,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.10.0";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.11.0";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

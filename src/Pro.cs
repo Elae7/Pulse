@@ -40,20 +40,44 @@ internal partial class MainWindow {
    T("Кэш Windows · до 24 точек",13,sub),T("Зелёные — новые в сеансе",13,green),T("Нажми точку для MAC и бренда",12,sub));
   left.ToolTip="Расположение условное. Кэш не подтверждает, что устройство сейчас онлайн.";
   var right=Stack(
-   ProTool("Соединения","Адреса программ · каждые 2 с","Смотреть",Connections,"Показывает адреса TCP без чтения сообщений."),
-   ProTool("Порты этого ПК","TCP / UDP · 22, 80, 443, 445, 3389","Проверить",()=>{labTab=2;ReadPorts();},"Какие порты использует твой ПК. Другие устройства не опрашиваются."),
-   ProTool("Замок программ","Запрет исходящих подключений","Выбрать EXE",ChooseProgram,"Выбери файл и подтверди запрет. Он останется после выхода."),
-   ProTool("Canary",canaryNote,canary==null?"Запустить":"Остановить",ToggleCanary,"Ждёт одно подключение до 15 минут в частной сети.",canary!=null),
-   ProTool("Стоп VPN",armedTunnel==null?"Реакция на отключение адаптера":"Включён · до первого обрыва",armedTunnel==null?"Настроить":"Снять",()=>{
+   ProTool("Проверить устройство","Порты, соединения и процессы","Открыть",()=>ProMenu(0),"Проверка выбранного устройства и локальных подключений."),
+   ProTool("Разобрать трафик","Пакеты ПК или PCAP роутера","Открыть",()=>ProMenu(1),"Локальный анализ адресов, портов и байтов."),
+   ProTool("Защита","Программы, Canary и VPN","Открыть",()=>ProMenu(2),"Включай только нужные инструменты."),
+   Desc("Canary · "+(canary==null?"выключен":canaryNote)+"\nVPN · "+(armedTunnel==null?"слежение выключено":"слежение включено")));
+  var cardLeft=PanelBox(left);cardLeft.Margin=new Thickness(0,0,10,0);
+  body.Children.Add(Columns(new double[]{.39,.61},cardLeft,right));
+ }
+ void VpnOptions(){
     if(armedTunnel!=null){armedTunnel=null;RefreshPro();return;}
     StackPanel content;var w=Popup("Стоп VPN",out content);
     content.Children.Add(Desc("При потере VPN Pinglo попробует закрыть исходящий трафик основного адаптера. Возможна задержка. Правило останется после выхода."));
     content.Children.Add(Btn("Выбрать активный VPN",()=>ArmVpn(w),true,"Проверь адаптеры перед подтверждением."));
     w.ShowDialog();RefreshPro();
-   },"Работает только при запущенном Pinglo. Не гарантирует мгновенную блокировку.",armedTunnel!=null),
-   Line(Btn("Процессы",AuditPage,false,"Проверить подписи программ и их локальные подключения."),Btn("Правила Pinglo",()=>RulesDialog(this),false,"Здесь можно снять ранее созданные запреты.")));
-  var cardLeft=PanelBox(left);cardLeft.Margin=new Thickness(0,0,10,0);
-  body.Children.Add(Columns(new double[]{.39,.61},cardLeft,right));
+
  }
+ void ProMenu(int section){
+  StackPanel p;var w=Popup(section==0?"Проверить устройство":section==1?"Разобрать трафик":"Защита",out p);
+  Action<string,string,Action> add=(title,note,run)=>{
+   var b=Btn(title,()=>{w.Close();run();},false,note);
+   b.HorizontalAlignment=HorizontalAlignment.Stretch;b.Margin=M(5,5);
+   p.Children.Add(b);p.Children.Add(Desc(note));
+  };
+  if(section==0){
+   add("Порты своего устройства","Пять TCP-портов одного адреса в текущей подсети.",()=>DevicePorts());
+   add("Соединения этого ПК","Программы, IP и порты. Без чтения сообщений.",Connections);
+   add("Порты этого ПК","Какие TCP и UDP привязки сообщает Windows.",()=>{labTab=2;ReadPorts();});
+   add("Процессы","Локальные подписи и подключения программ.",AuditPage);
+  }else if(section==1){
+   add("Пакеты ПК / PCAP","Захват IPv4 до 30 секунд или файл с роутера.",TrafficCapture);
+   add("Трафик по программам","Статистика Windows за сутки, если доступна.",()=>Navigate(6));
+  }else{
+   add("Замок программы","Запрет исходящих. Нужен администратор. Правило сохранится.",ChooseProgram);
+   add(canary==null?"Canary · запустить":"Canary · остановить","Один контакт на случайном порту до 15 минут.",ToggleCanary);
+   add(armedTunnel==null?"Стоп VPN · настроить":"Стоп VPN · снять слежение","Реакция на потерю адаптера. Возможны задержка и утечка.",VpnOptions);
+   add("Правила Pinglo","Снять созданные Pinglo запреты.",()=>RulesDialog(this));
+  }
+  w.ShowDialog();
+ }
+
 }
 }

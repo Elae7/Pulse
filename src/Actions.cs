@@ -69,6 +69,7 @@ internal partial class MainWindow {
   StackPanel p;var w=Popup(Label(d),out p);
   p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",d.Status));
   if(firstSeen.ContainsKey(d.Mac))p.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
+  p.Children.Add(Btn("Проверить порты",()=>DevicePorts(d.Ip),false,"Пять TCP-портов своего устройства в текущей подсети."));
   p.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));
   if(d.Mac!="—"){
    var vendor=T("Производитель · "+LanScanner.Vendor(d.Mac),13,sub);
@@ -106,7 +107,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("Pinglo 2.10.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("Pinglo 2.11.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);

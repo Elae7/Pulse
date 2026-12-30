@@ -1,17 +1,32 @@
 (()=>{
 const el=id=>document.getElementById(id)
-const tabs=[...document.querySelectorAll('[data-pro]')]
+const tabs=[...document.querySelectorAll('[data-group]')]
+const groups=[[['radar','Устройства'],['deviceports','Порты своего устройства'],['peers','Соединения'],['ports','Порты ПК']],[['capture','Пакеты / PCAP'],['usage','Трафик программ']],[['lock','Замок программ'],['canary','Canary'],['vpn','Стоп VPN']]]
+let group=0,probed=false,captured=false
 let tab='radar',host=0,scanned=false,blocked=false,armed=false,triggered=false,vpn=false,cut=false,hold=false,cycle=0
 const button=(id,label)=>'<button data-pro-action="'+id+'">'+label+'</button>'
 const row=(a,b)=>'<div class="row pair"><b>'+a+'</b><code>'+b+'</code></div>'
 function draw(){
- tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pro===tab)))
+ tabs.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.group===group)))
+ el('proSelect').innerHTML=groups[group].map(([value,label])=>'<option value="'+value+'" '+(value===tab?'selected':'')+'>'+label+'</option>').join('')
  let body='',hint='',title=''
  if(tab==='radar'){
  title='Знакомые устройства'
  const names=['Телевизор','Принтер','Телефон'],brands=['Samsung','HP','Локальный MAC']
  body='<div class="radarBoard">'+names.map((n,i)=>'<button data-pro-action="host'+i+'" aria-label="'+n+'" aria-pressed="'+(host===i)+'">'+['📺','🖨','📱'][i]+'</button>').join('')+'</div><div class="proRead">'+names[host]+' · '+brands[host]+'</div>'+row('IP / MAC','192.0.2.'+(24+host)+' / '+['00:07:AB:00:00:01','00:01:E6:00:00:02','02:00:00:00:00:03'][host])
  hint='Кэш Windows. Расстояние условное. Онлайн и сигнал не определяются.'
+ }else if(tab==='deviceports'){
+ title='Пять портов своего устройства'
+ body=row('Устройство','192.0.2.24')+[22,80,443,445,3389].map(n=>'<span class="proPort '+(probed&&n===443?'open':'')+'">'+n+'</span>').join('')+'<div class="proActions">'+button('probe','Проверить')+'</div><div class="proRead">'+(probed?'443 открыт · остальные без ответа':'Один адрес. Пять TCP-портов.')+'</div>'
+ hint='Пример. В приложении нужен свой адрес из текущей подсети. Открытый порт не означает угрозу.'
+ }else if(tab==='capture'){
+ title='Откуда взять пакеты?'
+ body='<div class="proActions">'+button('capture','ПК · 30 секунд')+button('pcap','PCAP из роутера')+'</div>'+(captured?row('TCP · 192.0.2.18 → 192.0.2.80','84 пак. / 72 КиБ')+row('UDP · 192.0.2.24 → 192.0.2.53','12 пак. / 2 КиБ'):'<div class="proRead">Выбери источник сводки</div>')
+ hint=captured===2?'Пример файла с роутера. Видна только его точка захвата. Нужен классический PCAP.':captured?'Пример захвата на ПК. Нужен администратор. Сводка IPv4 без записи содержимого.':'Захват ПК и импорт файла встроены. Удалённый доступ к любому роутеру не поддерживается.'
+ }else if(tab==='usage'){
+ title='Трафик программ за сутки'
+ body=row('Steam','2,3 ГБ')+row('Edge','506 МБ')+row('Discord','257 МБ')
+ hint='Пример статистики Windows. Данные могут приходить с задержкой.'
  }else if(tab==='peers'){
  title='Куда подключаются программы'
  body=[['Edge [7280]','192.0.2.80:443'],['Discord [8412]','192.0.2.42:443'],...(cycle%2?[['Steam [3240]','192.0.2.71:443']]:[])].map(r=>row(...r)).join('')+'<div class="proActions">'+button('pause',hold?'▶ Продолжить':'Ⅱ Пауза')+'</div><div class="proRead">'+(hold?'Снимок на паузе':'● Обновляется каждые 2 с')+'</div>'
@@ -36,12 +51,16 @@ function draw(){
  el('proScreen').innerHTML='<h3>'+title+'</h3>'+body
  el('proHint').textContent=hint
 }
-tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.pro;draw()})
+tabs.forEach(b=>b.onclick=()=>{group=+b.dataset.group;tab=groups[group][0][0];draw()})
+ el('proSelect').onchange=e=>{tab=e.target.value;draw()}
 el('proScreen').onclick=e=>{
  const b=e.target.closest('[data-pro-action]');if(!b)return
  const id=b.dataset.proAction
  if(id.startsWith('host'))host=+id.slice(4)
  if(id==='scan')scanned=true
+ if(id==='probe')probed=true
+ if(id==='capture')captured=1
+ if(id==='pcap')captured=2
  if(id==='pause')hold=!hold
  if(id==='lock')blocked=!blocked
  if(id==='arm'){armed=!armed;triggered=false}

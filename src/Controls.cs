@@ -31,6 +31,7 @@ internal partial class MainWindow {
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
   p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
+  p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
   p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
   p.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Встроить в трей",()=>{w.Close();DockCommand();}));
@@ -44,7 +45,8 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.10.0   ·   Портативное приложение"));
+  p.Children.Add(Desc("Версия 2.11.0   ·   Портативное приложение"));
+  p.Children.Add(Desc("Автор проекта · Elae7\nРазработано с помощью ИИ."));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события в Net Feed, трафик программ в App Flow и изменения подключения в Privacy.");
   p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");

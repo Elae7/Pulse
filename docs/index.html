@@ -3,24 +3,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinglo — как диспетчер задач, только для сети</title>
 <meta name="description" content="Какая программа забрала трафик? Что изменилось в сети? Pinglo для Windows. Бесплатно, без установки.">
-<meta property="og:image" content="https://elae7.github.io/Pulse/flow.png?v=2100">
-<link rel="icon" href="mark.svg?v=2100"><link rel="stylesheet" href="landing.css?v=2100">
+<meta property="og:image" content="https://elae7.github.io/Pulse/flow.png?v=2110">
+<link rel="icon" href="mark.svg?v=2110"><link rel="stylesheet" href="landing.css?v=2110">
 <script>
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=2100"></script><script defer src="pro.js?v=2100"></script></head>
+<script defer src="landing.js?v=2110"></script><script defer src="pro.js?v=2110"></script></head>
 <body>
-<nav><a class="brand" href="#top"><img src="mark.svg?v=2100" alt="">Pinglo</a><a href="#console">Демо</a><a href="#pro">Pro</a><a href="#faq">FAQ</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
+<nav><a class="brand" href="#top"><img src="mark.svg?v=2110" alt="">Pinglo</a><a href="#console">Демо</a><a href="#pro">Pro</a><a href="#faq">FAQ</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
 <main id="top">
 <div class="hero">
-<header><div class="version"><i></i> PINGLO / 2.10.0</div>
+<header><div class="version"><i></i> PINGLO / 2.11.0</div>
 <h1>Как диспетчер<br>задач, только<br><em>для сети.</em></h1>
 <p>Пинг, трафик и устройства в одном виджете рядом с часами.</p>
-<a class="primary" href="https://github.com/Elae7/Pulse/releases/download/v2.10.0/Pinglo.exe">Скачать для Windows <span>↓</span></a>
-<small>Бесплатно · 643 КБ · Windows 10/11 без установки</small></header>
+<a class="primary" href="https://github.com/Elae7/Pulse/releases/download/v2.11.0/Pinglo.exe">Скачать для Windows <span>↓</span></a>
+<small>Бесплатно · 662 КБ · Windows 10/11 без установки</small></header>
 <section id="console" aria-label="Интерактивное демо">
-<div class="cap"><strong><img src="mark.svg?v=2100" alt="">Pinglo</strong><span>ДЕМО</span></div>
+<div class="cap"><strong><img src="mark.svg?v=2110" alt="">Pinglo</strong><span>ДЕМО</span></div>
 <div class="tabs" role="group" aria-label="Примеры использования">
 <button data-mode="5">🎮 <span>Лагает игра?</span></button>
 <button data-mode="1">📊 <span>Кто тратит трафик?</span></button>
@@ -33,24 +33,25 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 <div class="extras"><a href="demo.html#demo">Разобрать сбой ↗</a><a href="demo.html#widget-demo">Настроить уведомления ↗</a><a href="demo.html#inside">Карта и история ↗</a></div>
 <section id="pro" aria-label="Интерактивное демо Pro">
 <div class="version">PRO / ТВОЙ НАБОР ИНСТРУМЕНТОВ</div>
-<h2>Копни глубже.</h2><p class="proIntro">Нажми. Проверь. Возьми сеть под контроль.</p>
-<div class="proLayout"><div class="proTabs" role="group" aria-label="Инструменты Pro">
-<button data-pro="radar">📡 Радар</button><button data-pro="peers">👁 Соединения</button><button data-pro="ports">🚪 Порты ПК</button><button data-pro="lock">🧱 Замок программ</button><button data-pro="canary">🪤 Canary</button><button data-pro="vpn">🛑 Стоп VPN</button>
+<h2>Копни глубже.</h2><p class="proIntro">Три задачи. Только нужные инструменты.</p>
+<div class="proLayout"><div class="proTabs" role="group" aria-label="Задачи">
+<button data-group="0">📡 Проверить</button><button data-group="1">📊 Разобрать трафик</button><button data-group="2">🛡 Защита</button>
+<label class="proSelectLabel" for="proSelect">Инструмент</label><select id="proSelect" aria-label="Инструмент"></select>
 </div><div class="proWindow"><div class="cap"><strong>Pinglo Pro</strong><span>ДЕМОДАННЫЕ</span></div><div id="proScreen"></div><div id="proHint" class="status" role="status"></div></div></div>
-<a class="proGuide" href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Как работают инструменты ↗</a>
+<a class="proGuide" href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Инструкция и ограничения ↗</a>
 </section>
 <section id="mini">
 <div><div class="version">01 / ВИДЖЕТ</div><h2>Один значок.<br>Пять режимов.</h2>
 <p>Нажми на 9 у часов. Коснись графика, чтобы увидеть трафик.</p>
 <p id="miniNote" role="status"></p><small>Снимки приложения · Данные для примера</small></div>
-<div class="sample"><div class="desktopTime" aria-hidden="true">19:41</div><div class="dockDemo"><button id="dockBtn" aria-label="Раскрыть виджет" aria-expanded="false" aria-controls="dockPanel"><img src="meter.png?v=2100" width="25" height="25" alt="Пинг 9 мс"></button><div class="device" id="dockPanel" inert>
-<img id="miniShot" width="336" height="244" alt="Виджет Pinglo" src="mini-feed.png?v=2100">
+<div class="sample"><div class="desktopTime" aria-hidden="true">19:41</div><div class="dockDemo"><button id="dockBtn" aria-label="Раскрыть виджет" aria-expanded="false" aria-controls="dockPanel"><img src="meter.png?v=2110" width="25" height="25" alt="Пинг 9 мс"></button><div class="device" id="dockPanel" inert>
+<img id="miniShot" width="336" height="244" alt="Виджет Pinglo" src="mini-feed.png?v=2110">
 <button id="metric" aria-label="Переключить график на трафик"></button>
 <div class="miniTabs"><button aria-label="Net Feed"></button><button aria-label="App Flow"></button><button aria-label="Privacy"></button><button aria-label="Stealth"></button><button aria-label="LAN"></button></div>
 </div></div></div></section>
 <section id="inside-app"><div class="version">02 / WINDOWS 10 + 11</div><h2>Так выглядит Pinglo</h2>
 <div class="shots"><div id="gallery"><button data-img="pro">Pro</button><button data-img="ping">Обзор</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
-<button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2100" loading="lazy" alt="Окно Pinglo"></button></div>
+<button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2110" loading="lazy" alt="Окно Pinglo"></button></div>
 </section>
 <section id="faq"><div class="version">03 / FAQ</div><h2>Коротко о главном</h2>
 <details><summary>Будет ли ругаться антивирус?</summary>Windows может предупредить о неизвестном издателе. Pinglo пока без цифровой подписи. Антивирус также может проверить сетевые функции. Гарантировать отсутствие срабатываний нельзя. Если файл заблокирован, не отключай защиту, отправь его производителю антивируса на проверку. <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">О предупреждениях Windows ↗</a></details>
@@ -60,5 +61,5 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 <details><summary>В списке устройств видны все соседи по Wi-Fi?</summary>Только устройства из кэша Windows. Запись может остаться, даже если устройство отключилось.</details>
 <details><summary>Что ещё можно заметить?</summary>Смену DNS, шлюза или появление VPN-адаптера. Такие изменения сами по себе не означают угрозу. <a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.md">Все возможности ↗</a></details>
 </section>
-</main><footer><a class="brand" href="#top"><img src="mark.svg?v=2100" alt="">Pinglo</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/download/v2.10.0/Pinglo.exe">Скачать ↓</a></footer>
+</main><footer><a class="brand" href="#top"><img src="mark.svg?v=2110" alt="">Pinglo</a><span>Автор · Elae7 · Создано с помощью ИИ</span><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/download/v2.11.0/Pinglo.exe">Скачать ↓</a></footer>
 <dialog><button aria-label="Закрыть">×</button><img alt=""></dialog></body></html>

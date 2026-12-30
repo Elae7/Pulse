@@ -27,6 +27,8 @@ internal partial class MainWindow {
   panel.Children.Add(query);panel.Children.Add(scroll);panel.Children.Add(caption);
   var commands=new List<Tuple<string,string,Action>>();
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
+  add("deviceports","Порты своего устройства",()=>DevicePorts());
+  add("packets","Пакеты ПК / PCAP роутера",TrafficCapture);
   add("pro","Pro · Радар, Canary и защита",()=>OpenLab(4));
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);

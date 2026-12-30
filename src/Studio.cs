@@ -49,13 +49,13 @@ internal partial class MainWindow {
   var logo=Mark();
   var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
   var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
-  var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),IconBtn("theme","Переключить тему",SwitchTheme),IconBtn("report","Отчёт и CSV",Report),IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
+  var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),
    IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Pro · защита, соединения и сбои"),IconBtn("settings","Оформление и действия",More));
+   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),IconBtn("settings","Настройки",More));
   var top=Between(left,controls);
   Action fit=()=>{
    bool compact=top.ActualWidth<805;
-   controls.Children[1].Visibility=controls.Children[2].Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+
    name.Visibility=top.ActualWidth<685?Visibility.Collapsed:Visibility.Visible;
   };
   top.SizeChanged+=delegate{fit();};top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
