@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.6.2.0")]
+[assembly:AssemblyVersion("2.6.3.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -51,7 +51,16 @@ internal partial class MainWindow:Window {
   Width=Math.Min(960,SystemParameters.WorkArea.Width*.94);Height=Math.Min(594,SystemParameters.WorkArea.Height*.94);MinWidth=720;MinHeight=510;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
-  try{foreach(string line in File.ReadAllLines(config)){int n=line.IndexOf('=');if(n<1)continue;if(line.StartsWith("light="))light=line=="light=1";else if(line.StartsWith("winter="))winter=line=="winter=1";else if(line.StartsWith("notify="))notify=line=="notify=1";else labels[line.Substring(0,n)]=line.Substring(n+1);}}catch{}
+  try{
+   foreach(string line in File.ReadAllLines(config)){
+    int n=line.IndexOf('=');if(n<1)continue;
+    string key=line.Substring(0,n),value=line.Substring(n+1);
+    if(key=="light")light=value=="1";
+    else if(key=="winter")winter=value=="1";
+    else if(key=="notify")notify=value=="1";
+    else if(!widgetOptions.Read(key,value))labels[key]=value;
+   }
+  }catch{}
   timer.Tick+=delegate{SampleNow();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();};
@@ -59,7 +68,11 @@ internal partial class MainWindow:Window {
   Draw();
  }
  void Persist(){
-  try{Directory.CreateDirectory(Path.GetDirectoryName(config));File.WriteAllLines(config,new[]{"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")}.Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);}
+  try{
+   Directory.CreateDirectory(Path.GetDirectoryName(config));
+   var options=new[]{"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")};
+   File.WriteAllLines(config,options.Concat(widgetOptions.Save()).Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);
+  }
   catch{MessageBox.Show(this,"Изменения доступны только в текущем сеансе.");}
  }
  void Note(string label,string info){log.Insert(0,Tuple.Create(DateTime.Now,label,info));if(log.Count>250)log.RemoveAt(log.Count-1);}
@@ -77,7 +90,7 @@ internal partial class MainWindow:Window {
    if(now==null||s.Id!=now.Id){
     baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();if(missing)Alert("Сетевое подключение восстановлено.");if(now!=null)log.Clear();Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
-    if((s.At-now.At).TotalSeconds>15)history.Clear();else s.Rates(now);
+    if((s.At-now.At).TotalSeconds>15){history.Clear();slow=loss=0;}else s.Rates(now);
     if(s.Ping>100&&!(now.Ping>100))Note("Высокая задержка",F(s.Ping)+" мс до шлюза");
     if(now.Ping>100&&s.Ping<=100)Note("Задержка снизилась",F(s.Ping)+" мс до шлюза");
     if(s.Probe&&double.IsNaN(s.Ping)!=double.IsNaN(now.Ping))Note(double.IsNaN(s.Ping)?"Нет ответа от шлюза":"Шлюз снова отвечает","ICMP");
@@ -87,6 +100,7 @@ internal partial class MainWindow:Window {
    foreach(var dev in s.Devices)if(!firstSeen.ContainsKey(dev.Mac))firstSeen[dev.Mac]=s.At;
    CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
   }
+  if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
   RefreshTray();if(!IsVisible)return;
   if(page==5&&labTab>=2&&lastDrawnNetwork==(now==null?null:now.Id))return;
 

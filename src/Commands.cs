@@ -9,7 +9,9 @@ using System.Windows.Media;
 namespace Pulse {
 internal partial class MainWindow {
  void SwitchTheme(){
-  light=!light;Persist();Draw();RefreshTray();
+  light=!light;Persist();Draw();
+  if(mini!=null)mini.Content=MiniBody();
+  RefreshTray();
  }
  void OpenLab(int tab){selectedIncident=null;incidentPlot=null;labTab=tab;Navigate(5);}
  void Commands(){
@@ -36,6 +38,7 @@ internal partial class MainWindow {
   add("map","Карта сети",()=>Navigate(3));
   add("week","История за неделю",()=>Navigate(4));
   add("mini","Мини-виджет",ToggleMini);
+  add("widget","Виджет и уведомления",()=>OpenWidgetSettings(this));
   add("theme",light?"Тёмная тема":"Светлая тема",SwitchTheme);
   add("settings","Настройки",More);
   var matches=commands;
@@ -65,6 +68,7 @@ internal partial class MainWindow {
    matches=commands.Where(c=>(c.Item1+" "+c.Item2).IndexOf(needle,StringComparison.OrdinalIgnoreCase)>=0
     ||(c.Item1=="report"&&"отчёт отчет".Contains(needle.ToLowerInvariant()))
     ||(c.Item1=="test"&&"dns днс https интернет сайт".Contains(needle.ToLowerInvariant()))
+    ||(c.Item1=="widget"&&"настройки виджета порог оповещения".Contains(needle.ToLowerInvariant()))
     ||(c.Item1=="guard"&&"контроль dns днс шлюз сеть".Contains(needle.ToLowerInvariant()))).ToList();
    selected=0;update();
   };

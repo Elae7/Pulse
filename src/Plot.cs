@@ -42,6 +42,7 @@ internal class Plot:FrameworkElement {
   };
  }
  static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##");}
+ internal void SetSparklineValues(double[] values){a=values;InvalidateVisual();}
  void Text(DrawingContext dc,string label,double x,double y){
   dc.DrawText(new FormattedText(label,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,muted,VisualTreeHelper.GetDpi(this).PixelsPerDip),new Point(x,y));
  }

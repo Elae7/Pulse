@@ -52,7 +52,7 @@ internal partial class MainWindow {
  }
  void TogglePause(){
   paused=!paused;Draw();
-  if(paused){RefreshTray();}else SampleNow();
+  if(paused){slow=loss=0;RefreshTray();}else SampleNow();
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;

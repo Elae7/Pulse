@@ -20,7 +20,7 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string screen in new[]{"dark","light","map","week","mini","ping","lab","incident","guard"}){
+  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","ping","lab","incident","guard"}){
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
     history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;
@@ -32,7 +32,15 @@ internal partial class MainWindow{
     now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;comparedSettings=true;
    }
    page=screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
-   var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0||page==5?528:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
+   FrameworkElement el=(FrameworkElement)Content;
+   var size=new Size(960,page==0||page==5?528:690);
+   if(screen=="mini"||screen=="mini-ping"){
+    widgetOptions.ShowPing=widgetOptions.Pinned=screen=="mini-ping";
+    widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
+    el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
+    size=new Size(WidgetWidth,Math.Ceiling(el.DesiredSize.Height));
+   }
+   el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
    using(var dc=visual.RenderOpen()){dc.DrawRectangle(B(bg),null,new Rect(size));}
@@ -78,7 +86,50 @@ internal partial class MainWindow{
   slowWave.Move(1);
   if(marker.X>0)return 19;
   if(!TestIncidents())return 24;
+  if(!TestWidget())return 25;
   return 0;
+ }
+ bool TestWidget(){
+  var source=new WidgetOptions{ShowPing=true,Pinned=true,AlertThreshold=150,Position=new System.Drawing.Point(-700,90)};
+  var restored=new WidgetOptions();
+  foreach(var setting in source.Save()){
+   int sep=setting.IndexOf('=');
+   if(!restored.Read(setting.Substring(0,sep),setting.Substring(sep+1)))return false;
+  }
+  if(!restored.ShowPing||!restored.Pinned||restored.AlertThreshold!=150||restored.Position!=source.Position)return false;
+  restored.Read("widgetThreshold","0");restored.Read("widgetPosition","outside");
+  if(restored.AlertThreshold!=150||restored.Position!=source.Position)return false;
+  int threshold;
+  if(!WidgetOptions.TryThreshold("1000",out threshold)||threshold!=1000||
+     WidgetOptions.TryThreshold("1001",out threshold)||WidgetOptions.TryThreshold("50.5",out threshold))return false;
+
+  var secondary=new System.Drawing.Rectangle(-1280,0,1280,760);
+  var widgetSize=new System.Drawing.Size(312,226);
+  if(WidgetOptions.Fit(restored.Position.Value,secondary,widgetSize)!=restored.Position.Value||
+     WidgetOptions.Fit(new System.Drawing.Point(-1900,950),secondary,widgetSize)!=new System.Drawing.Point(-1280,534))return false;
+
+  widgetOptions.ShowPing=true;widgetOptions.AlertThreshold=150;
+  now=new Sample{Ping=151,Probe=true,Wifi=true,Signal=73};
+  MiniBody();
+  if(miniFirst.Text!="151 мс"||miniSecond.Text!=""||miniThreshold.Text!="Порог: 150 мс")return false;
+  widgetOptions.ShowPing=false;
+  RefreshMini();
+  if(!miniFirst.Text.StartsWith("↓")||!miniSecond.Text.StartsWith("↑"))return false;
+
+  slow=loss=0;lastWarning=DateTime.MinValue;
+  var at=new DateTime(2026,1,1,10,0,0);
+  var atLimit=new Sample{Ping=150,Probe=true};
+  for(int second=0;second<12;second+=4)if(SampleWarning(atLimit,at.AddSeconds(second))!=null)return false;
+  if(SampleWarning(now,at.AddSeconds(12))!=null||SampleWarning(now,at.AddSeconds(16))!=null)return false;
+  string warning=SampleWarning(now,at.AddSeconds(20));
+  if(warning==null||!warning.Contains("150 мс"))return false;
+  SampleWarning(atLimit,at.AddSeconds(24));
+  for(int second=28;second<40;second+=4)if(SampleWarning(now,at.AddSeconds(second))!=null)return false;
+  var missed=new Sample{Probe=true};
+  if(SampleWarning(new Sample{Probe=false},at.AddMinutes(6))!=null||
+     SampleWarning(missed,at.AddSeconds(364))!=null||SampleWarning(missed,at.AddSeconds(368))!=null)return false;
+  warning=SampleWarning(missed,at.AddSeconds(372));
+  return warning!=null&&warning.Contains("не ответил");
  }
  bool TestIncidents(){
   var at=new DateTime(2026,1,1,15,37,0);
