@@ -72,7 +72,7 @@ function render(){
  }else if(mode===3){
   title='Непрозрачность'
   tools='<code id="pct">'+alpha+' %</code>'
-  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=2120"></div>'
+  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=2130"></div>'
   hint='Двигай ползунок. Наведи курсор на виджет.'
  }else{
   title='Устройства'
@@ -119,10 +119,29 @@ $('screen').onpointermove=e=>{
   inspect(Math.max(0,Math.min(60,Math.round((e.clientX-box.left)*60/box.width))))
  }
 }
+const plotChoices=[...document.querySelectorAll('[data-plot]')]
+const metricHints={ping:'Пинг до роутера',receive:'Скорость загрузки',send:'Скорость отдачи',wifi:'Сигнал Wi-Fi'}
+function previewPlot(name){
+ plotChoices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plot===name)))
+ $('shot').src=name+'.png?v=2130'
+ $('shot').alt=metricHints[name]+' в Pinglo'
+ $('galleryHint').textContent=metricHints[name]+' · переключай график нажатием на карточки.'
+}
+plotChoices.forEach((b,i)=>{
+ b.onclick=()=>previewPlot(b.dataset.plot)
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const next=plotChoices[(i+(e.key==='ArrowRight'?1:3))%4]
+  e.preventDefault();next.focus();next.click()
+ }
+})
 const gallery=[...document.querySelectorAll('#gallery button')]
 gallery.forEach(b=>b.onclick=()=>{
  gallery.forEach(a=>a.setAttribute('aria-pressed',String(a===b)))
- $('shot').src=b.dataset.img+'.png?v=2120';$('shot').alt=b.textContent+' в Pinglo'
+ $('chartChoice').hidden=b.dataset.img!=='ping'
+ if(b.dataset.img==='ping'){previewPlot('ping');return}
+ $('galleryHint').textContent='Нажми на снимок, чтобы увеличить.'
+ $('shot').src=b.dataset.img+'.png?v=2130';$('shot').alt=b.textContent+' в Pinglo'
 })
 const dialog=document.querySelector('dialog')
 $('zoom').onclick=()=>{
@@ -136,7 +155,7 @@ const notes=['Последние три события сети.','Три при
 let selectedTab=0,traffic=false
 function miniPreview(){
  miniKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(selectedTab===i)))
- $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=2120'
+ $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=2130'
  $('miniShot').alt='Pinglo · '+miniKeys[selectedTab].ariaLabel
  $('miniNote').textContent=notes[selectedTab]
  $('metric').setAttribute('aria-label',traffic?'Переключить график на пинг':'Переключить график на трафик')
@@ -153,9 +172,26 @@ miniKeys.forEach((b,i)=>{
 $('metric').onclick=()=>{traffic=!traffic;miniPreview()}
 miniPreview()
 const dock=$('dockBtn'),panel=$('dockPanel')
+const pin=$('samplePin'),more=$('sampleMore'),sheet=$('sampleSettings'),opacity=$('sampleOpacity')
+function menu(open){
+ sheet.hidden=!open
+ more.setAttribute('aria-expanded',String(open))
+ if(open)opacity.focus({preventScroll:true})
+}
+opacity.oninput=()=>{
+ $('alphaValue').textContent=opacity.value+' %'
+ panel.style.setProperty('--visibility',opacity.value/100)
+}
+more.onclick=()=>menu(sheet.hidden)
+$('sampleDone').onclick=()=>{menu(false);more.focus({preventScroll:true})}
+pin.onclick=()=>{pinned=!pinned;showPanel(true);if(!pinned)pin.blur()}
+$('sampleClose').onclick=()=>{pinned=false;showPanel(false);dock.focus({preventScroll:true})}
 let pinned=false,delay
 function showPanel(show){
  clearTimeout(delay)
+ if(!show)menu(false)
+ pin.setAttribute('aria-pressed',String(pinned))
+ pin.setAttribute('aria-label',pinned?'Открепить виджет':'Закрепить виджет')
  panel.inert=!show
  dock.setAttribute('aria-expanded',String(show))
  dock.setAttribute('aria-label',pinned?'Свернуть виджет':show?'Закрепить виджет':'Раскрыть виджет')
@@ -169,8 +205,8 @@ function hideLater(){
 dock.onpointerenter=e=>{if(e.pointerType==='mouse')showPanel(true)}
 dock.onpointerleave=hideLater
 panel.onpointerenter=()=>clearTimeout(delay)
-panel.onpointerleave=hideLater
+panel.onpointerleave=e=>{if(e.pointerType==='mouse'&&!pinned&&sheet.hidden){if(panel.contains(document.activeElement))document.activeElement.blur();hideLater()}}
 panel.onfocusout=hideLater
 dock.onclick=()=>{pinned=!pinned;showPanel(pinned)}
-dock.parentElement.onkeydown=e=>{if(e.key==='Escape'){pinned=false;showPanel(false);dock.focus()}}
+dock.parentElement.onkeydown=e=>{if(e.key==='Escape'){if(!sheet.hidden){menu(false);more.focus();return}pinned=false;showPanel(false);dock.focus()}}
 showPanel(false)
