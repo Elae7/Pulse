@@ -11,6 +11,7 @@ internal partial class MainWindow {
  void SwitchTheme(){
   light=!light;Persist();Draw();
   if(mini!=null)mini.Content=MiniBody();
+  if(island!=null){island.Content=BuildIsland();RefreshIsland();}
   RefreshTray();
  }
  void OpenLab(int tab){selectedIncident=null;incidentPlot=null;labTab=tab;Navigate(5);}
@@ -26,6 +27,8 @@ internal partial class MainWindow {
   panel.Children.Add(query);panel.Children.Add(scroll);panel.Children.Add(caption);
   var commands=new List<Tuple<string,string,Action>>();
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
+  add("audit","Процессы · TCP и UDP",AuditPage);
+  add("monitor","Контроль сети · Wi-Fi и джиттер",MonitorPage);
   add("ping","Пинг до роутера",()=>{mode=1;Navigate(0);});
   add("traffic","Трафик компьютера",()=>{mode=0;Navigate(0);});
   add("events","Сбои и пропуски",()=>OpenLab(0));
@@ -42,6 +45,7 @@ internal partial class MainWindow {
   add("privacy","Privacy · DNS, шлюз и VPN",()=>OpenConsole(7));
   add("stealth","Stealth · Прозрачность виджета",()=>OpenWidgetSettings(this));
   add("lan","LAN · Кэш устройств",OpenLan);
+  add("dock","Строка на панели задач",DockCommand);
   add("mini","Мини-виджет",ToggleMini);
   add("widget","Виджет и уведомления",()=>OpenWidgetSettings(this));
   add("theme",light?"Тёмная тема":"Светлая тема",SwitchTheme);

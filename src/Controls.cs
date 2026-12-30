@@ -33,6 +33,8 @@ internal partial class MainWindow {
   p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
   p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
+  p.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Строка на панели задач",()=>{w.Close();DockCommand();}));
+  p.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));
   p.Children.Add(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}));
   p.Children.Add(Btn("Проверить доступ к сайту",()=>{w.Close();Tools();}));
   if(now!=null)p.Children.Add(Btn("Сохранить отчёт",()=>{w.Close();Report();}));
@@ -42,9 +44,9 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.7.1   ·   Портативное приложение"));
+  p.Children.Add(Desc("Версия 2.8.0   ·   Портативное приложение"));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события в Net Feed, трафик программ в App Flow и изменения подключения в Privacy.");
-  p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки DNS и HTTPS и поиск обновлений запускаются только по кнопке."));
+  p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");
   Button check=null;
   check=Btn("Проверить обновления",async ()=>{

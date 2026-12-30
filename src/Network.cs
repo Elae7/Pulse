@@ -15,6 +15,9 @@ internal class Device {
 }
 internal class Sample {
  public DateTime At=DateTime.Now;
+ public NetworkInterface Nic;
+ public string AdapterId,Ssid,Bssid;
+ public int Auth,Cipher,MHz,Channel;
  public string Tunnel="",PrivacyDns="";
  public string Ip,Gateway,Mask,Adapter,Dns,Id,Mac;
  public bool Wifi,Probe;
@@ -29,18 +32,19 @@ internal class Sample {
   if(Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
  }
 }
-internal static class Network {
+internal static partial class Network {
  [DllImport("iphlpapi.dll")] static extern int GetIpNetTable(IntPtr table,ref int length,bool sort);
  [DllImport("iphlpapi.dll")] static extern int GetBestInterface(uint address,out int index);
  [DllImport("wlanapi.dll")] static extern int WlanOpenHandle(uint ver,IntPtr unused,out uint actual,out IntPtr handle);
  [DllImport("wlanapi.dll")] static extern int WlanQueryInterface(IntPtr handle,ref Guid id,int opcode,IntPtr unused,out int size,out IntPtr data,IntPtr type);
  [DllImport("wlanapi.dll")] static extern void WlanFreeMemory(IntPtr data);
  [DllImport("wlanapi.dll")] static extern int WlanCloseHandle(IntPtr handle,IntPtr unused);
- static double Signal(string adapter){
+ static double Signal(string adapter,Sample s){
   IntPtr handle=IntPtr.Zero,ptr=IntPtr.Zero;
   try{
    Guid id=new Guid(adapter);uint ver;int size;
    if(WlanOpenHandle(2,IntPtr.Zero,out ver,out handle)==0&&WlanQueryInterface(handle,ref id,7,IntPtr.Zero,out size,out ptr,IntPtr.Zero)==0&&size>=584){
+    RadioInfo(s,handle,ref id,ptr,size);
     int q=Marshal.ReadInt32(ptr,576);
     if(q>=0&&q<=100)return q;
    }
@@ -90,7 +94,7 @@ internal static class Network {
   if(candidates.Count==0)return null;
   var chosen=candidates.OrderByDescending(c=>c.Item1.Id==preferred).ThenByDescending(c=>c.Item2==best).ThenByDescending(c=>c.Item1.NetworkInterfaceType==NetworkInterfaceType.Wireless80211).First();
   var a=chosen.Item1;var gateway=chosen.Item4;
-  var s=new Sample{Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
+  var s=new Sample{Nic=a,AdapterId=a.Id,Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
   var stats=a.GetIPStatistics();s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
   s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
   s.PrivacyDns=string.Join(", ",a.GetIPProperties().DnsAddresses.Select(ip=>ip.ToString()));
@@ -100,7 +104,7 @@ internal static class Network {
      System.Text.RegularExpressions.Regex.IsMatch(n.Name+" "+n.Description,@"VPN|WireGuard|Tailscale|Wintun|TAP-Windows|ZeroTier",System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
     .Select(n=>n.Name).OrderBy(n=>n));
   }catch{ s.Tunnel="Нет данных"; }
-  if(s.Wifi)s.Signal=Signal(a.Id);
+  if(s.Wifi)s.Signal=Signal(a.Id,s);
   if(Local(gateway)){
    s.Probe=true;
    try{using(var ping=new Ping()){var r=ping.Send(gateway,1100);if(r.Status==IPStatus.Success)s.Ping=r.RoundtripTime;}}catch(PingException){}

@@ -20,7 +20,7 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic","island"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
@@ -63,6 +63,7 @@ internal partial class MainWindow{
     el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
     size=new Size(WidgetWidth,Math.Ceiling(el.DesiredSize.Height));
    }
+   if(screen=="island"){el=BuildIsland();RefreshIsland();size=new Size(208,32);}
    el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
@@ -147,6 +148,15 @@ internal partial class MainWindow{
   var oldPing=widgetOptions.ShowPing;
   pulseKey.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
   if(oldPing==widgetOptions.ShowPing)return 40;
+  var packet=LanScanner.Packet("00:11:22:33:44:55");
+  if(packet.Length!=102||packet[5]!=255||packet[101]!=85||LanScanner.Vendor("00:00:0C:00:00:00")=="Неизвестно")return 41;
+  if(!Stats(new[]{new Sample{Probe=true,Ping=9},new Sample{Probe=true,Ping=13}}).StartsWith("4 мс"))return 42;
+  var first=new Sample{Gateway="192.0.2.1",AdapterId="nic",Ssid="example",Bssid="sample"};
+  first.Devices.Add(new Device(first.Gateway,"00:01:02:03:04:05","router",""));
+  SecurityMonitor(first);int baseCount=log.Count;
+  first.Devices[0].Mac="00:01:02:03:04:06";first.Bssid="other";SecurityMonitor(first);
+  if(log.Count!=baseCount+2)return 43;
+  if(!widgetOptions.Read("dock","1")||!widgetOptions.Docked)return 44;
   return 0;
  }
  bool TestWidget(){

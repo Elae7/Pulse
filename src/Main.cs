@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.7.1.0")]
+[assembly:AssemblyVersion("2.8.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -56,7 +56,9 @@ internal partial class MainWindow:Window {
    foreach(string line in File.ReadAllLines(config)){
     int n=line.IndexOf('=');if(n<1)continue;
     string key=line.Substring(0,n),value=line.Substring(n+1);
-    if(key=="light")light=value=="1";
+    if(key=="sonar")sonar=value=="1";
+    else if(key=="csv")exportAnomalies=value=="1";
+    else if(key=="light")light=value=="1";
     else if(key=="winter")winter=value=="1";
     else if(key=="notify")notify=value=="1";
     else if(!widgetOptions.Read(key,value))labels[key]=value;
@@ -73,7 +75,7 @@ internal partial class MainWindow:Window {
   if(previewOnly)return;
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(config));
-   var options=new[]{"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")};
+   var options=new[]{"sonar="+(sonar?"1":"0"),"csv="+(exportAnomalies?"1":"0"),"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")};
    File.WriteAllLines(config,options.Concat(widgetOptions.Save()).Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);
   }
   catch{MessageBox.Show(this,"Изменения доступны только в текущем сеансе.");}
@@ -85,7 +87,7 @@ internal partial class MainWindow:Window {
   try{s=await Task.Run(()=>Network.Read(preferred));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){message="Windows не вернула данные адаптера. Повторю автоматически.";}
   running=false;if(paused)return;
-  WatchPrivacy(s);
+  SecurityMonitor(s);WatchPrivacy(s);
   RememberIncidentPoint(s);
   if(s==null){
    if(now!=null){Note("Связь потеряна","Нет данных сетевого адаптера");Alert("Нет активного сетевого подключения.");CountWeek(null,true);}
@@ -102,6 +104,7 @@ internal partial class MainWindow:Window {
     foreach(var p in s.Devices.Where(p=>!now.Devices.Any(q=>q.Mac==p.Mac&&q.Ip==p.Ip)))Note("Новая запись",p.Ip+"   "+p.Mac);
    }
    TrackCache(s);
+   if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
    CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
   }
   if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
@@ -157,7 +160,8 @@ internal partial class MainWindow:Window {
   if(page==0){var bar=ModeBar(false);bar.Margin=M(0,6);body.Children.Add(bar);}
   if(now!=null&&page==0)Overview();
   if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
-  else if(page==0&&now!=null)body.Children.Add(Between(Btn("Устройства",()=>Navigate(1)),Btn("Проверить связь",Tools)));
+  else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Строка",DockCommand)));
+  else if(page==0&&now!=null)body.Children.Add(Between(Line(Btn("Устройства",()=>Navigate(1)),Btn("Контроль",MonitorPage)),Line(Btn("Строка",DockCommand),Btn("Проверить связь",Tools))));
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
   if(restoreMarker&&page==0&&currentPlot!=null){
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
@@ -186,7 +190,8 @@ internal partial class MainWindow:Window {
    var accent=colors[i];
    var value=F(values[i](now));
    var title=Between(T(names[i],14,active?fg:sub,true),T(active?"●":"↗",14,accent,true));
-   var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=38,Child=Line(T(value,29,fg,true),T("  "+units[i],12,sub))};
+   var liveCounter=T(value,29,fg,true);if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
+   var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=38,Child=Line(liveCounter,T("  "+units[i],12,sub))};
    number.Margin=M(1,5);
    var spark=new Plot(data.Skip(Math.Max(0,data.Count-32)).Select(values[i]).ToArray(),null,accent,blue,sub,edge){Height=22};
    var shell=Frost(PanelBox(Stack(title,number,spark),11),accent);

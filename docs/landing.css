@@ -68,3 +68,13 @@ code,.row small,.wave,.strip{font-size:12px}#screen{min-height:280px}.extras{fon
 .miniTabs button:hover,#metric:hover{background:#8ac8ff22;border-radius:14px}
 @media(max-width:740px){#mini{grid-template-columns:1fr;gap:22px;max-width:520px;margin:62px auto}.sample{padding:26px 7px}}
 .miniTabs button[aria-pressed=true]{background:transparent}
+#mini .sample{position:relative;min-height:336px;display:flex;align-items:flex-end;justify-content:center;padding:16px 6px 6px;overflow:hidden}
+#mini .sample:before{content:"";position:absolute;inset:auto 0 0;background:#0d152be6;height:46px}
+.dockDemo{width:min(336px,100%);display:flex;align-items:center;flex-direction:column-reverse;position:relative}
+#dockBtn{display:block;position:relative;z-index:1;border-radius:20px}
+#dockBtn img{display:block;border-radius:18px}
+#dockPanel{margin-bottom:7px;opacity:0;transform-origin:50% 100%;transform:translateY(8px) scale(.93);transition:transform .18s ease-out,opacity .16s;pointer-events:none}
+#dockBtn[aria-expanded=true]+#dockPanel{opacity:1;transform:none;pointer-events:auto}
+#dockBtn[aria-expanded=true]{outline:1px solid #65ecc9}
+#mini #miniNote{min-height:58px}
+@media(prefers-reduced-motion:reduce){#dockPanel{transition:none}}

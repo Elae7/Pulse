@@ -18,13 +18,14 @@ internal partial class MainWindow{
  string dnsResult="Ещё не проверяли";
  bool dnsRunning;
  void SetUp(){
-  LoadWeek();
+  LoadWeek();SetupDock();StartMeters();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.7.1",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.8.0",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
    menu.Items.Add("LAN · Кэш устройств",null,(s,e)=>OpenLan());
+   menu.Items.Add("Строка на панели задач",null,(s,e)=>DockCommand());
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
    notificationMenu=new Forms.ToolStripMenuItem("Уведомления"){CheckOnClick=true,Checked=notify};
    notificationMenu.CheckedChanged+=delegate{
@@ -35,11 +36,20 @@ internal partial class MainWindow{
    menu.Items.Add("Выйти",null,(s,e)=>Close());
    tray.ContextMenuStrip=menu;
   }catch{if(tray!=null)tray.Dispose();tray=null;}
+  // Give Windows cold UI pages back once after minimization, never on a polling loop.
+  var idle=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};
+  idle.Tick+=delegate{
+   idle.Stop();
+   if(IsVisible||exiting||configuringMini)return;
+   try{using(var proc=System.Diagnostics.Process.GetCurrentProcess())WinApiHelper.EmptyWorkingSet(proc.Handle);}catch(System.ComponentModel.Win32Exception){}
+  };
+  IsVisibleChanged+=delegate{idle.Stop();if(!IsVisible&&!exiting)idle.Start();};
+  Closed+=delegate{idle.Stop();};
   StateChanged+=delegate{if(WindowState==WindowState.Minimized&&tray!=null)Hide();};
   Closed+=delegate{exiting=true;SaveWeek();if(mini!=null)mini.Close();if(tray!=null){tray.Visible=false;tray.Dispose();}};
  }
  void Restore(){
-  if(mini!=null&&!widgetOptions.Pinned)mini.Hide();Show();WindowState=WindowState.Normal;Activate();Draw();
+  if(mini!=null&&(!widgetOptions.Pinned||DockVisible))Collapse(true);Show();WindowState=WindowState.Normal;Activate();Draw();
  }
  void SetNotifications(bool enabled){
   if(notify==enabled)return;
@@ -50,6 +60,7 @@ internal partial class MainWindow{
   if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"Pinglo",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
  }
  void RefreshTray(){
+  RefreshIsland();
   if(mini!=null&&mini.IsVisible)RefreshMini();
   if(tray==null)return;
   string tip=paused?"Pinglo · Пауза":now==null?"Pinglo · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
@@ -79,7 +90,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.7.1";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.8.0";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

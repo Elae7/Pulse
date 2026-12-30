@@ -70,6 +70,18 @@ internal partial class MainWindow {
   p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",d.Status));
   if(firstSeen.ContainsKey(d.Mac))p.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
   p.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));
+  if(d.Mac!="—"){
+   var vendor=T("Производитель · "+LanScanner.Vendor(d.Mac),13,sub);
+   vendor.ToolTip=vendor.Text;p.Children.Add(vendor);
+   if(d.Ip!=now.Ip&&d.Ip!=now.Gateway){
+    var source=now.Ip;
+    var wake=Btn("Разбудить · Wake-on-LAN",()=>{
+     if(now==null||now.Ip!=source||!now.Devices.Any(x=>x.Mac==d.Mac)){MessageBox.Show(w,"Запись изменилась.");return;}
+     try{LanScanner.Wake(d.Mac,source);MessageBox.Show(w,"Пакет отправлен. Пробуждение зависит от настроек устройства.");}catch{MessageBox.Show(w,"Не удалось отправить пакет.");}
+    });
+    p.Children.Add(wake);
+   }
+  }
   p.Children.Add(Desc("Название хранится только на этом компьютере. Очистите поле, чтобы вернуть исходное имя."));
   var field=Field(Label(d));field.IsEnabled=d.Mac!="—";p.Children.Add(field);
   Button copy=null;copy=Btn("Копировать IP",()=>Copy(d.Ip,copy));
@@ -94,7 +106,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("Pinglo 2.7.1  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("Pinglo 2.8.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);

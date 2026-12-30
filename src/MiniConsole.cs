@@ -117,7 +117,7 @@ internal partial class MainWindow {
   miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;
   stealthBody.Visibility=k==3?Visibility.Visible:Visibility.Collapsed;
   if(k==0){
-   miniTitle.Text=paused?"ЛЕНТА / ПАУЗА":"ЛЕНТА / "+log.Count;
+   miniTitle.Text=DateTime.Now<warningUntil?warningText:paused?"ЛЕНТА / ПАУЗА":"ЛЕНТА / "+log.Count;
    foreach(var e in log.Take(3))MiniLine(e.Item1.ToString("HH:mm:ss"),e.Item2,PrivacyEvent(e.Item2)&&e.Item3.Contains(" → ")?e.Item3.Substring(e.Item3.LastIndexOf(" → ",StringComparison.Ordinal)+3):e.Item3);
    if(log.Count==0)miniRows.Children.Add(T("Пока нет событий",13,sub));
   }else if(k==1){
