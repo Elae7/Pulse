@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.11.0.0")]
+[assembly:AssemblyVersion("2.12.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -32,6 +32,7 @@ internal partial class MainWindow:Window {
  string bg,card,fg,sub,edge,tint,purple,blue,green,amber;
  readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseDesktop","options.txt");
  [STAThread] public static int Main(string[] args){
+  if(args.Length>0&&args[0]=="--capture-worker")return CaptureSession.Worker(args);
   // This small dashboard only animates one marker. Avoid a persistent GPU surface.
   RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
   if(args.Length==1&&args[0]=="--flow-check"){try{return FlowRow.Read().Count>0?0:8;}catch{return 9;}}
@@ -140,7 +141,7 @@ internal partial class MainWindow:Window {
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
-  if(hint!=null)b.ToolTip=hint;
+  if(hint!=null){b.ToolTip=hint;ToolTipService.SetInitialShowDelay(b,300);}
   AnimateButton(b);b.Click+=delegate{act();};return b;
  }
  void Navigate(int n){revealNetwork=false;page=n;Draw();view.ScrollToTop();}

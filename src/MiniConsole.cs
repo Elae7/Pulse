@@ -7,8 +7,8 @@ using System.Windows.Media;
 
 namespace Pulse {
 internal partial class MainWindow {
- static readonly string[] Modes={"Net Feed","App Flow","Privacy","Stealth","LAN"};
- static readonly string[] Hints={"Последние события","Трафик программ за сутки","DNS, шлюз и туннель","Непрозрачность виджета","Кэш Windows"};
+ static readonly string[] Modes={"Лента","Трафик","Связь","Стекло","Сеть"};
+ static readonly string[] Hints={"Последние события","Трафик программ за сутки","Изменения подключения и VPN","Непрозрачность виджета","Устройства из памяти Windows"};
  readonly Button[] modeKeys=new Button[5];
  StackPanel miniContent,miniRows;
  Border miniNav;

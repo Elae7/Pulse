@@ -10,9 +10,17 @@ internal partial class MainWindow {
  void RefreshPro(){
   if(page==5&&labTab==4&&IsVisible&&WindowState!=WindowState.Minimized)Draw();
  }
- Border ProTool(string title,string note,string label,Action run,string tip,bool on=false){
-  var line=Between(Stack(T(title,15,on?green:fg,true),T(note,12,sub)),Btn(label,run,on,tip));
-  var box=PanelBox(line,9);box.Margin=M(0,5);box.ToolTip=tip;
+ Border ProTool(string title,string note,string glyph,Action run,string tip,bool on=false){
+  var key=Btn(title,run,false,tip,true);key.Margin=M();key.Padding=new Thickness(6,5,6,5);
+  var icon=T(glyph,22,on?green:purple,true);icon.FontFamily=new FontFamily("Segoe MDL2 Assets");icon.Width=43;
+  var caption=T(note,13,sub);caption.Margin=M(3);
+  key.Content=Columns(new[]{-1.0,1,-1},icon,Stack(T(title,17,fg,true),caption),T("›",24,purple));
+  System.Windows.Automation.AutomationProperties.SetName(key,title);
+  var box=Lens(key);box.Margin=M(0,9);
+  ToolTipService.SetInitialShowDelay(key,270);
+  key.Background=Brushes.Transparent;
+  key.MouseEnter+=delegate{key.Background=Refract(true);};
+  key.MouseLeave+=delegate{key.Background=Brushes.Transparent;};
   return box;
  }
  void ChooseProgram(){
@@ -37,13 +45,13 @@ internal partial class MainWindow {
    Canvas.SetLeft(dot,86+r*Math.Cos(a));Canvas.SetTop(dot,86+r*Math.Sin(a));radar.Children.Add(dot);
   }
   var left=Stack(Between(T("Радар  /  "+devices.Length,17,fg,true),Btn("Все",()=>Navigate(1),false,"Показывает устройства из кэша Windows.")),radar,
-   T("Кэш Windows · до 24 точек",13,sub),T("Зелёные — новые в сеансе",13,green),T("Нажми точку для MAC и бренда",12,sub));
+   T("Из памяти Windows · до 24",13,sub),T("Зелёные — новые в сеансе",13,green),T("Нажми точку для подробностей",12,sub));
   left.ToolTip="Расположение условное. Кэш не подтверждает, что устройство сейчас онлайн.";
   var right=Stack(
-   ProTool("Проверить устройство","Порты, соединения и процессы","Открыть",()=>ProMenu(0),"Проверка выбранного устройства и локальных подключений."),
-   ProTool("Разобрать трафик","Пакеты ПК или PCAP роутера","Открыть",()=>ProMenu(1),"Локальный анализ адресов, портов и байтов."),
-   ProTool("Защита","Программы, Canary и VPN","Открыть",()=>ProMenu(2),"Включай только нужные инструменты."),
-   Desc("Canary · "+(canary==null?"выключен":canaryNote)+"\nVPN · "+(armedTunnel==null?"слежение выключено":"слежение включено")));
+   ProTool("Проверить устройство","Кто в сети и куда выходят программы","\uE968",()=>ProMenu(0),"Проверка выбранного устройства и локальных подключений."),
+   ProTool("Посмотреть трафик","Записать 30 секунд или открыть файл","\uE9D2",TrafficCapture,"Локальный анализ адресов, портов и байтов."),
+   ProTool("Защита","Доступ программ и контроль VPN","\uEA18",()=>ProMenu(2),"Включай только нужные инструменты."),
+   Mono("Ловушка  "+(canary==null?"выкл":canaryNote)+"    /    VPN  "+(armedTunnel==null?"выкл":"вкл"),12,sub));
   var cardLeft=PanelBox(left);cardLeft.Margin=new Thickness(0,0,10,0);
   body.Children.Add(Columns(new double[]{.39,.61},cardLeft,right));
  }
@@ -63,16 +71,16 @@ internal partial class MainWindow {
    p.Children.Add(b);p.Children.Add(Desc(note));
   };
   if(section==0){
-   add("Порты своего устройства","Пять TCP-портов одного адреса в текущей подсети.",()=>DevicePorts());
+   add("Порты своего устройства","Проверь, какие службы отвечают на твоём устройстве.",()=>DevicePorts());
    add("Соединения этого ПК","Программы, IP и порты. Без чтения сообщений.",Connections);
-   add("Порты этого ПК","Какие TCP и UDP привязки сообщает Windows.",()=>{labTab=2;ReadPorts();});
+   add("Порты этого ПК","Посмотри, какие порты использует Windows.",()=>{labTab=2;ReadPorts();});
    add("Процессы","Локальные подписи и подключения программ.",AuditPage);
-  }else if(section==1){
-   add("Пакеты ПК / PCAP","Захват IPv4 до 30 секунд или файл с роутера.",TrafficCapture);
-   add("Трафик по программам","Статистика Windows за сутки, если доступна.",()=>Navigate(6));
+
+
+   add("Трафик по программам","Статистика Windows за сутки, если доступна.",()=>OpenConsole(6));
   }else{
    add("Замок программы","Запрет исходящих. Нужен администратор. Правило сохранится.",ChooseProgram);
-   add(canary==null?"Canary · запустить":"Canary · остановить","Один контакт на случайном порту до 15 минут.",ToggleCanary);
+   add(canary==null?"Ловушка · запустить":"Ловушка · остановить","Один контакт на случайном порту до 15 минут.",ToggleCanary);
    add(armedTunnel==null?"Стоп VPN · настроить":"Стоп VPN · снять слежение","Реакция на потерю адаптера. Возможны задержка и утечка.",VpnOptions);
    add("Правила Pinglo","Снять созданные Pinglo запреты.",()=>RulesDialog(this));
   }

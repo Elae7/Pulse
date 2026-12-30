@@ -21,7 +21,7 @@ internal partial class MainWindow{
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
-  foreach(string capture in new[]{"pro","dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"capture","pro","dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
@@ -48,6 +48,13 @@ internal partial class MainWindow{
    }
    FrameworkElement el=(FrameworkElement)Content;
    var size=new Size(screen=="compact"?704:960,page==0||page==5?528:690);
+   if(screen=="capture"){
+    var demo=new PacketSummary{Packets=182,Bytes=147456};
+    demo.Flows.Add("TCP  192.0.2.18:54120 → 198.51.100.8:443",new long[]{120,131072});
+    demo.Flows.Add("UDP  192.0.2.18:5353 → 224.0.0.251:5353",new long[]{42,12288});
+    demo.Flows.Add("ICMP  192.0.2.18 → 192.0.2.1",new long[]{20,4096});
+    el=CapturePanel(null,demo);size=new Size(810,480);
+   }
    if(screen.StartsWith("mini")){
     widgetOptions.View=screen=="mini-flow"?1:screen=="mini-privacy"?2:screen=="mini-stealth"?3:0;
     widgetOptions.OpacityPercent=65;
@@ -77,6 +84,8 @@ internal partial class MainWindow{
  }
  int SelfTest(){
   previewOnly=true;
+  if(!MatchesFlow("TCP  192.0.2.18:123 → 192.0.2.4:443","192.0.2.18 443","TCP")||MatchesFlow("UDP  192.0.2.1","192","TCP"))return 97;
+  if(!CaptureSession.Failure(new System.ComponentModel.Win32Exception(1223)).Contains("отменён"))return 98;
   if(HomeAddress(System.Net.IPAddress.Loopback)||HomeAddress(System.Net.IPAddress.Parse("172.32.0.1"))||!HomeAddress(System.Net.IPAddress.Parse("172.16.0.1")))return 93;
   var row=System.Runtime.InteropServices.Marshal.AllocHGlobal(56);
   try{

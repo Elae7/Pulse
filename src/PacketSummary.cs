@@ -39,7 +39,8 @@ internal sealed class PacketSummary {
  static uint U32(byte[] b,int i,bool little){
   return little?(uint)(b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]<<24):(uint)(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3]);
  }
- internal static PacketSummary Read(string path){
+ internal static PacketSummary Read(string path){return Load(path,CancellationToken.None);}
+ internal static PacketSummary Load(string path,CancellationToken cancel){
   var result=new PacketSummary();
   using(var stream=File.OpenRead(path))
   using(var reader=new BinaryReader(stream)){
@@ -53,6 +54,7 @@ internal sealed class PacketSummary {
    if(link!=1&&link!=101&&link!=113&&link!=228&&link!=276)throw new InvalidDataException("Поддерживаются Ethernet, Raw IPv4 и Linux cooked.");
    int records=0;
    while(stream.Position<stream.Length){
+    cancel.ThrowIfCancellationRequested();
     if(++records>200000)throw new InvalidDataException("Больше 200 000 пакетов. Раздели захват на части.");
     if(stream.Length-stream.Position<16)throw new InvalidDataException("Повреждён заголовок пакета.");
     byte[] meta=reader.ReadBytes(16);uint length=U32(meta,8,little),original=U32(meta,12,little);
@@ -69,15 +71,16 @@ internal sealed class PacketSummary {
   }
   return result;
  }
- internal static PacketSummary Capture(IPAddress address,CancellationToken cancel){
+ internal static PacketSummary Capture(IPAddress address,CancellationToken cancel,Action<long,long> progress){
   var summary=new PacketSummary();
   using(var socket=new Socket(AddressFamily.InterNetwork,SocketType.Raw,ProtocolType.IP)){
    socket.Bind(new IPEndPoint(address,0));socket.ReceiveTimeout=400;
    socket.IOControl(IOControlCode.ReceiveAll,BitConverter.GetBytes(3),null);
-   var buffer=new byte[65535];var watch=Stopwatch.StartNew();long read=0;
+   var buffer=new byte[65535];var watch=Stopwatch.StartNew();long read=0,next=500;progress(0,0);
    while(!cancel.IsCancellationRequested&&watch.Elapsed.TotalSeconds<30&&read<32*1024*1024&&summary.Packets+summary.Skipped<100000){
     try{int count=socket.Receive(buffer);read+=count;summary.Add(buffer,0,count);}
     catch(SocketException e){if(e.SocketErrorCode!=SocketError.TimedOut)throw;}
+    if(watch.ElapsedMilliseconds>=next){next=watch.ElapsedMilliseconds+500;progress(summary.Packets,summary.Bytes);}
    }
   }
   return summary;
