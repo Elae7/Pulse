@@ -7,16 +7,16 @@ using System.Windows.Media;
 
 namespace Pulse {
 internal partial class MainWindow {
- Grid miniSelector;
+
  Button compactBar;
- Button lanTab,lanNext,lanBack,lanFilter;
+ Button lanNext,lanBack,lanFilter;
  void FoldLan(bool compact){
   widgetOptions.Compact=compact;RefreshMini();
   if(mini!=null&&mini.IsVisible)PositionMini();
   Persist();
  }
  TextBlock lanCount,lanPage,lanEmpty;
- StackPanel lanPanel,standardPanel;
+ StackPanel lanPanel;
  readonly Button[] lanRows=new Button[3];
  int lanOffset;
  bool onlyNew;
@@ -53,7 +53,7 @@ internal partial class MainWindow {
   fold.Padding=new Thickness(8,3,8,3);
   var panel=Stack(Between(lanCount,Line(lanFilter,fold)));
   lanEmpty=T("",13,sub);lanEmpty.TextWrapping=TextWrapping.Wrap;lanEmpty.Margin=M(10);
-  var rows=Stack(lanEmpty);rows.Height=95;rows.Margin=M(4);
+  var rows=Stack(lanEmpty);rows.Height=69;rows.Margin=M(1);
   for(int n=0;n<3;n++){
    int slot=n;
    var row=Btn("",()=>{
@@ -61,7 +61,7 @@ internal partial class MainWindow {
     if(device==null||now==null)return;
     Restore();DeviceInfo(device);RefreshMini();
    },false,null,true);
-   row.Padding=new Thickness(5,5,5,5);row.Margin=M(1);row.Height=29;
+   row.Padding=new Thickness(5,2,5,2);row.Margin=M(1);row.Height=21;
    lanRows[n]=row;rows.Children.Add(row);
   }
   panel.Children.Add(rows);
@@ -69,6 +69,7 @@ internal partial class MainWindow {
   lanNext=MiniButton("›",()=>{lanOffset+=3;RefreshMini();},"Следующие записи");
   lanPage=Mono("",12,sub);lanPage.Margin=new Thickness(6,0,1,0);
   var all=MiniButton("Все ↗",()=>{Restore();Navigate(1);},"Открыть список устройств");
+  all.Padding=lanBack.Padding=lanNext.Padding=new Thickness(8,2,8,2);
   panel.Children.Add(Between(Line(all,lanBack,lanPage,lanNext),Mono("Впервые ↓",11,sub)));
   return panel;
  }

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.7.0.0")]
+[assembly:AssemblyVersion("2.7.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -68,7 +68,9 @@ internal partial class MainWindow:Window {
   PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is Button)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
   Draw();
  }
+ bool previewOnly;
  void Persist(){
+  if(previewOnly)return;
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(config));
    var options=new[]{"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0")};
@@ -152,11 +154,10 @@ internal partial class MainWindow:Window {
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
   root.Children.Add(view);Content=root;
   body.Children.Add(Heading());
+  if(page==0){var bar=ModeBar(false);bar.Margin=M(0,6);body.Children.Add(bar);}
   if(now!=null&&page==0)Overview();
   if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
-  else if(page==0){
-   body.Children.Add(Between(Line(Btn("Net Feed",()=>OpenConsole(2)),Btn("App Flow",()=>OpenConsole(6)),Btn("Privacy",()=>OpenConsole(7)),Btn("LAN ↗",OpenLan),Btn("Stealth",()=>OpenWidgetSettings(this))),now==null?Line():Line(Btn("Устройства",()=>Navigate(1)),Btn("Проверить связь",Tools))));
-  }
+  else if(page==0&&now!=null)body.Children.Add(Between(Btn("Устройства",()=>Navigate(1)),Btn("Проверить связь",Tools)));
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
   if(restoreMarker&&page==0&&currentPlot!=null){
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
@@ -179,7 +180,7 @@ internal partial class MainWindow:Window {
   string[] colors={now.Ping>=100?amber:purple,light?"#006DA4":"#58DDFD",blue,now.Wifi&&now.Signal<45?amber:green};
   Func<Sample,double>[] values={x=>x.Ping,x=>x.Down,x=>x.Up,x=>now.Wifi?x.Signal:(x.Link>0?x.Link:double.NaN)};
   tiles.Clear();
-  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-5,3,-5,12)};
+  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-5,2,-5,8)};
   for(int j=0;j<4;j++){
    int i=j;bool active=mode==i+1;
    var accent=colors[i];
@@ -225,7 +226,7 @@ internal partial class MainWindow:Window {
   var range=Line();foreach(int n in new[]{1,5,15}){int k=n;range.Children.Add(Btn(k+" мин",()=>{minutes=k;Draw();},k==minutes));}
   var readout=T("",12,sub);
   var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
-   Height=127,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
+   Height=111,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
   currentPlot=graph;
   var legend=mode==0?Line(T("↓ Загрузка   ",12,color),T("↑ Отдача · Мбит/с",12,blue)):Line(T("●  "+names[index],13,color,true));
   var info=Between(legend,readout);info.Margin=M(8,10);
@@ -241,16 +242,16 @@ internal partial class MainWindow:Window {
   },true,"Показать на графике");find.IsEnabled=peak!=null;
   var hint=Hint(data);
   var label=T(hint,18,hint=="Связь стабильна"?green:fg,true);
-  label.TextWrapping=TextWrapping.Wrap;label.Margin=M(0,9);
+  label.TextWrapping=TextWrapping.Wrap;label.Margin=M(0,3);
   string[] tips={"Чем меньше задержка, тем быстрее отвечает роутер.","Сколько данных получает ПК.","Сколько данных отправляет ПК.",now.Wifi?"Чем выше процент, тем сильнее сигнал.":"Скорость соединения по кабелю."};
   legend.ToolTip=tips[index];
-  var controls=Between(find,Btn("Детали",Info));controls.Margin=M(7);
+  var controls=Between(find,Btn("Детали",Info));controls.Margin=M(5);
   var diag=PanelBox(Stack(label,T((mode==0?"Загрузка":names[index])+"   ·   "+minutes+" мин",13,color,true),
    Pair(low?"Минимум":"Максимум",peak==null?"—":F(get(peak))+" "+unit),
    Pair("В среднем",peak==null?"—":F(valid.Average(get))+" "+unit),
    mode==1?Pair("Без ответа",!now.Probe?"—":(data.Count-valid.Count)+" из "+data.Count):Pair("Замеров",valid.Count.ToString()),
    controls));
-  Frost(diag,color);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,10);body.Children.Add(g);
+  Frost(diag,color);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,6);body.Children.Add(g);
  }
  string Hint(List<Sample> data){
   if(!now.Probe)return "Шлюз вне частной сети";

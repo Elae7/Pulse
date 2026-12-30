@@ -39,7 +39,7 @@ function render(){
  }else if(mode===3){
   title='Непрозрачность'
   tools='<code id="pct">'+alpha+' %</code>'
-  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=270"></div>'
+  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=271"></div>'
   hint='Двигай ползунок. Наведи курсор на виджет.'
  }else{
   title='Кэш Windows'
@@ -80,7 +80,7 @@ $('theme').onclick=()=>{
 const gallery=[...document.querySelectorAll('#gallery button')]
 gallery.forEach(b=>b.onclick=()=>{
  gallery.forEach(a=>a.setAttribute('aria-pressed',String(a===b)))
- $('shot').src=b.dataset.img+'.png?v=270';$('shot').alt=b.textContent+' в Pinglo'
+ $('shot').src=b.dataset.img+'.png?v=271';$('shot').alt=b.textContent+' в Pinglo'
 })
 const dialog=document.querySelector('dialog')
 $('zoom').onclick=()=>{
@@ -88,3 +88,25 @@ $('zoom').onclick=()=>{
 }
 dialog.onclick=()=>dialog.close()
 gallery[0].click();theme();render()
+const miniKeys=[...document.querySelectorAll('.miniTabs button')]
+const miniPanels=['feed','flow','privacy','stealth','lan']
+const notes=['Последние три события сети.','Три приложения с самым большим трафиком за сутки.','DNS, шлюз и обнаруженный туннель.','В приложении ползунок меняет прозрачность окна.','Записи из кэша Windows и время первого появления.']
+let selectedTab=0,traffic=false
+function miniPreview(){
+ miniKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(selectedTab===i)))
+ $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=271'
+ $('miniShot').alt='Pinglo · '+miniKeys[selectedTab].ariaLabel
+ $('miniNote').textContent=notes[selectedTab]
+ $('metric').setAttribute('aria-label',traffic?'Переключить график на пинг':'Переключить график на трафик')
+}
+miniKeys.forEach((b,i)=>{
+ b.onclick=()=>{selectedTab=i;miniPreview()}
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  const key=miniKeys[(i+(e.key==='ArrowRight'?1:4))%5]
+  key.focus();key.click()
+ }
+})
+$('metric').onclick=()=>{traffic=!traffic;miniPreview()}
+miniPreview()

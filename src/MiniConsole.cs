@@ -1,0 +1,147 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Pulse {
+internal partial class MainWindow {
+ static readonly string[] Modes={"Net Feed","App Flow","Privacy","Stealth","LAN"};
+ static readonly string[] Hints={"Последние события","Трафик программ за сутки","DNS, шлюз и туннель","Непрозрачность виджета","Кэш Windows"};
+ readonly Button[] modeKeys=new Button[5];
+ StackPanel miniContent,miniRows;
+ Border miniNav;
+ Button pulseKey,miniSort,miniUpdate,miniExpand;
+ Slider opacityControl;
+ TextBlock miniTitle,miniAlpha;
+ bool miniUpload,syncAlpha;
+ int CurrentMode{get{return widgetOptions.Lan?4:widgetOptions.View;}}
+ void SelectMini(int k){
+  widgetOptions.Lan=k==4;
+  if(k<4)widgetOptions.View=k;
+  widgetOptions.Compact=false;
+  RefreshMini();Persist();
+  if(mini!=null&&mini.IsVisible)PositionMini();
+  if(k==1&&!previewOnly)LoadFlows();
+ }
+ void OpenPanel(int k){
+  if(k<3){OpenConsole(k==0?2:k==1?6:7);return;}
+  SelectMini(k);
+  if(mini==null||!mini.IsVisible)ToggleMini();else mini.Activate();
+ }
+ Border ModeBar(bool small){
+  var keys=new Button[5];
+  for(int j=0;j<5;j++){
+   int k=j;
+   bool selected=!small&&(page==2&&j==0||page==6&&j==1||page==7&&j==2);
+   var key=Btn(Modes[k],()=>{if(small)SelectMini(k);else OpenPanel(k);},selected,Hints[k]);
+   key.Margin=new Thickness(1,0,1,0);
+   key.Padding=new Thickness(0,small?6:7,0,small?6:7);
+   key.FontSize=small?12:13;
+   if(small){
+    modeKeys[k]=key;
+    key.MouseLeave+=delegate{PaintKey(k);};
+    key.PreviewKeyDown+=(s,e)=>{
+     if(e.Key!=Key.Right&&e.Key!=Key.Left)return;
+     int target=(k+(e.Key==Key.Right?1:4))%5;
+     e.Handled=true;SelectMini(target);modeKeys[target].Focus();
+    };
+   }
+   keys[k]=key;
+  }
+  var row=Columns(new[]{1.14,1.19,1.0,1.0,.66},keys);
+  return new Border{Child=row,Background=B(bg),CornerRadius=new CornerRadius(14),Padding=new Thickness(3)};
+ }
+ void PaintKey(int k){
+  var key=modeKeys[k];bool active=CurrentMode==k;
+  key.Background=active||key.IsMouseOver?B(tint):Brushes.Transparent;
+  key.Foreground=B(active?purple:fg);
+  System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?"Выбрано":"");
+ }
+ Button SmallAction(string title,Action click,string hint){
+  var button=MiniButton(title,click,hint);button.FontSize=12;button.Padding=new Thickness(7,3,7,3);return button;
+ }
+ UIElement ConsoleBody(){
+  miniFirst=Mono("",12,green);miniSecond=Mono("",12,green);
+  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=22,Margin=new Thickness(10,0,10,0)};
+  pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();Persist();},false,"Переключить пинг и трафик",true);
+  pulseKey.Margin=M(4,5);pulseKey.Padding=new Thickness(5,2,5,2);
+  pulseKey.Content=Columns(new[]{-1.0,1,-1},miniFirst,miniPlot,miniSecond);
+  miniNav=ModeBar(true);miniNav.Margin=M(0,5);
+  miniTitle=Mono("",12,sub);
+  miniSort=SmallAction("",()=>{miniUpload=!miniUpload;RefreshMini();},"Сортировка по загрузке или отдаче");
+  miniUpdate=SmallAction("↻",LoadFlows,"Обновить данные Windows");
+  miniExpand=SmallAction("Все ↗",()=>{int k=CurrentMode;Restore();OpenPanel(k);},"Открыть раздел в Pinglo");
+  var header=Between(miniTitle,Line(miniSort,miniUpdate,miniExpand));
+  header.Height=26;
+  miniRows=Stack();
+  miniAlpha=Mono("",15,purple);
+  opacityControl=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Margin=M(5,6)};
+  System.Windows.Automation.AutomationProperties.SetName(opacityControl,"Непрозрачность");
+  opacityControl.ValueChanged+=delegate{
+   if(syncAlpha)return;
+   widgetOptions.OpacityPercent=(int)opacityControl.Value;
+   miniAlpha.Text=widgetOptions.OpacityPercent+" %";
+   if(mini!=null&&!mini.IsMouseOver)mini.Opacity=opacityControl.Value/100.0;
+   if(!opacityControl.IsMouseCaptureWithin)Persist();
+  };
+  opacityControl.LostMouseCapture+=delegate{if(!syncAlpha)Persist();};
+  var presets=Line(SmallAction("35 %",()=>opacityControl.Value=35,"Минимум"),SmallAction("65 %",()=>opacityControl.Value=65,"Среднее"),SmallAction("100 %",()=>opacityControl.Value=100,"Отключить прозрачность"));
+  stealthBody=Stack(Between(miniAlpha,presets),opacityControl,T("Уведи курсор, чтобы увидеть эффект.",12,sub));
+  stealthBody.Margin=M(5);
+  miniContent=Stack(header,miniRows,stealthBody);miniContent.Height=116;
+  lanPanel=LanBody();lanPanel.Height=116;
+  compactBar=MiniButton("",()=>FoldLan(false),"Развернуть LAN");
+  compactBar.Margin=M(6);compactBar.Padding=new Thickness(4);
+  return Stack(pulseKey,miniNav,miniContent,lanPanel,compactBar);
+ }
+ StackPanel stealthBody;
+ void MiniLine(string left,string middle,string right){
+  var end=Mono(right,12,purple);end.TextAlignment=TextAlignment.Right;
+  var row=Columns(new[]{.89,1.55,1.66},Mono(left,12,sub),T(middle,12,fg,true),end);
+  row.ToolTip=left+"  "+middle+"  "+right;
+  miniRows.Children.Add(new Border{Child=row,Height=29,BorderThickness=M(1),BorderBrush=B(edge)});
+ }
+ void RenderConsole(){
+  int k=CurrentMode;
+  for(int j=0;j<5;j++)PaintKey(j);
+  bool folded=k==4&&widgetOptions.Compact;
+  pulseKey.Visibility=miniNav.Visibility=folded?Visibility.Collapsed:Visibility.Visible;
+  compactBar.Visibility=folded?Visibility.Visible:Visibility.Collapsed;
+  miniContent.Visibility=k==4?Visibility.Collapsed:Visibility.Visible;
+  lanPanel.Visibility=k==4&&!folded?Visibility.Visible:Visibility.Collapsed;
+  if(k==4){RefreshLan();return;}
+  miniRows.Children.Clear();
+  miniSort.Visibility=miniUpdate.Visibility=k==1?Visibility.Visible:Visibility.Collapsed;
+  miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;
+  stealthBody.Visibility=k==3?Visibility.Visible:Visibility.Collapsed;
+  if(k==0){
+   miniTitle.Text=paused?"ЛЕНТА / ПАУЗА":"ЛЕНТА / "+log.Count;
+   foreach(var e in log.Take(3))MiniLine(e.Item1.ToString("HH:mm:ss"),e.Item2,PrivacyEvent(e.Item2)&&e.Item3.Contains(" → ")?e.Item3.Substring(e.Item3.LastIndexOf(" → ",StringComparison.Ordinal)+3):e.Item3);
+   if(log.Count==0)miniRows.Children.Add(T("Пока нет событий",13,sub));
+  }else if(k==1){
+   miniTitle.Text=flowBusy?"ЗАГРУЗКА…":"ТОП / 24 Ч";miniTitle.ToolTip=flowTime;
+   miniSort.Content=miniUpload?"↑ Отдача":"↓ Загрузка";miniUpdate.IsEnabled=!flowBusy;
+   int n=0;
+   foreach(var app in flows.OrderByDescending(x=>miniUpload?x.Up:x.Down).Take(3)){
+    MiniLine("#0"+(++n),app.App,Volume(miniUpload?app.Up:app.Down));
+   }
+   if(n==0){var msg=T(flowTime==""?"Нажми ↻ для загрузки":flowTime,12,sub);msg.TextWrapping=TextWrapping.Wrap;miniRows.Children.Add(msg);}
+  }else if(k==2){
+   miniTitle.Text="ПОДКЛЮЧЕНИЕ";
+   string[] vals={now==null?"":now.PrivacyDns,now==null?"":now.Gateway,now==null?"":now.Tunnel};
+   string[] names={"DNS","Шлюз","VPN / туннель"};
+   for(int i=0;i<3;i++){
+    var val=Mono(string.IsNullOrEmpty(vals[i])?"—":vals[i],12,purple);val.TextAlignment=TextAlignment.Right;
+    var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=29;
+    row.ToolTip=names[i]+"  "+val.Text;miniRows.Children.Add(row);
+   }
+  }else{
+   miniTitle.Text="НЕПРОЗРАЧНОСТЬ";
+   syncAlpha=true;opacityControl.Value=widgetOptions.OpacityPercent;syncAlpha=false;
+   miniAlpha.Text=widgetOptions.OpacityPercent+" %";
+  }
+ }
+}
+}

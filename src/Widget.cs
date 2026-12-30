@@ -13,7 +13,8 @@ using Forms=System.Windows.Forms;
 namespace Pulse {
 internal sealed class WidgetOptions {
  const int MinThreshold=1, MaxThreshold=1000;
- internal bool ShowPing, Pinned, Lan, Compact;
+ internal bool ShowPing=true, Pinned, Lan, Compact;
+ internal int View;
  internal int AlertThreshold=100,OpacityPercent=100;
  internal Drawing.Point? Position;
 
@@ -24,6 +25,8 @@ internal sealed class WidgetOptions {
 
  internal bool Read(string key,string value){
   switch(key){
+   case "widgetView": int view;if(int.TryParse(value,out view)&&view>=0&&view<4)View=view;return true;
+   case "widgetGraph": ShowPing=value=="ping";return true;
    case "widgetOpacity": int alpha;if(int.TryParse(value,out alpha)&&alpha>=35&&alpha<=100)OpacityPercent=alpha;return true;
    case "widgetMetric": Lan=value=="lan";ShowPing=value=="ping";return true;
    case "widgetCompact": Compact=value=="1";return true;
@@ -45,6 +48,8 @@ internal sealed class WidgetOptions {
  internal IEnumerable<string> Save(){
   yield return "widgetOpacity="+OpacityPercent;
   yield return "widgetMetric="+(Lan?"lan":ShowPing?"ping":"traffic");
+  yield return "widgetView="+View;
+  yield return "widgetGraph="+(ShowPing?"ping":"traffic");
   yield return "widgetCompact="+(Compact?"1":"0");
   yield return "widgetPinned="+(Pinned?"1":"0");
   yield return "widgetThreshold="+AlertThreshold.ToString(CultureInfo.InvariantCulture);
@@ -61,11 +66,11 @@ internal sealed class WidgetOptions {
 }
 
 internal partial class MainWindow {
- const double WidgetWidth=312;
+ const double WidgetWidth=336;
  readonly WidgetOptions widgetOptions=new WidgetOptions();
  Window mini;
- Button miniPingButton,miniTrafficButton,miniPinButton;
- TextBlock miniFirst,miniSecond,miniUnit,miniStatus,miniThreshold;
+ Button miniPinButton;
+ TextBlock miniFirst,miniSecond;
  Plot miniPlot;
  bool movingMini,configuringMini;
 
@@ -76,6 +81,7 @@ internal partial class MainWindow {
   PositionMini();
   mini.Show();
   mini.Activate();
+  if(CurrentMode==1&&!previewOnly)LoadFlows();
  }
 
  void CreateMini(){
@@ -148,37 +154,9 @@ internal partial class MainWindow {
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
   var title=Between(Line(symbol,dragLabel),Line(miniPinButton,settings,close));
 
-  miniPingButton=MiniButton("Пинг",()=>SelectWidgetMetric(true));
-  miniTrafficButton=MiniButton("Трафик",()=>SelectWidgetMetric(false));
-  miniPingButton.Margin=new Thickness(0);
-  miniThreshold=T("",11,sub);
-  lanTab=MiniButton("LAN",OpenLan,"Записи кэша Windows");
-  miniPingButton.Padding=miniTrafficButton.Padding=lanTab.Padding=new Thickness(6,5,6,5);
-  var selector=Between(Line(miniPingButton,miniTrafficButton,lanTab),miniThreshold);
-  selector.Margin=M(9,7);
-  miniSelector=selector;
-
-  miniFirst=T("",23,purple,true);
-  miniSecond=T("",21,blue,true);
-  var values=Between(miniFirst,miniSecond);
-  values.Margin=M(3,0);
-  miniUnit=T("",11,sub);
-  miniStatus=T("",12,sub);
-  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=32,Margin=M(5,8)};
-
-  standardPanel=Stack(values,miniUnit,miniPlot,Between(miniStatus,MiniButton("Открыть",Restore)));
-  lanPanel=LanBody();
-  compactBar=MiniButton("",()=>FoldLan(false),"Развернуть LAN");
-  compactBar.Margin=M(6);compactBar.Padding=new Thickness(4);
+  var content=ConsoleBody();
   RefreshMini();
-  return Frost(PanelBox(Stack(title,selector,standardPanel,lanPanel,compactBar),12),purple);
- }
-
- void SelectWidgetMetric(bool ping){
-  if(!widgetOptions.Lan&&widgetOptions.ShowPing==ping)return;
-  widgetOptions.Lan=false;
-  widgetOptions.ShowPing=ping;
-  RefreshMini();if(mini!=null&&mini.IsVisible)PositionMini();Persist();
+  return PanelBox(Stack(title,content),11);
  }
 
  void UpdateMiniButton(Button button,bool selected){
@@ -190,27 +168,16 @@ internal partial class MainWindow {
 
  void RefreshMini(){
   if(miniFirst==null)return;
-  var lan=widgetOptions.Lan;
-  standardPanel.Visibility=lan?Visibility.Collapsed:Visibility.Visible;
-  bool folded=lan&&widgetOptions.Compact;
-  miniSelector.Visibility=folded?Visibility.Collapsed:Visibility.Visible;
-  lanPanel.Visibility=lan&&!folded?Visibility.Visible:Visibility.Collapsed;
-  compactBar.Visibility=folded?Visibility.Visible:Visibility.Collapsed;
-  UpdateMiniButton(lanTab,lan);
   var ping=widgetOptions.ShowPing;
   miniPinButton.Content=widgetOptions.Pinned?"Открепить":"Закрепить";
   miniPinButton.ToolTip=widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон";
   UpdateMiniButton(miniPinButton,widgetOptions.Pinned);
-  UpdateMiniButton(miniPingButton,!lan&&ping);
-  UpdateMiniButton(miniTrafficButton,!lan&&!ping);
-  if(lan){miniThreshold.Text="ARP / Windows";RefreshLan();return;}
-  miniThreshold.Text="Порог: "+widgetOptions.AlertThreshold+" мс";
-  miniFirst.Text=ping?(now==null?"—":F(now.Ping))+" мс":"↓  "+(now==null?"—":F(now.Down));
-  miniFirst.Foreground=B(ping&&now!=null&&now.Ping>widgetOptions.AlertThreshold?amber:purple);
-  miniSecond.Text=ping?"":"↑  "+(now==null?"—":F(now.Up));
-  miniUnit.Text=ping?"Пинг до роутера":"Мбит/с  ·  график загрузки";
-  string signal=now==null?"Нет сети":now.Wifi?"Wi-Fi  "+(double.IsNaN(now.Signal)?"—":F(now.Signal)+" %"):"Ethernet";
-  miniStatus.Text=paused?"Пауза":now==null||ping?signal:(double.IsNaN(now.Ping)?"—":F(now.Ping)+" мс")+"   ·   "+signal;
+  miniFirst.Text=paused?"Пауза":now==null?"Нет сети":ping?F(now.Ping)+" мс":"↓ "+F(now.Down)+" Мбит/с";
+  miniFirst.Foreground=B(!paused&&ping&&now!=null&&now.Ping>widgetOptions.AlertThreshold?amber:green);
+  miniSecond.Text=now==null?"—":!ping?"↑ "+F(now.Up)+" Мбит/с":now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet";
+  pulseKey.ToolTip="Нажми для смены графика · Порог: "+widgetOptions.AlertThreshold+" мс";
+  System.Windows.Automation.AutomationProperties.SetName(pulseKey,miniFirst.Text+" "+miniSecond.Text+". Переключить график");
+  RenderConsole();
   var recent=history.Skip(Math.Max(history.Count-24,0));
   miniPlot.SetSparklineValues(recent.Select(item=>ping?item.Ping:item.Down).ToArray());
  }

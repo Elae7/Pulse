@@ -9,12 +9,12 @@ internal partial class MainWindow {
  bool winter=false;
  int mode=1;
  void Palette(){
-  bg=light?"#F4F5F7":winter?"#090E19":"#070910";
-  card=light?"#FFFFFF":winter?"#111B2B":"#131726";
+  bg=light?"#F4F5F7":winter?"#090E19":"#090C13";
+  card=light?"#FFFFFF":winter?"#111B2B":"#121824";
   edge=light?"#E2E5EA":winter?"#29394E":"#2B3145";
   fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2ADBF";
-  purple=light?"#036B9C":winter?"#72D9FF":"#82BEFF";
-  blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#6FDEC8";
+  purple=light?"#036B9C":winter?"#72D9FF":"#8DC7FF";
+  blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#68F2C4";
   amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#213358";
  }
  Brush Glass(string accent){
@@ -70,7 +70,7 @@ internal partial class MainWindow {
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
-  if(page==0&&now!=null){
+  if((page==0||page==2||page==6||page==7)&&now!=null){
    signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
    signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
@@ -80,7 +80,7 @@ internal partial class MainWindow {
    row=Columns(new[]{-1.0,1,-1},left,signal,right);
    left.ToolTip=status;
   }else{row=Between(T(status,13,now==null?amber:sub),clock);SyncSignal();}
-  var outer=new Grid{Height=signal==null?34:52,Margin=M(0,9),ClipToBounds=true};
+  var outer=new Grid{Height=signal==null?34:39,Margin=M(0,9),ClipToBounds=true};
   outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=B(card)});
   outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.16:winter?.36:.23});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);

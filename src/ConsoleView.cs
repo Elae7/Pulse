@@ -49,12 +49,12 @@ internal partial class MainWindow {
  static bool PrivacyEvent(string name){return name=="DNS"||name=="Шлюз"||name=="VPN / туннель";}
  async void LoadFlows(){
   if(flowBusy)return;
-  flowBusy=true;flowTime="Читаю статистику Windows…";Draw();
+  flowBusy=true;flowTime="Читаю статистику Windows…";if(page==6)Draw();RefreshMini();
   try{
    flows=await Task.Run(()=>FlowRow.Read());
    flowTime=flows.Count==0?"Windows пока не накопила статистику.":"Снимок в "+DateTime.Now.ToString("HH:mm");
   }catch{flows.Clear();flowTime="Windows не вернула статистику для текущего подключения.";}
-  flowBusy=false;if(page==6)Draw();
+  flowBusy=false;RefreshMini();if(page==6)Draw();
  }
  void OpenConsole(int target){
   if(target==6){page=6;if(flowBusy)Draw();else LoadFlows();view.ScrollToTop();}
@@ -64,9 +64,7 @@ internal partial class MainWindow {
   return x>=1073741824?F(x/1073741824)+" ГБ":x>=1048576?F(x/1048576)+" МБ":x>=1024?F(x/1024)+" КБ":x+" Б";
  }
  void ConsoleView(){
-  var tabs=Line(Btn("Net Feed",()=>OpenConsole(2),page==2),Btn("App Flow",()=>OpenConsole(6),page==6),Btn("Privacy",()=>OpenConsole(7),page==7));
-  var tools=Line(Btn("LAN ↗",OpenLan),Btn("Stealth",()=>OpenWidgetSettings(this),false,"Прозрачность виджета"));
-  var bar=Between(tabs,tools);bar.Margin=M(0,12);body.Children.Add(bar);
+  var bar=ModeBar(false);bar.Margin=M(0,12);body.Children.Add(bar);
   var panel=Stack();body.Children.Add(PanelBox(panel));
   if(page==6){
    var update=Btn("Обновить",LoadFlows);update.IsEnabled=!flowBusy;

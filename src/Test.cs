@@ -20,7 +20,8 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy"}){
+  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+   var screen=capture.Replace("-traffic","");
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
     history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;
@@ -46,6 +47,8 @@ internal partial class MainWindow{
    FrameworkElement el=(FrameworkElement)Content;
    var size=new Size(screen=="compact"?704:960,page==0||page==5?528:690);
    if(screen.StartsWith("mini")){
+    widgetOptions.View=screen=="mini-flow"?1:screen=="mini-privacy"?2:screen=="mini-stealth"?3:0;
+    widgetOptions.OpacityPercent=65;
     widgetOptions.Compact=screen=="mini-strip";
     widgetOptions.Lan=screen=="mini-lan"||widgetOptions.Compact;
     if(widgetOptions.Lan){
@@ -55,7 +58,7 @@ internal partial class MainWindow{
      firstSeen[now.Devices[2].Mac]=start.AddSeconds(292);
      firstSeen[now.Devices[3].Mac]=start.AddSeconds(163);
     }
-    widgetOptions.ShowPing=widgetOptions.Pinned=screen=="mini-ping";
+    widgetOptions.ShowPing=screen!="mini"&&!capture.EndsWith("-traffic");widgetOptions.Pinned=screen=="mini-ping";
     widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
     el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
     size=new Size(WidgetWidth,Math.Ceiling(el.DesiredSize.Height));
@@ -66,10 +69,11 @@ internal partial class MainWindow{
    using(var dc=visual.RenderOpen()){dc.DrawRectangle(page==0&&!screen.StartsWith("mini")?Background:B(bg),null,new Rect(size));}
    bmp.Render(visual);bmp.Render(el);
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-   using(var file=File.Create(Path.Combine(dir,screen+".png")))png.Save(file);
+   using(var file=File.Create(Path.Combine(dir,capture+".png")))png.Save(file);
   }return 0;
  }
  int SelfTest(){
+  previewOnly=true;
   var start=new Sample{At=DateTime.Now,Id="A",Rx=200,Tx=500};
   var next=new Sample{At=start.At.AddSeconds(4),Id="A",Rx=500200,Tx=10};
   next.Rates(start);
@@ -120,6 +124,29 @@ internal partial class MainWindow{
   if(mini.Opacity!=1)return 29;
   mini.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0){RoutedEvent=MouseLeaveEvent});
   if(Math.Abs(mini.Opacity-.55)>.001)return 30;
+  var surface=(FrameworkElement)mini.Content;
+  var measurements=new List<double>();
+  flows=new List<FlowRow>{new FlowRow("A",500,1),new FlowRow("B",2,600)};
+  for(int i=0;i<5;i++){
+   modeKeys[i].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+   surface.Measure(new Size(WidgetWidth,double.PositiveInfinity));
+   measurements.Add(surface.DesiredSize.Height);
+   if(CurrentMode!=i||surface.DesiredSize.Height>250||lanPanel.Visibility!=(i==4?Visibility.Visible:Visibility.Collapsed))return 31+i;
+   if(i==1){
+    miniSort.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+    if(!miniUpload||miniRows.Children.Count!=2)return 36;
+   }
+   if(i==3){
+    opacityControl.Value=70;if(Math.Abs(mini.Opacity-.7)>.001)return 37;
+   }
+   var restore=new WidgetOptions();
+   foreach(var setting in widgetOptions.Save()){var parts=setting.Split('=');restore.Read(parts[0],parts[1]);}
+   if((restore.Lan?4:restore.View)!=i)return 38;
+  }
+  if(measurements.Min()!=measurements.Max())return 39;
+  var oldPing=widgetOptions.ShowPing;
+  pulseKey.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+  if(oldPing==widgetOptions.ShowPing)return 40;
   return 0;
  }
  bool TestWidget(){
@@ -144,7 +171,7 @@ internal partial class MainWindow{
   widgetOptions.Lan=false;widgetOptions.ShowPing=true;widgetOptions.AlertThreshold=150;
   now=new Sample{Ping=151,Probe=true,Wifi=true,Signal=73};
   MiniBody();
-  if(miniFirst.Text!="151 мс"||miniSecond.Text!=""||miniThreshold.Text!="Порог: 150 мс")return false;
+  if(miniFirst.Text!="151 мс"||miniSecond.Text!="Wi-Fi 73%"||!pulseKey.ToolTip.ToString().Contains("150 мс"))return false;
   widgetOptions.ShowPing=false;
   RefreshMini();
   if(!miniFirst.Text.StartsWith("↓")||!miniSecond.Text.StartsWith("↑"))return false;
