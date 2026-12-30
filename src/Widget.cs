@@ -14,8 +14,8 @@ namespace Pulse {
 internal sealed class WidgetOptions {
  const int MinThreshold=1, MaxThreshold=1000;
  internal bool ShowPing=true, Pinned, Lan, Compact;
- internal bool Docked;
- internal int? DockX;
+ internal bool Docked=true;
+
  internal int View;
  internal int AlertThreshold=100,OpacityPercent=100;
  internal Drawing.Point? Position;
@@ -28,7 +28,7 @@ internal sealed class WidgetOptions {
  internal bool Read(string key,string value){
   switch(key){
    case "dock": Docked=value=="1";return true;
-   case "dockX": int xPos;if(int.TryParse(value,out xPos))DockX=xPos;return true;
+   case "dockX": return true;
    case "widgetView": int view;if(int.TryParse(value,out view)&&view>=0&&view<4)View=view;return true;
    case "widgetGraph": ShowPing=value=="ping";return true;
    case "widgetOpacity": int alpha;if(int.TryParse(value,out alpha)&&alpha>=35&&alpha<=100)OpacityPercent=alpha;return true;
@@ -51,7 +51,7 @@ internal sealed class WidgetOptions {
 
  internal IEnumerable<string> Save(){
   yield return "dock="+(Docked?"1":"0");
-  if(DockX.HasValue)yield return "dockX="+DockX.Value;
+
   yield return "widgetOpacity="+OpacityPercent;
   yield return "widgetMetric="+(Lan?"lan":ShowPing?"ping":"traffic");
   yield return "widgetView="+View;
@@ -81,7 +81,8 @@ internal partial class MainWindow {
  bool movingMini,configuringMini;
 
  void ToggleMini(){
-  if(widgetOptions.Docked){if(!DockVisible)SetDock(true);if(mini.IsVisible)Collapse(true);else ExpandDock();return;}
+  muted=false;
+  if(DockVisible){if(mini!=null&&mini.IsVisible)Collapse(true);else{ExpandDock();sticky=true;RefreshMini();mini.Activate();}return;}
   if(mini!=null&&mini.IsVisible){mini.Hide();return;}
   if(mini==null)CreateMini();
   RefreshMini();
@@ -94,13 +95,14 @@ internal partial class MainWindow {
  void CreateMini(){
   mini=new Window{
    Title="Виджет Pinglo",WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,
-   ShowInTaskbar=false,Topmost=widgetOptions.Pinned,ResizeMode=ResizeMode.NoResize,Width=WidgetWidth,
+   ShowInTaskbar=false,ShowActivated=!DockVisible,Topmost=DockVisible||widgetOptions.Pinned,ResizeMode=ResizeMode.NoResize,Width=WidgetWidth,
    SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.Manual,FontFamily=FontFamily
   };
   mini.Opacity=widgetOptions.OpacityPercent/100.0;
   mini.MouseEnter+=delegate{leaveDelay.Stop();if(closingFold){closingFold=false;ResetTransition();}mini.Opacity=1;};
   mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();mini.Opacity=widgetOptions.OpacityPercent/100.0;};
   mini.Content=MiniBody();
+  mini.IsVisibleChanged+=delegate{ScheduleIdle();};
   mini.MouseLeftButtonDown+=(s,e)=>{
    if(DockVisible)return;
    if(e.LeftButton!=MouseButtonState.Pressed||e.ClickCount!=1)return;
@@ -148,15 +150,16 @@ internal partial class MainWindow {
 
  Button MiniButton(string label,Action action,string name=null){
   var button=Btn(label,action,false,name);
+  button.Background=Refract(false);
   button.Padding=new Thickness(9,6,9,6);
-  button.MouseLeave+=delegate{if(button.Tag is bool)UpdateMiniButton(button,(bool)button.Tag);};
+  button.MouseLeave+=delegate{if(button.Tag is bool)UpdateMiniButton(button,(bool)button.Tag);else button.Background=Refract(false);};
   if(name!=null)System.Windows.Automation.AutomationProperties.SetName(button,name);
   return button;
  }
 
  Border MiniBody(){
   miniPinButton=MiniButton("",()=>{
-   if(DockVisible){sticky=!sticky;RefreshMini();return;}
+   if(DockVisible){sticky=!sticky;if(!sticky)leaveDelay.Start();RefreshMini();return;}
    widgetOptions.Pinned=!widgetOptions.Pinned;
    if(mini!=null)mini.Topmost=widgetOptions.Pinned;
    RefreshMini();Persist();
@@ -164,26 +167,30 @@ internal partial class MainWindow {
   var settings=MiniButton("⚙",()=>OpenWidgetSettings(mini),"Настройки виджета");
   var close=MiniButton("×",()=>Collapse(true),"Закрыть виджет");
   var dragLabel=T("Pinglo",17,fg,true);dragLabel.ToolTip="Перетащи, чтобы переместить виджет";
-  dragLabel.Cursor=Cursors.SizeAll;
+  dragLabel.Cursor=DockVisible?Cursors.Arrow:Cursors.SizeAll;
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
-  var title=Between(Line(symbol,dragLabel),Line(dockButton=SmallAction("▬",DockCommand,"Строка поверх панели задач · Перетащи в свободное место"),miniPinButton,settings,close));
+  var title=Between(Line(symbol,dragLabel),Line(dockButton=SmallAction("▬",DockCommand,"Встроить в трей"),miniPinButton,settings,close));
 
   var content=ConsoleBody();
   RefreshMini();
-  return PanelBox(Stack(title,content),11);
+  return Lens(Stack(title,content));
  }
 
  void UpdateMiniButton(Button button,bool selected){
   button.Tag=selected;
-  button.Background=B(selected||button.IsMouseOver?tint:card);
+  button.Background=Refract(selected||button.IsMouseOver);
   button.Foreground=B(selected||button.IsMouseOver?purple:fg);
   System.Windows.Automation.AutomationProperties.SetItemStatus(button,selected?"Выбрано":"");
  }
 
+ void RefreshRate(){
+  if(now==null||paused||miniFirst==null)return;
+  miniFirst.Text="↓ "+F(now.Down)+" Мбит/с";miniSecond.Text="↑ "+F(now.Up)+" Мбит/с";
+ }
  void RefreshMini(){
   if(miniFirst==null)return;
   var ping=widgetOptions.ShowPing;
-  dockButton.Content=DockVisible?"↗":"▬";dockButton.ToolTip=DockVisible?"Отделить от панели задач":"Строка поверх панели задач";
+  dockButton.Content=DockVisible?"↗":"↓";dockButton.ToolTip=DockVisible?"Отделить от панели задач":"Встроить в трей";
   miniPinButton.Content=(DockVisible?sticky:widgetOptions.Pinned)?"Открепить":"Закрепить";
   miniPinButton.ToolTip=DockVisible?"Оставить окно раскрытым":widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон";
   UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);

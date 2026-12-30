@@ -11,7 +11,7 @@ internal partial class MainWindow {
  void SwitchTheme(){
   light=!light;Persist();Draw();
   if(mini!=null)mini.Content=MiniBody();
-  if(island!=null){island.Content=BuildIsland();RefreshIsland();}
+
   RefreshTray();
  }
  void OpenLab(int tab){selectedIncident=null;incidentPlot=null;labTab=tab;Navigate(5);}
@@ -45,7 +45,7 @@ internal partial class MainWindow {
   add("privacy","Privacy · DNS, шлюз и VPN",()=>OpenConsole(7));
   add("stealth","Stealth · Прозрачность виджета",()=>OpenWidgetSettings(this));
   add("lan","LAN · Кэш устройств",OpenLan);
-  add("dock","Строка на панели задач",DockCommand);
+  add("dock","Виджет · Встроить в трей или отделить",DockCommand);
   add("mini","Мини-виджет",ToggleMini);
   add("widget","Виджет и уведомления",()=>OpenWidgetSettings(this));
   add("theme",light?"Тёмная тема":"Светлая тема",SwitchTheme);

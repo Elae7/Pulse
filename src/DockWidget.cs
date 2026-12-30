@@ -12,117 +12,105 @@ using Drawing=System.Drawing;
 namespace Pulse {
 internal partial class MainWindow {
  DateTime warningUntil=DateTime.MinValue;
- Window island;
- TextBlock islandText;
- bool docking,dragIsland,sticky,closingFold;
- readonly DispatcherTimer leaveDelay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(340)};
- readonly DispatcherTimer enterDelay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(120)};
- bool DockVisible {get{return island!=null&&island.IsVisible;}}
+ bool sticky,closingFold,muted,opensDown;
+ readonly DispatcherTimer leaveDelay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(380)};
+ readonly DispatcherTimer enterDelay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(150)};
+ bool DockVisible {get{return widgetOptions.Docked&&tray!=null&&tray.Ready;}}
+ bool OverMeter(){return DockVisible&&tray.Area().Contains(Forms.Cursor.Position);}
+ void CollapseIfHover(){if(mini!=null&&DockVisible&&!sticky)Collapse(true);}
  void SetupDock(){
   leaveDelay.Tick+=delegate{
-   leaveDelay.Stop();
-   if(DockVisible&&!sticky&&!configuringMini&&!dragIsland&&!island.IsMouseOver&&!mini.IsMouseOver){if(mini.IsMouseCaptureWithin)leaveDelay.Start();else Collapse(false);}
+   if(!DockVisible||sticky||mini==null||!mini.IsVisible){leaveDelay.Stop();return;}
+   if(!configuringMini&&!mini.IsMouseOver&&!mini.IsMouseCaptureWithin&&!OverMeter())Collapse(false);
   };
-  enterDelay.Tick+=delegate{enterDelay.Stop();if(DockVisible&&island.IsMouseOver&&!dragIsland)ExpandDock();};
+  enterDelay.Tick+=delegate{
+   enterDelay.Stop();
+   if(!muted&&OverMeter()&&!tray.Menu.Visible)ExpandDock();
+  };
+  tray.Hover=delegate{
+   if(!DockVisible||muted||tray.Menu.Visible)return;
+   if(mini==null||!mini.IsVisible||closingFold)enterDelay.Start();
+  };
+  tray.Leave=delegate{enterDelay.Stop();if(!sticky)leaveDelay.Start();};
+  tray.Select=delegate{
+   muted=false;
+   if(!DockVisible){ToggleMini();return;}
+   if(sticky){Collapse(true);return;}
+   ExpandDock();sticky=true;RefreshMini();mini.Activate();
+  };
   Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplayChanged;
   Microsoft.Win32.SystemEvents.UserPreferenceChanged+=PreferenceChanged;
   var handle=new WindowInteropHelper(this).Handle;
   HwndSource.FromHwnd(handle).AddHook(HotkeyMessage);
   bool registered=WinApiHelper.RegisterHotKey(handle,918,0x4003,0x48);
   if(!registered)Note("Ctrl+Alt+H","Комбинация занята");
-  if(widgetOptions.Docked)SetDock(true);
+  RefreshMeter();
   Closed+=delegate{
    Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplayChanged;
    Microsoft.Win32.SystemEvents.UserPreferenceChanged-=PreferenceChanged;
    if(registered)WinApiHelper.UnregisterHotKey(handle,918);
-   enterDelay.Stop();leaveDelay.Stop();if(island!=null)island.Close();
+   enterDelay.Stop();leaveDelay.Stop();
   };
  }
- void DisplayChanged(object sender,EventArgs args){Dispatcher.BeginInvoke(new Action(PlaceIsland));}
+ void DisplayChanged(object sender,EventArgs args){Dispatcher.BeginInvoke(new Action(PlacePopup));}
  void PreferenceChanged(object sender,Microsoft.Win32.UserPreferenceChangedEventArgs args){DisplayChanged(sender,args);}
  IntPtr HotkeyMessage(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled){
   if(msg==0x312&&wp.ToInt32()==918&&IsEnabled&&tray!=null){
    handled=true;
-   if(IsVisible||DockVisible||(mini!=null&&mini.IsVisible)){
-    Hide();if(island!=null)island.Hide();if(mini!=null)mini.Hide();
-   }else if(widgetOptions.Docked)SetDock(true);else Restore();
+   if(IsVisible||(mini!=null&&mini.IsVisible)){
+    muted=true;Hide();if(mini!=null)Collapse(true);
+   }else{muted=false;Restore();}
   }
   return IntPtr.Zero;
  }
- Border BuildIsland(){
-  islandText=Mono("",13,light?"#075860":"#76f3cf");
-  islandText.HorizontalAlignment=HorizontalAlignment.Center;
-  var pill=PanelBox(islandText,0);
-  pill.CornerRadius=new CornerRadius(18);
-  pill.Background=B(light?"#F4FAFF":"#090F1D");pill.BorderBrush=B(light?"#76A2D8":"#436487");
-  pill.Width=208;pill.Height=32;
-  return pill;
- }
- void RefreshIsland(){
-  if(islandText==null)return;
+ void RefreshMeter(){
+  if(tray==null||exiting)return;
   var s=now;
-  islandText.Text=paused?"Ⅱ  Pinglo · Пауза":s==null?"●  Нет сети":string.Format("● {0} мс  ↓{1}  ↑{2}",F(s.Ping),Speed(s.Down),Speed(s.Up));
-  if(DateTime.Now<warningUntil)islandText.Text="! "+warningText;
-  islandText.Foreground=B(DateTime.Now<warningUntil?"#FF595F":light?"#075860":"#76F3CF");
+  var warn=DateTime.Now<warningUntil;
+  var unavailable=s==null||double.IsNaN(s.Ping);
+  var label=warn?"!":paused?"Ⅱ":unavailable?"–":s.Ping>=100?"99+":s.Ping.ToString("0");
+  var tip=warn?warningText:paused?"Пауза":s==null?"Нет сети":F(s.Ping)+" мс · ↓ "+F(s.Down)+" ↑ "+F(s.Up)+" Мбит/с";
+  tray.Update(label,warn||(!paused&&!unavailable&&s.Ping>widgetOptions.AlertThreshold),"Pinglo · "+tip);
  }
- static string Speed(double x){return double.IsNaN(x)?"—":x>=10000?">9k":x.ToString(x<100?"0.#":"0");}
- void SetDock(bool enabled){
-  if(docking)return;
-  docking=true;
-  try{
-   sticky=false;enterDelay.Stop();leaveDelay.Stop();closingFold=false;
-   widgetOptions.Docked=enabled;
-   if(mini==null)CreateMini();
-   ResetTransition();mini.Hide();mini.Topmost=enabled||widgetOptions.Pinned;
-   if(!enabled){
-    if(island!=null)island.Hide();
-    mini.ShowActivated=true;RefreshMini();PositionMini();mini.Show();mini.Activate();return;
-   }
-   if(island==null){
-    island=new Window{Title="Pinglo · Строка",ShowActivated=false,ShowInTaskbar=false,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,Topmost=true,SizeToContent=SizeToContent.WidthAndHeight,Content=BuildIsland(),Cursor=Cursors.Hand};
-    island.MouseEnter+=delegate{leaveDelay.Stop();enterDelay.Start();};
-    island.MouseLeave+=delegate{enterDelay.Stop();leaveDelay.Start();};
-    island.MouseRightButtonUp+=delegate{SetDock(false);Persist();};
-    island.MouseLeftButtonDown+=delegate{
-     enterDelay.Stop();dragIsland=true;
-     var start=island.PointToScreen(new Point());
-     try{island.DragMove();}catch(InvalidOperationException){}finally{dragIsland=false;}
-     var end=island.PointToScreen(new Point());
-     if(Math.Abs(end.X-start.X)+Math.Abs(end.Y-start.Y)>3){
-      widgetOptions.DockX=(int)Math.Round(end.X);PlaceIsland();Persist();
-     }else{ExpandDock();sticky=!sticky;RefreshMini();}
-    };
-   }
-   mini.ShowActivated=false;island.Content=BuildIsland();RefreshIsland();PlaceIsland();island.Show();PlaceIsland();
-  }finally{docking=false;}
+ void DockCommand(){
+  if(tray==null||!tray.Ready){MessageBox.Show(this,"Значок Windows недоступен. Попробуй перезапустить Pinglo.");return;}
+  muted=false;
+  bool dock=!DockVisible;
+  widgetOptions.Docked=dock;sticky=false;
+  if(mini!=null){Collapse(true);mini.Topmost=dock||widgetOptions.Pinned;mini.ShowActivated=!dock;}
+  if(!dock)ToggleMini();else Alert("Наведи на число у часов. Если значок скрыт, перетащи его из меню ↑.");
+  Persist();
  }
- void DockCommand(){SetDock(!DockVisible);Persist();}
- void PlaceIsland(){
-  if(!widgetOptions.Docked||island==null||exiting)return;
-  var screen=Forms.Screen.PrimaryScreen;
-  var bounds=screen.Bounds;var area=screen.WorkingArea;
-  var h=new WindowInteropHelper(island).EnsureHandle();
-  var target=HwndSource.FromHwnd(h).CompositionTarget;
-  var size=target.TransformToDevice.Transform(new Vector(208,32));
-  bool above=area.Top>bounds.Top;
-  int height=above?area.Top-bounds.Top:bounds.Bottom-area.Bottom;
-  double y=height>=size.Y?(above?bounds.Top:area.Bottom)+(height-size.Y)*.5:area.Bottom-size.Y-3;
-  double x=widgetOptions.DockX??(int)(area.Right-size.X*2.35);
-  var pt=target.TransformFromDevice.Transform(new Point(Math.Max(area.Left,Math.Min(area.Right-size.X,x)),y));
-  island.Left=pt.X;island.Top=pt.Y-Math.Max(0,island.ActualHeight-32)*.5;
-  if(mini.IsVisible)PositionDock();
+ void PlacePopup(){
+  if(exiting||mini==null||!mini.IsVisible)return;
+  PositionMini();
+ }
+ static Drawing.Point Anchor(Drawing.Rectangle work,Drawing.Rectangle icon,Drawing.Rectangle overflow,Drawing.Size size){
+  int x=icon.Left+(icon.Width-size.Width)/2;
+  int y=icon.Top-size.Height-5;
+  if(!overflow.IsEmpty){
+   x=overflow.Left-size.Width-5>=work.Left?overflow.Left-size.Width-5:overflow.Right+5;
+   y=overflow.Bottom-size.Height;
+   if(x+size.Width>work.Right){x=overflow.Left;y=overflow.Top-size.Height-5;}
+  }else if(icon.Bottom<=work.Top+3)y=work.Top+5;
+  else if(icon.Right<=work.Left+3)x=work.Left+5;
+  else if(icon.Left>=work.Right-3)x=work.Right-size.Width-5;
+  return WidgetOptions.Fit(new Drawing.Point(x,y),work,size);
  }
  void PositionDock(){
-  var screen=Forms.Screen.PrimaryScreen;
-  var area=screen.WorkingArea;
+  var icon=tray.Area();
+  var screen=icon.IsEmpty?Forms.Screen.PrimaryScreen:Forms.Screen.FromRectangle(icon);
+  var work=screen.WorkingArea;
+  var overflow=icon.IsEmpty?Drawing.Rectangle.Empty:tray.Overflow(icon);
+  if(icon.IsEmpty)icon=new Drawing.Rectangle(work.Right-32,work.Bottom,24,24);
   var source=HwndSource.FromHwnd(new WindowInteropHelper(mini).EnsureHandle());
-  var mat=source.CompositionTarget.TransformFromDevice;
-  var left=mat.Transform(new Point(area.Left,area.Top));var right=mat.Transform(new Point(area.Right,area.Bottom));
   var panel=(FrameworkElement)mini.Content;
   panel.Measure(new Size(WidgetWidth,double.PositiveInfinity));
-  var height=panel.DesiredSize.Height;
-  mini.Left=Math.Max(left.X,Math.Min(right.X-WidgetWidth,island.Left+104-WidgetWidth*.5));
-  mini.Top=area.Top>screen.Bounds.Top?Math.Max(left.Y,island.Top+island.ActualHeight):Math.Max(left.Y,Math.Min(right.Y,island.Top)-height);
+  var vec=source.CompositionTarget.TransformToDevice.Transform(new Vector(WidgetWidth,panel.DesiredSize.Height));
+  var at=Anchor(work,icon,overflow,new Drawing.Size((int)Math.Ceiling(vec.X),(int)Math.Ceiling(vec.Y)));
+  opensDown=at.Y>=icon.Bottom;
+  var logical=source.CompositionTarget.TransformFromDevice.Transform(new Point(at.X,at.Y));
+  mini.Left=logical.X;mini.Top=logical.Y;
  }
  void ResetTransition(){
   if(mini==null)return;
@@ -132,7 +120,7 @@ internal partial class MainWindow {
  }
  void AnimateDock(bool open){
   var el=(FrameworkElement)mini.Content;
-  var offset=Forms.Screen.PrimaryScreen.WorkingArea.Top>Forms.Screen.PrimaryScreen.Bounds.Top?-10:10;
+  var offset=opensDown?-10:10;
   var move=new TranslateTransform();
   el.RenderTransformOrigin=new Point(.5,offset>0?1:0);
   var scale=new ScaleTransform();
@@ -149,13 +137,14 @@ internal partial class MainWindow {
   mini.BeginAnimation(OpacityProperty,alpha);
  }
  void ExpandDock(){
-  if(!DockVisible||dragIsland)return;
+  if(!DockVisible)return;
+  if(mini==null)CreateMini();
   leaveDelay.Stop();
   if(mini.IsVisible&&!closingFold)return;
   closingFold=false;ResetTransition();
   RefreshMini();PositionDock();mini.Show();
   mini.Opacity=1;
-  if(!island.IsMouseOver&&!mini.IsMouseOver)leaveDelay.Start();
+  if(!sticky)leaveDelay.Start();
   if(SystemParameters.ClientAreaAnimation)AnimateDock(true);
   if(CurrentMode==1&&!previewOnly)LoadFlows();
  }

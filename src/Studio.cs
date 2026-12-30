@@ -29,7 +29,7 @@ internal partial class MainWindow {
   var layer=new Grid{Margin=new Thickness(-box.Padding.Left)};
   layer.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=Glass(accent)});
   layer.Children.Add(new Border{Child=el,Padding=box.Padding});
-  box.Child=layer;return box;
+  box.Child=layer;box.BorderBrush=LensEdge();return box;
  }
 
  Border Mark(){
@@ -81,7 +81,7 @@ internal partial class MainWindow {
    left.ToolTip=status;
   }else{row=Between(T(status,13,now==null?amber:sub),clock);SyncSignal();}
   var outer=new Grid{Height=signal==null?34:39,Margin=M(0,9),ClipToBounds=true};
-  outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=B(card)});
+  outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=light?Ramp("#FFFFFFFF","#DAE5F5FF","#F9F4F3FF",35):Ramp("#EA243854","#DD132136","#ED282648",45),BorderThickness=new Thickness(1),BorderBrush=LensEdge()});
   outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.16:winter?.36:.23});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;

@@ -44,8 +44,8 @@ internal partial class MainWindow{
    quick=sample;
    if(!double.IsNaN(sample.Down)&&!double.IsNaN(sample.Up)){
     now.Down=sample.Down;now.Up=sample.Up;
-    if(DockVisible)RefreshIsland();
-    if(mini!=null&&mini.IsVisible&&!widgetOptions.ShowPing)RefreshMini();
+    RefreshMeter();
+    if(mini!=null&&mini.IsVisible&&!widgetOptions.ShowPing)RefreshRate();
     if(IsVisible&&page==0&&liveDown!=null){liveDown.Text=F(sample.Down);liveUp.Text=F(sample.Up);}
    }
   }catch(NetworkInformationException){}catch(InvalidOperationException){}finally{measuring=false;}
@@ -61,7 +61,7 @@ internal partial class MainWindow{
   if(warn){
    warningText=title;warningUntil=DateTime.Now.AddSeconds(18);
    Alert(title+". "+text);
-   foreach(var panel in new[]{island==null?null:island.Content as Border,mini==null?null:mini.Content as Border}){
+   foreach(var panel in new[]{mini==null?null:mini.Content as Border}){
     if(panel==null)continue;
     var brush=new SolidColorBrush(((SolidColorBrush)B(edge)).Color);
     panel.BorderBrush=brush;

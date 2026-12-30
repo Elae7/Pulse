@@ -3,24 +3,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinglo. Твоя сеть изнутри.</title>
 <meta name="description" content="Какая программа забрала трафик? Что изменилось в сети? Pinglo для Windows. Бесплатно, без установки.">
-<meta property="og:image" content="https://elae7.github.io/Pulse/flow.png?v=280">
-<link rel="icon" href="mark.svg?v=280"><link rel="stylesheet" href="landing.css?v=280">
+<meta property="og:image" content="https://elae7.github.io/Pulse/flow.png?v=290">
+<link rel="icon" href="mark.svg?v=290"><link rel="stylesheet" href="landing.css?v=290">
 <script>
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=280"></script></head>
+<script defer src="landing.js?v=290"></script></head>
 <body>
-<nav><a class="brand" href="#top"><img src="mark.svg?v=280" alt="">Pinglo</a><a href="#console">Демо</a><a href="#mini">Виджет</a><a href="#faq">FAQ</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
+<nav><a class="brand" href="#top"><img src="mark.svg?v=290" alt="">Pinglo</a><a href="#console">Демо</a><a href="#mini">Виджет</a><a href="#faq">FAQ</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
 <main id="top">
 <div class="hero">
-<header><div class="version"><i></i> PINGLO / 2.8.0</div>
+<header><div class="version"><i></i> PINGLO / 2.9.0</div>
 <h1>Твоя сеть<br><em>изнутри.</em></h1>
-<p>Кто забрал трафик? Что сменилось в сети? Проверь прямо с рабочего стола.</p>
-<a class="primary" href="https://github.com/Elae7/Pulse/releases/download/v2.8.0/Pinglo.exe">Скачать для Windows <span>↓</span></a>
-<small>Windows 10/11 · 619 КБ · Без установки</small></header>
+<p>Пинг у часов. Наведи курсор, чтобы увидеть трафик, события и устройства.</p>
+<a class="primary" href="https://github.com/Elae7/Pulse/releases/download/v2.9.0/Pinglo.exe">Скачать для Windows <span>↓</span></a>
+<small>Windows 10/11 · 626 КБ · Без установки</small></header>
 <section id="console" aria-label="Интерактивное демо">
-<div class="cap"><strong><img src="mark.svg?v=280" alt="">Pinglo</strong><span>DEMO / 01</span></div>
+<div class="cap"><strong><img src="mark.svg?v=290" alt="">Pinglo</strong><span>DEMO / 01</span></div>
 <div class="wave"><b>09 мс</b><svg viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="line"><stop stop-color="#55ccff"/><stop offset="1" stop-color="#aa93ff"/></linearGradient></defs><path id="signal" d="M0 22 H32 Q48 22 58 16 T80 22 T110 22 Q135 12 141 24 T160 21 L170 6 L179 39 L189 14 L194 22 Q214 13 228 24 T264 22 T300 22 T330 22 H360" fill="none" stroke="url(#line)" stroke-width="2"/><circle r="4" fill="currentColor"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#signal"/></animateMotion></circle></svg><b>Wi-Fi 84%</b></div>
 <div class="tabs" role="group" aria-label="Режим демо"><button>Net Feed</button><button>App Flow</button><button>Privacy</button><button>Stealth</button><button>LAN</button></div>
 <div id="screen"></div>
@@ -28,26 +28,26 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 </section></div>
 <div class="extras"><a href="demo.html#demo">Разобрать сбой ↗</a><a href="demo.html#widget-demo">Настроить уведомления ↗</a><a href="demo.html#inside">Карта и история ↗</a></div>
 <section id="mini">
-<div><div class="version">MINI / TASKBAR</div><h2>Одна строка.<br>Пять режимов.</h2>
-<p>Наведи курсор на строку или коснись её. Нажми на график, чтобы сменить пинг на трафик.</p>
+<div><div class="version">MINI / TASKBAR</div><h2>Один значок.<br>Пять режимов.</h2>
+<p>Наведи курсор на цифру 9 или коснись её. Нажми на график, чтобы сменить пинг на трафик.</p>
 <p id="miniNote" role="status"></p><small>Снимки приложения · Данные для примера</small></div>
-<div class="sample"><div class="dockDemo"><button id="dockBtn" aria-label="Раскрыть виджет" aria-expanded="false" aria-controls="dockPanel"><img src="island.png?v=280" width="208" height="32" alt="Пинг и трафик"></button><div class="device" id="dockPanel" inert>
-<img id="miniShot" width="336" height="244" alt="Виджет Pinglo" src="mini-feed.png?v=280">
+<div class="sample"><div class="desktopTime" aria-hidden="true">19:41</div><div class="dockDemo"><button id="dockBtn" aria-label="Раскрыть виджет" aria-expanded="false" aria-controls="dockPanel"><img src="meter.png?v=290" width="25" height="25" alt="Пинг 9 мс"></button><div class="device" id="dockPanel" inert>
+<img id="miniShot" width="336" height="244" alt="Виджет Pinglo" src="mini-feed.png?v=290">
 <button id="metric" aria-label="Переключить график на трафик"></button>
 <div class="miniTabs"><button aria-label="Net Feed"></button><button aria-label="App Flow"></button><button aria-label="Privacy"></button><button aria-label="Stealth"></button><button aria-label="LAN"></button></div>
 </div></div></div></section>
 <section id="inside-app"><div class="version">02 / WINDOWS</div><h2>Так выглядит Pinglo</h2>
 <div class="shots"><div id="gallery"><button data-img="ping">Обзор</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
-<button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=280" loading="lazy" alt="Окно Pinglo"></button></div>
+<button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=290" loading="lazy" alt="Окно Pinglo"></button></div>
 </section>
 <section id="faq"><div class="version">03 / FAQ</div><h2>Коротко о главном</h2>
-<details><summary>Как включить строку?</summary>Нажми «Строка» в главном окне. Перетащи её на свободное место поверх панели задач. Она не сдвигает значки Windows. Нажми правой кнопкой, чтобы отделить виджет. Ctrl + Alt + H скрывает окна Pinglo и возвращает их.</details>
+<details><summary>Где найти Pinglo после запуска?</summary>Ищи число у часов. Если Windows спрятала значок, раскрой меню ↑ и перетащи его на панель. По клику виджет закрепляется, по правой кнопке открывается меню. Выбери «Встроить в трей», если окно было отделено.</details>
 <details><summary>Что проверяет «Контроль»?</summary>Джиттер, потери, точку Wi-Fi и изменения адреса роутера. Смена адреса может быть обычным роумингом. Звуки, CSV и блокировки включаются отдельно. <a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.md">Как работают проверки ↗</a></details>
 <details><summary>Чей трафик показывает App Flow?</summary>Программ на этом ПК за последние 24 часа. Данные текущего интернет-профиля поступают из Windows с задержкой. У некоторых профилей статистики может не быть.</details>
 <details><summary>LAN видит всех, кто подключён?</summary>Только записи, которые Windows сохранила в кэше ARP. «Новые» появились после первого замера в этом сеансе. Запись не означает, что устройство сейчас онлайн.</details>
 <details><summary>Что проверяет Privacy?</summary>Изменения DNS и шлюза выбранного подключения, а также признаки активных туннельных адаптеров по типу и названию. Это не проверка защиты VPN. Лента хранится в памяти до выхода из Pinglo.</details>
 <details><summary>Как включить Stealth?</summary>Нажми Stealth в виджете и выбери непрозрачность от 35 до 100 %. Pinglo запомнит её. Наведи мышь на виджет, чтобы увидеть его полностью.</details>
-<details><summary>Как запустить?</summary>Закрой старую версию через значок у часов. Открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. Файл без цифровой подписи. <a href="https://github.com/Elae7/Pulse/releases/tag/v2.8.0">Подробнее о релизе ↗</a></details>
+<details><summary>Как запустить?</summary>Закрой старую версию через значок у часов. Открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. Файл без цифровой подписи. <a href="https://github.com/Elae7/Pulse/releases/tag/v2.9.0">Подробнее о релизе ↗</a></details>
 </section>
-</main><footer><a class="brand" href="#top"><img src="mark.svg?v=280" alt="">Pinglo</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/download/v2.8.0/Pinglo.exe">Скачать ↓</a></footer>
+</main><footer><a class="brand" href="#top"><img src="mark.svg?v=290" alt="">Pinglo</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/download/v2.9.0/Pinglo.exe">Скачать ↓</a></footer>
 <dialog><button aria-label="Закрыть">×</button><img alt=""></dialog></body></html>

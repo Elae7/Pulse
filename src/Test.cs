@@ -20,7 +20,8 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic","island"}){
+  using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
+  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
@@ -60,10 +61,10 @@ internal partial class MainWindow{
     }
     widgetOptions.ShowPing=screen!="mini"&&!capture.EndsWith("-traffic");widgetOptions.Pinned=screen=="mini-ping";
     widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
-    el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
+    el=MiniBody();dockButton.Content="↗";el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
     size=new Size(WidgetWidth,Math.Ceiling(el.DesiredSize.Height));
    }
-   if(screen=="island"){el=BuildIsland();RefreshIsland();size=new Size(208,32);}
+
    el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
@@ -157,6 +158,17 @@ internal partial class MainWindow{
   first.Devices[0].Mac="00:01:02:03:04:06";first.Bssid="other";SecurityMonitor(first);
   if(log.Count!=baseCount+2)return 43;
   if(!widgetOptions.Read("dock","1")||!widgetOptions.Docked)return 44;
+  var area=new System.Drawing.Rectangle(0,0,1920,1032);
+  foreach(var icon in new[]{new System.Drawing.Rectangle(1800,1032,24,24),new System.Drawing.Rectangle(340,-30,24,24),new System.Drawing.Rectangle(-32,50,24,24),new System.Drawing.Rectangle(1920,200,24,24)}){
+   var size=new System.Drawing.Size(336,244);
+   var box=new System.Drawing.Rectangle(Anchor(area,icon,System.Drawing.Rectangle.Empty,size),size);
+   if(!area.Contains(box)||box.IntersectsWith(icon))return 45;
+  }
+  var slim=new Sample{At=DateTime.Now,Ping=32,Id="n",Devices=new List<Device>{new Device("x","y","z","")}}.Measurement();
+  if(slim.Devices.Count!=0||slim.Ping!=32||slim.Id!="n")return 46;
+  var overflow=new System.Drawing.Rectangle(1510,800,400,220);
+  var size2=new System.Drawing.Size(336,244);
+  if(new System.Drawing.Rectangle(Anchor(area,new System.Drawing.Rectangle(1780,850,24,24),overflow,size2),size2).IntersectsWith(overflow))return 47;
   return 0;
  }
  bool TestWidget(){

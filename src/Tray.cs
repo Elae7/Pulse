@@ -10,22 +10,24 @@ using System.Net;
 using Forms=System.Windows.Forms;
 namespace Pulse{
 internal partial class MainWindow{
- Forms.NotifyIcon tray;
+ ShellMeter tray;
  Forms.ToolStripMenuItem notificationMenu;
  bool notify=true,exiting;
  DateTime lastWarning=DateTime.MinValue;
  int slow,loss;
  string dnsResult="Ещё не проверяли";
  bool dnsRunning;
+ readonly System.Windows.Threading.DispatcherTimer idle=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};
+ void ScheduleIdle(){idle.Stop();if(!IsVisible&&!exiting)idle.Start();}
  void SetUp(){
-  LoadWeek();SetupDock();StartMeters();
+  LoadWeek();StartMeters();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.8.0",Visible=true};
-   tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
+   tray=new ShellMeter(new System.Windows.Interop.WindowInteropHelper(this).Handle);
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
    menu.Items.Add("LAN · Кэш устройств",null,(s,e)=>OpenLan());
-   menu.Items.Add("Строка на панели задач",null,(s,e)=>DockCommand());
+   var dockItem=menu.Items.Add("Виджет",null,(s,e)=>DockCommand());
+   menu.Opening+=delegate{dockItem.Text=DockVisible?"Отделить виджет":"Встроить в трей";enterDelay.Stop();CollapseIfHover();};
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
    notificationMenu=new Forms.ToolStripMenuItem("Уведомления"){CheckOnClick=true,Checked=notify};
    notificationMenu.CheckedChanged+=delegate{
@@ -34,19 +36,24 @@ internal partial class MainWindow{
    };
    menu.Items.Add(notificationMenu);
    menu.Items.Add("Выйти",null,(s,e)=>Close());
-   tray.ContextMenuStrip=menu;
+   tray.Menu=menu;
+   SetupDock();
   }catch{if(tray!=null)tray.Dispose();tray=null;}
-  // Give Windows cold UI pages back once after minimization, never on a polling loop.
-  var idle=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};
+  // Release unused dashboard pages after a change of window state, never on a polling loop.
+
   idle.Tick+=delegate{
    idle.Stop();
    if(IsVisible||exiting||configuringMini)return;
+   if(Content!=null&&page==0){
+    Content=null;body=null;view=null;signal=null;tiles.Clear();
+    liveDown=liveUp=null;currentPlot=null;
+   }
    try{using(var proc=System.Diagnostics.Process.GetCurrentProcess())WinApiHelper.EmptyWorkingSet(proc.Handle);}catch(System.ComponentModel.Win32Exception){}
   };
-  IsVisibleChanged+=delegate{idle.Stop();if(!IsVisible&&!exiting)idle.Start();};
+  IsVisibleChanged+=delegate{ScheduleIdle();};
   Closed+=delegate{idle.Stop();};
-  StateChanged+=delegate{if(WindowState==WindowState.Minimized&&tray!=null)Hide();};
-  Closed+=delegate{exiting=true;SaveWeek();if(mini!=null)mini.Close();if(tray!=null){tray.Visible=false;tray.Dispose();}};
+  StateChanged+=delegate{if(WindowState==WindowState.Minimized&&tray!=null&&tray.Ready)Hide();};
+  Closed+=delegate{exiting=true;SaveWeek();if(mini!=null)mini.Close();if(tray!=null){tray.Dispose();}};
  }
  void Restore(){
   if(mini!=null&&(!widgetOptions.Pinned||DockVisible))Collapse(true);Show();WindowState=WindowState.Normal;Activate();Draw();
@@ -57,14 +64,11 @@ internal partial class MainWindow{
   if(notificationMenu!=null&&notificationMenu.Checked!=enabled)notificationMenu.Checked=enabled;
  }
  void Alert(string msg){
-  if(notify&&tray!=null){try{tray.ShowBalloonTip(4500,"Pinglo",msg,Forms.ToolTipIcon.Info);}catch(System.ComponentModel.Win32Exception){}}
+  if(notify&&tray!=null){try{tray.Notify(msg);}catch(System.ComponentModel.Win32Exception){}}
  }
  void RefreshTray(){
-  RefreshIsland();
+  RefreshMeter();
   if(mini!=null&&mini.IsVisible)RefreshMini();
-  if(tray==null)return;
-  string tip=paused?"Pinglo · Пауза":now==null?"Pinglo · Нет сети":"↓ "+F(now.Down)+"  ↑ "+F(now.Up)+" Мбит/с   ·   "+F(now.Ping)+" мс";
-  tray.Text=tip.Substring(0,Math.Min(63,tip.Length));
  }
  string SampleWarning(Sample sample,DateTime at){
   int threshold=widgetOptions.AlertThreshold;
@@ -90,7 +94,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.8.0";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.9.0";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

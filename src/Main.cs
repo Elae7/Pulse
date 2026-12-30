@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.8.0.0")]
+[assembly:AssemblyVersion("2.9.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -105,7 +105,7 @@ internal partial class MainWindow:Window {
    }
    TrackCache(s);
    if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
-   CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
+   CountWeek(s,false);now=s;history.Add(s.Measurement());if(history.Count>480)history.RemoveAt(0);
   }
   if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
   RefreshTray();if(!IsVisible)return;
@@ -114,7 +114,13 @@ internal partial class MainWindow:Window {
   if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
   else UpdateRows();
  }
- static Brush B(string code){var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString(code));b.Freeze();return b;}
+ static readonly Dictionary<string,Brush> paletteCache=new Dictionary<string,Brush>();
+ static Brush B(string code){
+  Brush found;if(paletteCache.TryGetValue(code,out found))return found;
+  var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString(code));b.Freeze();
+  if(paletteCache.Count<128)paletteCache[code]=b;
+  return b;
+ }
  static string F(double v){return double.IsNaN(v)?"—":v.ToString("0.##");}
  static Thickness M(double top=0,double bottom=0){return new Thickness(0,top,0,bottom);}
  TextBlock T(string s,double size=14,string color=null,bool bold=false){
@@ -160,8 +166,8 @@ internal partial class MainWindow:Window {
   if(page==0){var bar=ModeBar(false);bar.Margin=M(0,6);body.Children.Add(bar);}
   if(now!=null&&page==0)Overview();
   if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
-  else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Строка",DockCommand)));
-  else if(page==0&&now!=null)body.Children.Add(Between(Line(Btn("Устройства",()=>Navigate(1)),Btn("Контроль",MonitorPage)),Line(Btn("Строка",DockCommand),Btn("Проверить связь",Tools))));
+  else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Виджет",ToggleMini)));
+  else if(page==0&&now!=null)body.Children.Add(Between(Line(Btn("Устройства",()=>Navigate(1)),Btn("Контроль",MonitorPage)),Line(Btn("Виджет",ToggleMini),Btn("Проверить связь",Tools))));
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
   if(restoreMarker&&page==0&&currentPlot!=null){
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);

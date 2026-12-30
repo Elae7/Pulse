@@ -24,6 +24,10 @@ internal class Sample {
  public long Rx,Tx,Link;
  public double Down=double.NaN,Up=double.NaN,Ping=double.NaN,Signal=double.NaN;
  public List<Device> Devices=new List<Device>();
+ // Keep only numeric history. Adapter objects and ARP rows belong to the current reading.
+ public Sample Measurement(){
+  return new Sample{At=At,Id=Id,Wifi=Wifi,Probe=Probe,Down=Down,Up=Up,Ping=Ping,Signal=Signal,Link=Link};
+ }
  public void Rates(Sample old){
   if(old==null||old.Id!=Id)return;
   double dt=(At-old.At).TotalSeconds;
@@ -81,7 +85,8 @@ internal static partial class Network {
   // Windows routes are queried locally. This address is never contacted.
   int best;if(GetBestInterface(0x01010101,out best)!=0)best=-1;
   var candidates=new List<Tuple<NetworkInterface,int,UnicastIPAddressInformation,IPAddress>>();
-  foreach(var n in NetworkInterface.GetAllNetworkInterfaces()){
+  var adapters=NetworkInterface.GetAllNetworkInterfaces();
+  foreach(var n in adapters){
    try{
     if(n.OperationalStatus!=OperationalStatus.Up||!(n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211||n.NetworkInterfaceType==NetworkInterfaceType.Ethernet||n.NetworkInterfaceType==NetworkInterfaceType.GigabitEthernet))continue;
     var prop=n.GetIPProperties();
@@ -99,7 +104,7 @@ internal static partial class Network {
   s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
   s.PrivacyDns=string.Join(", ",a.GetIPProperties().DnsAddresses.Select(ip=>ip.ToString()));
   try{
-   s.Tunnel=string.Join(", ",NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up&&
+   s.Tunnel=string.Join(", ",adapters.Where(n=>n.OperationalStatus==OperationalStatus.Up&&
     (n.NetworkInterfaceType==NetworkInterfaceType.Ppp||n.NetworkInterfaceType==NetworkInterfaceType.Tunnel||
      System.Text.RegularExpressions.Regex.IsMatch(n.Name+" "+n.Description,@"VPN|WireGuard|Tailscale|Wintun|TAP-Windows|ZeroTier",System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
     .Select(n=>n.Name).OrderBy(n=>n));

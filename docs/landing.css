@@ -78,3 +78,19 @@ code,.row small,.wave,.strip{font-size:12px}#screen{min-height:280px}.extras{fon
 #dockBtn[aria-expanded=true]{outline:1px solid #65ecc9}
 #mini #miniNote{min-height:58px}
 @media(prefers-reduced-motion:reduce){#dockPanel{transition:none}}
+/* The preview uses a single tray slot; the flyout stays above the simulated taskbar. */
+#mini .sample{
+ isolation:isolate;min-height:360px;padding-bottom:4px;
+ background:radial-gradient(ellipse at 70% 8%,#c2fff7 0%,transparent 42%),radial-gradient(ellipse at 0% 85%,#a398ff 0%,transparent 63%),linear-gradient(140deg,#3287d5,#1e3765 50%,#5175cf);
+}
+#mini .sample:before{height:50px;background:#101932a8;backdrop-filter:blur(20px);border-top:1px solid #ffffff44}
+#mini .sample:after{content:"";position:absolute;inset:-55% 11% 22% -19%;z-index:-1;transform:rotate(-30deg);border-radius:48%;box-shadow:0 12px 30px #1828a770,inset -12px -18px 25px #ffffffe0,inset 0 -35px 70px #66f9ff8c}
+.desktopTime{position:absolute;bottom:15px;right:9%;font:600 14px "Segoe UI",sans-serif;color:#fff}
+#dockBtn{display:grid;place-items:center;width:44px;height:42px;border-radius:12px;background:#ffffff13}
+#dockBtn:hover{background:#ffffff33}
+#dockBtn img{border-radius:6px;box-shadow:0 1px 5px #0002}
+#dockBtn:before{content:'⌃';position:absolute;right:65px;font-size:22px;top:11px;color:white}
+#dockBtn:after{content:'▂▄▆';position:absolute;left:62px;font-size:12px;color:white;letter-spacing:1px}
+#dockPanel{margin-bottom:13px;border-radius:8%/11%;overflow:hidden}
+#miniShot{border-radius:8%/11%}
+@media(max-width:425px){.desktopTime{right:6%}#dockBtn:after{display:none}}

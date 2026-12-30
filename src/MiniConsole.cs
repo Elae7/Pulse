@@ -51,11 +51,11 @@ internal partial class MainWindow {
    keys[k]=key;
   }
   var row=Columns(new[]{1.14,1.19,1.0,1.0,.66},keys);
-  return new Border{Child=row,Background=B(bg),CornerRadius=new CornerRadius(14),Padding=new Thickness(3)};
+  return new Border{Child=row,Background=light?B("#40476998"):B("#85030D20"),CornerRadius=new CornerRadius(17),Padding=new Thickness(3)};
  }
  void PaintKey(int k){
   var key=modeKeys[k];bool active=CurrentMode==k;
-  key.Background=active||key.IsMouseOver?B(tint):Brushes.Transparent;
+  key.Background=active||key.IsMouseOver?Refract(true):Brushes.Transparent;
   key.Foreground=B(active?purple:fg);
   System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?"Выбрано":"");
  }
@@ -66,7 +66,7 @@ internal partial class MainWindow {
   miniFirst=Mono("",12,green);miniSecond=Mono("",12,green);
   miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=22,Margin=new Thickness(10,0,10,0)};
   pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();Persist();},false,"Переключить пинг и трафик",true);
-  pulseKey.Margin=M(4,5);pulseKey.Padding=new Thickness(5,2,5,2);
+  pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(4,5);pulseKey.Padding=new Thickness(5,2,5,2);
   pulseKey.Content=Columns(new[]{-1.0,1,-1},miniFirst,miniPlot,miniSecond);
   miniNav=ModeBar(true);miniNav.Margin=M(0,5);
   miniTitle=Mono("",12,sub);
@@ -75,7 +75,7 @@ internal partial class MainWindow {
   miniExpand=SmallAction("Все ↗",()=>{int k=CurrentMode;Restore();OpenPanel(k);},"Открыть раздел в Pinglo");
   var header=Between(miniTitle,Line(miniSort,miniUpdate,miniExpand));
   header.Height=26;
-  miniRows=Stack();
+  miniRows=Stack();renderedCount=-1;
   miniAlpha=Mono("",15,purple);
   opacityControl=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Margin=M(5,6)};
   System.Windows.Automation.AutomationProperties.SetName(opacityControl,"Непрозрачность");
@@ -101,8 +101,12 @@ internal partial class MainWindow {
   var end=Mono(right,12,purple);end.TextAlignment=TextAlignment.Right;
   var row=Columns(new[]{.89,1.55,1.66},Mono(left,12,sub),T(middle,12,fg,true),end);
   row.ToolTip=left+"  "+middle+"  "+right;
-  miniRows.Children.Add(new Border{Child=row,Height=29,BorderThickness=M(1),BorderBrush=B(edge)});
+  miniRows.Children.Add(new Border{Child=row,Height=29,BorderThickness=M(1),BorderBrush=light?B("#226986B9"):B("#21FFFFFF")});
  }
+ Tuple<DateTime,string,string> renderedEvent;
+ bool renderedPause;
+ int renderedCount=-1;
+ string renderedWarning;
  void RenderConsole(){
   int k=CurrentMode;
   for(int j=0;j<5;j++)PaintKey(j);
@@ -112,6 +116,10 @@ internal partial class MainWindow {
   miniContent.Visibility=k==4?Visibility.Collapsed:Visibility.Visible;
   lanPanel.Visibility=k==4&&!folded?Visibility.Visible:Visibility.Collapsed;
   if(k==4){RefreshLan();return;}
+  var latest=log.FirstOrDefault();
+  var warning=DateTime.Now<warningUntil?warningText:"";
+  if(k==0&&renderedCount==log.Count&&latest==renderedEvent&&renderedPause==paused&&renderedWarning==warning)return;
+  renderedCount=k==0?log.Count:-1;renderedEvent=latest;renderedWarning=warning;renderedPause=paused;
   miniRows.Children.Clear();
   miniSort.Visibility=miniUpdate.Visibility=k==1?Visibility.Visible:Visibility.Collapsed;
   miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;

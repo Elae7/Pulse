@@ -39,7 +39,7 @@ function render(){
  }else if(mode===3){
   title='Непрозрачность'
   tools='<code id="pct">'+alpha+' %</code>'
-  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=280"></div>'
+  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=290"></div>'
   hint='Двигай ползунок. Наведи курсор на виджет.'
  }else{
   title='Кэш Windows'
@@ -80,7 +80,7 @@ $('theme').onclick=()=>{
 const gallery=[...document.querySelectorAll('#gallery button')]
 gallery.forEach(b=>b.onclick=()=>{
  gallery.forEach(a=>a.setAttribute('aria-pressed',String(a===b)))
- $('shot').src=b.dataset.img+'.png?v=280';$('shot').alt=b.textContent+' в Pinglo'
+ $('shot').src=b.dataset.img+'.png?v=290';$('shot').alt=b.textContent+' в Pinglo'
 })
 const dialog=document.querySelector('dialog')
 $('zoom').onclick=()=>{
@@ -94,7 +94,7 @@ const notes=['Последние три события сети.','Три при
 let selectedTab=0,traffic=false
 function miniPreview(){
  miniKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(selectedTab===i)))
- $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=280'
+ $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=290'
  $('miniShot').alt='Pinglo · '+miniKeys[selectedTab].ariaLabel
  $('miniNote').textContent=notes[selectedTab]
  $('metric').setAttribute('aria-label',traffic?'Переключить график на пинг':'Переключить график на трафик')
@@ -118,7 +118,7 @@ function showPanel(show){
  dock.setAttribute('aria-expanded',String(show))
  dock.setAttribute('aria-label',pinned?'Свернуть виджет':show?'Закрепить виджет':'Раскрыть виджет')
  if(show)miniPreview()
- else $('miniNote').textContent='В Pinglo нажми «Строка» и перетащи её в свободное место на панели задач.'
+ else $('miniNote').textContent='9 мс — задержка до роутера. Клик по значку закрепит окно.'
 }
 function hideLater(){
  clearTimeout(delay)
