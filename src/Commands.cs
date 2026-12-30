@@ -37,6 +37,11 @@ internal partial class MainWindow {
   add("report","Сводка и экспорт CSV",Report);
   add("map","Карта сети",()=>Navigate(3));
   add("week","История за неделю",()=>Navigate(4));
+  add("feed","Net Feed · Лента событий",()=>OpenConsole(2));
+  add("flow","App Flow · Трафик программ",()=>OpenConsole(6));
+  add("privacy","Privacy · DNS, шлюз и VPN",()=>OpenConsole(7));
+  add("stealth","Stealth · Прозрачность виджета",()=>OpenWidgetSettings(this));
+  add("lan","LAN · Кэш устройств",OpenLan);
   add("mini","Мини-виджет",ToggleMini);
   add("widget","Виджет и уведомления",()=>OpenWidgetSettings(this));
   add("theme",light?"Тёмная тема":"Светлая тема",SwitchTheme);

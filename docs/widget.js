@@ -218,3 +218,16 @@
   resize.observe(widget);
   renderWidget();
 })();
+
+;(()=>{
+ const slider=document.getElementById('glassRange'),win=document.getElementById('widgetWindow')
+ if(!slider||!win)return
+ try{slider.value=localStorage.getItem('pinglo-alpha')||100}catch{}
+ function apply(){
+  document.getElementById('glassValue').textContent=slider.value+' %'
+  win.style.opacity=win.matches(':hover,:focus-within')?1:Number(slider.value)/100
+ }
+ slider.oninput=()=>{apply();try{localStorage.setItem('pinglo-alpha',slider.value)}catch{}}
+ for(const key of ['pointerenter','pointerleave','focusin','focusout'])win.addEventListener(key,()=>requestAnimationFrame(apply))
+ apply()
+})()

@@ -1,44 +1,42 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pinglo — пинг, трафик и Wi-Fi для Windows</title>
-<meta name="description" content="Завис звонок? Посмотри, как отвечал роутер и что было с Wi-Fi. Бесплатно для Windows 10 и 11.">
-<meta property="og:image" content="https://elae7.github.io/Pulse/light.png?v=264">
-<link rel="icon" href="mark.svg?v=264"><link rel="stylesheet" href="landing.css?v=264">
+<title>Pinglo. Твоя сеть изнутри.</title>
+<meta name="description" content="Какая программа забрала трафик? Что изменилось в сети? Pinglo для Windows. Бесплатно, без установки.">
+<meta property="og:image" content="https://elae7.github.io/Pulse/flow.png?v=270">
+<link rel="icon" href="mark.svg?v=270"><link rel="stylesheet" href="landing.css?v=270">
 <script>
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
-try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-theme')||'light'}catch{}
+try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=264"></script></head>
+<script defer src="landing.js?v=270"></script></head>
 <body>
-<nav><a class="brand" href="#top"><img src="mark.svg?v=264" alt="">Pinglo</a><a href="#features">Возможности</a><a href="#faq">Вопросы</a><a href="#get">Скачать</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
+<nav><a class="brand" href="#top"><img src="mark.svg?v=270" alt="">Pinglo</a><a href="#console">Демо</a><a href="#inside-app">Приложение</a><a href="#faq">FAQ</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
 <main id="top">
-<header>
-<h1>Завис звонок. <span>А Wi-Fi?</span></h1>
-<p>Pinglo покажет, как отвечал роутер<br> и каким был сигнал в момент сбоя.</p>
-<div class="actions"><a class="pill" href="demo.html#demo">▷ Разобрать сбой</a><a class="pill primary" href="https://github.com/Elae7/Pulse/releases/download/v2.6.4/Pinglo.exe"><i></i>Скачать для Windows</a></div>
-<small>Windows 10/11 · 146 КБ · Бесплатно, без установки</small>
-</header>
-<section class="theatre" aria-label="Обзор Pinglo на примере замеров">
-<button id="show" aria-label="Увеличить снимок"><img id="shot" width="960" height="528" src="light.png?v=264" alt="Главный экран Pinglo"><span>⤢</span></button>
-<div class="player"><button id="play" aria-label="Запустить показ">▶</button><div class="steps"><button aria-pressed="true">Обзор</button><button>Сбой</button><button>График</button><button>Неделя</button></div></div>
-<p id="caption" aria-live="polite">Пример замеров · Пинг, Wi-Fi и трафик в главном окне.</p>
+<div class="hero">
+<header><div class="version"><i></i> PINGLO / 2.7.0</div>
+<h1>Твоя сеть<br><em>изнутри.</em></h1>
+<p>Кто забрал трафик? Что сменилось в сети? Проверь прямо с рабочего стола.</p>
+<a class="primary" href="https://github.com/Elae7/Pulse/releases/download/v2.7.0/Pinglo.exe">Скачать для Windows <span>↓</span></a>
+<small>Windows 10/11 · 168 КБ · Без установки</small></header>
+<section id="console" aria-label="Интерактивное демо">
+<div class="cap"><strong><img src="mark.svg?v=270" alt="">Pinglo</strong><span>DEMO / 01</span></div>
+<div class="wave"><b>09 мс</b><svg viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="line"><stop stop-color="#55ccff"/><stop offset="1" stop-color="#aa93ff"/></linearGradient></defs><path id="signal" d="M0 22 H32 Q48 22 58 16 T80 22 T110 22 Q135 12 141 24 T160 21 L170 6 L179 39 L189 14 L194 22 Q214 13 228 24 T264 22 T300 22 T330 22 H360" fill="none" stroke="url(#line)" stroke-width="2"/><circle r="4" fill="currentColor"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#signal"/></animateMotion></circle></svg><b>Wi-Fi 84%</b></div>
+<div class="tabs" role="group" aria-label="Режим демо"><button>Net Feed</button><button>App Flow</button><button>Privacy</button><button>Stealth</button><button>LAN</button></div>
+<div id="screen"></div>
+<div class="status"><i></i><span id="hint" role="status">Демоданные</span></div>
+</section></div>
+<div class="extras"><a href="demo.html#demo">Разобрать сбой ↗</a><a href="demo.html#widget-demo">Настроить уведомления ↗</a><a href="demo.html#inside">Карта и история ↗</a></div>
+<section id="inside-app"><div class="version">02 / WINDOWS</div><h2>Так выглядит Pinglo</h2>
+<div class="shots"><div id="gallery"><button data-img="ping">Обзор</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
+<button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=270" loading="lazy" alt="Окно Pinglo"></button></div>
 </section>
-<section id="features" class="points">
-<article><b>01</b><h3>Пинг</h3>Сколько времени нужно роутеру, чтобы ответить.</article>
-<article><b>02</b><h3>Wi-Fi</h3>Как меняется сигнал, когда ты переходишь в другую комнату.</article>
-<article><b>03</b><h3>Трафик</h3>Сколько данных получает и отправляет компьютер.</article>
+<section id="faq"><div class="version">03 / FAQ</div><h2>Коротко о главном</h2>
+<details><summary>Чей трафик показывает App Flow?</summary>Программ на этом ПК за последние 24 часа. Данные текущего интернет-профиля поступают из Windows с задержкой. У некоторых профилей статистики может не быть.</details>
+<details><summary>LAN видит всех, кто подключён?</summary>Только записи, которые Windows сохранила в кэше ARP. «Новые» появились после первого замера в этом сеансе. Запись не означает, что устройство сейчас онлайн.</details>
+<details><summary>Что проверяет Privacy?</summary>Изменения DNS и шлюза выбранного подключения, а также признаки активных туннельных адаптеров по типу и названию. Это не проверка защиты VPN. Лента хранится в памяти до выхода из Pinglo.</details>
+<details><summary>Как включить Stealth?</summary>Нажми Stealth на главном экране, выбери непрозрачность от 35 до 100 % и сохрани. Наведи мышь на виджет, чтобы увидеть его полностью.</details>
+<details><summary>Как запустить?</summary>Закрой старую версию через значок у часов. Открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. Файл без цифровой подписи. <a href="https://github.com/Elae7/Pulse/releases/tag/v2.7.0">Подробнее о релизе ↗</a></details>
 </section>
-<section class="story"><div><h2>Что было<br>в 15:39?</h2><p>За 8 секунд пинг подскочил до 245 мс, а сигнал Wi-Fi упал до 44 %. Стоит повторить звонок ближе к роутеру.</p><a href="demo.html#demo">Разобрать другой пример ↗</a></div><img loading="lazy" src="incident.png?v=264" alt="Пример сбоя в 15:39:52 с пиком задержки 245 мс"></section>
-<section class="story reverse"><div><h2>Поверх игры.<br>Или звонка.</h2><p>Закрепи виджет с пингом или трафиком. Задай свой порог задержки для уведомлений.</p><a href="demo.html#widget-demo">Настроить демо-виджет ↗</a></div><div class="pad"><img loading="lazy" src="mini-ping.png?v=264" alt="Компактный виджет пинга"></div></section>
-<section class="story"><div><h2>Стало лучше?</h2><p>Сравни замеры до и после. А в истории за неделю посмотри, в какие часы роутер отвечал медленнее.</p><a href="demo.html#inside">Все экраны Pinglo ↗</a></div><img loading="lazy" src="week.png?v=264" alt="Пример истории по часам"></section>
-<section id="faq"><h2>Вопросы</h2>
-<details><summary>Pinglo найдёт причину зависания?</summary>Поможет проверить связь между ПК и роутером. Если пинг вырос вместе с падением сигнала, повтори замер рядом с роутером. Хороший пинг до роутера не исключает сбой у провайдера или в самом сервисе.</details>
-<details><summary>Измеряет скорость интернета?</summary>Показывает текущую загрузку и отдачу всего ПК. Это не тест максимальной скорости тарифа. Pinglo не ускоряет интернет.</details>
-<details><summary>Как увидеть сбой?</summary>Оставь Pinglo работать. Открой «Инструменты» → «Сбои» и нажми карточку за последние пять минут. На графике появится нужный участок.</details>
-<details><summary>Где хранятся данные?</summary>История за семь дней остаётся на компьютере. Проверку сайта и поиск обновлений запускаешь ты сам.</details>
-<details><summary>Как запустить?</summary>Закрой старую версию через значок у часов. Открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. У файла нет цифровой подписи. <a href="https://github.com/Elae7/Pulse/releases/tag/v2.6.4">Сведения о файле ↗</a></details>
-</section>
-<section id="get"><img src="mark.svg?v=264" width="70" alt=""><h2>Pinglo</h2><a class="pill primary" href="https://github.com/Elae7/Pulse/releases/download/v2.6.4/Pinglo.exe"><i></i>Скачать для Windows</a><small>2.6.4 · 146 КБ</small></section>
-</main><footer><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="demo.html">Демо</a><a href="https://github.com/Elae7/Pulse/issues">Обратная связь ↗</a></footer>
+</main><footer><a class="brand" href="#top"><img src="mark.svg?v=270" alt="">Pinglo</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/download/v2.7.0/Pinglo.exe">Скачать ↓</a></footer>
 <dialog><button aria-label="Закрыть">×</button><img alt=""></dialog></body></html>

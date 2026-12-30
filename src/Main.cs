@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.6.4.0")]
+[assembly:AssemblyVersion("2.7.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -34,6 +34,7 @@ internal partial class MainWindow:Window {
  [STAThread] public static int Main(string[] args){
   // This small dashboard only animates one marker. Avoid a persistent GPU surface.
   RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
+  if(args.Length==1&&args[0]=="--flow-check"){try{return FlowRow.Read().Count>0?0:8;}catch{return 9;}}
   var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
   var window=new MainWindow();
   if(args.Length==1&&args[0]=="--self-test")return window.SelfTest();
@@ -82,13 +83,14 @@ internal partial class MainWindow:Window {
   try{s=await Task.Run(()=>Network.Read(preferred));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){message="Windows не вернула данные адаптера. Повторю автоматически.";}
   running=false;if(paused)return;
+  WatchPrivacy(s);
   RememberIncidentPoint(s);
   if(s==null){
    if(now!=null){Note("Связь потеряна","Нет данных сетевого адаптера");Alert("Нет активного сетевого подключения.");CountWeek(null,true);}
    now=null;missing=true;
   }else{
    if(now==null||s.Id!=now.Id){
-    baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();if(missing)Alert("Сетевое подключение восстановлено.");if(now!=null)log.Clear();Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
+    baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;if(missing)Alert("Сетевое подключение восстановлено.");Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
     if((s.At-now.At).TotalSeconds>15){history.Clear();slow=loss=0;}else s.Rates(now);
     if(s.Ping>100&&!(now.Ping>100))Note("Высокая задержка",F(s.Ping)+" мс до шлюза");
@@ -97,7 +99,7 @@ internal partial class MainWindow:Window {
     if(s.Signal<45&&now.Signal>=45)Note("Сигнал ослаб",F(s.Signal)+" %");
     foreach(var p in s.Devices.Where(p=>!now.Devices.Any(q=>q.Mac==p.Mac&&q.Ip==p.Ip)))Note("Новая запись",p.Ip+"   "+p.Mac);
    }
-   foreach(var dev in s.Devices)if(!firstSeen.ContainsKey(dev.Mac))firstSeen[dev.Mac]=s.At;
+   TrackCache(s);
    CountWeek(s,false);now=s;history.Add(s);if(history.Count>480)history.RemoveAt(0);
   }
   if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
@@ -151,10 +153,9 @@ internal partial class MainWindow:Window {
   root.Children.Add(view);Content=root;
   body.Children.Add(Heading());
   if(now!=null&&page==0)Overview();
-  if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2)Journal();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
-  else if(now!=null){
-   var devices=Btn("Устройства   ·   "+now.Devices.Count+"   →",()=>Navigate(1),false,"Список из кэша Windows");
-   body.Children.Add(Between(devices,Line(Btn("Проверить связь",Tools,true),Btn("Сохранить отчёт",Report))));
+  if(page==5)Lab(incidentCardTime);else if(page==4)Week();else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
+  else if(page==0){
+   body.Children.Add(Between(Line(Btn("Net Feed",()=>OpenConsole(2)),Btn("App Flow",()=>OpenConsole(6)),Btn("Privacy",()=>OpenConsole(7)),Btn("LAN ↗",OpenLan),Btn("Stealth",()=>OpenWidgetSettings(this))),now==null?Line():Line(Btn("Устройства",()=>Navigate(1)),Btn("Проверить связь",Tools))));
   }
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
   if(restoreMarker&&page==0&&currentPlot!=null){

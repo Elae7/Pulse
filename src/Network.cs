@@ -15,6 +15,7 @@ internal class Device {
 }
 internal class Sample {
  public DateTime At=DateTime.Now;
+ public string Tunnel="",PrivacyDns="";
  public string Ip,Gateway,Mask,Adapter,Dns,Id,Mac;
  public bool Wifi,Probe;
  public long Rx,Tx,Link;
@@ -92,6 +93,13 @@ internal static class Network {
   var s=new Sample{Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
   var stats=a.GetIPStatistics();s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
   s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
+  s.PrivacyDns=string.Join(", ",a.GetIPProperties().DnsAddresses.Select(ip=>ip.ToString()));
+  try{
+   s.Tunnel=string.Join(", ",NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up&&
+    (n.NetworkInterfaceType==NetworkInterfaceType.Ppp||n.NetworkInterfaceType==NetworkInterfaceType.Tunnel||
+     System.Text.RegularExpressions.Regex.IsMatch(n.Name+" "+n.Description,@"VPN|WireGuard|Tailscale|Wintun|TAP-Windows|ZeroTier",System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+    .Select(n=>n.Name).OrderBy(n=>n));
+  }catch{ s.Tunnel="Нет данных"; }
   if(s.Wifi)s.Signal=Signal(a.Id);
   if(Local(gateway)){
    s.Probe=true;

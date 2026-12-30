@@ -20,7 +20,7 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","ping","wifi","compact","lab","incident","guard"}){
+  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy"}){
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
     history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;
@@ -31,7 +31,12 @@ internal partial class MainWindow{
     labTab=3;now.Dns="192.0.2.10";checkpoint=Capture(now,"Включён");checkpointAt=start;
     now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;comparedSettings=true;
    }
-   page=screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
+   if(screen=="flow"){
+    flows=new List<FlowRow>{new FlowRow("Steam",2400000000,40000000),new FlowRow("Discord",270000000,187000000),new FlowRow("Edge",530000000,16000000)};
+    now.PrivacyDns="192.0.2.1";now.Tunnel="Домашний VPN";
+    log.Insert(0,Tuple.Create(start,"Новая запись","192.0.2.24"));log.Insert(0,Tuple.Create(start.AddSeconds(44),"Шлюз","192.0.2.2 → 192.0.2.1"));log.Insert(0,Tuple.Create(start.AddSeconds(52),"VPN / туннель","— → Домашний VPN"));
+   }
+   page=screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
    if(screen=="wifi"||screen=="compact"){
     for(int key=0;key<4;key++){
      tiles[key].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -40,7 +45,16 @@ internal partial class MainWindow{
    }
    FrameworkElement el=(FrameworkElement)Content;
    var size=new Size(screen=="compact"?704:960,page==0||page==5?528:690);
-   if(screen=="mini"||screen=="mini-ping"){
+   if(screen.StartsWith("mini")){
+    widgetOptions.Compact=screen=="mini-strip";
+    widgetOptions.Lan=screen=="mini-lan"||widgetOptions.Compact;
+    if(widgetOptions.Lan){
+     initialCache=start;firstSeen.Clear();
+     foreach(var d in now.Devices)firstSeen[d.Mac]=start;
+     now.Devices[4].Name="Без имени";
+     firstSeen[now.Devices[2].Mac]=start.AddSeconds(292);
+     firstSeen[now.Devices[3].Mac]=start.AddSeconds(163);
+    }
     widgetOptions.ShowPing=widgetOptions.Pinned=screen=="mini-ping";
     widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
     el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
@@ -93,6 +107,19 @@ internal partial class MainWindow{
   if(marker.X>0)return 19;
   if(!TestIncidents())return 24;
   if(!TestWidget())return 25;
+  var before=log.Count;
+  WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
+  WatchPrivacy(new Sample{PrivacyDns="b",Gateway="b",Tunnel="vpn"});
+  if(log.Count!=before+3||!log.Take(3).All(e=>PrivacyEvent(e.Item2)))return 26;
+  var savedOpacity=new WidgetOptions();savedOpacity.Read("widgetOpacity","55");savedOpacity.Read("widgetOpacity","5");
+  if(savedOpacity.OpacityPercent!=55)return 27;
+  widgetOptions.OpacityPercent=55;
+  CreateMini();
+  if(Math.Abs(mini.Opacity-.55)>.001)return 28;
+  mini.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0){RoutedEvent=MouseEnterEvent});
+  if(mini.Opacity!=1)return 29;
+  mini.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0){RoutedEvent=MouseLeaveEvent});
+  if(Math.Abs(mini.Opacity-.55)>.001)return 30;
   return 0;
  }
  bool TestWidget(){
@@ -114,7 +141,7 @@ internal partial class MainWindow{
   if(WidgetOptions.Fit(restored.Position.Value,secondary,widgetSize)!=restored.Position.Value||
      WidgetOptions.Fit(new System.Drawing.Point(-1900,950),secondary,widgetSize)!=new System.Drawing.Point(-1280,534))return false;
 
-  widgetOptions.ShowPing=true;widgetOptions.AlertThreshold=150;
+  widgetOptions.Lan=false;widgetOptions.ShowPing=true;widgetOptions.AlertThreshold=150;
   now=new Sample{Ping=151,Probe=true,Wifi=true,Signal=73};
   MiniBody();
   if(miniFirst.Text!="151 мс"||miniSecond.Text!=""||miniThreshold.Text!="Порог: 150 мс")return false;
@@ -122,6 +149,24 @@ internal partial class MainWindow{
   RefreshMini();
   if(!miniFirst.Text.StartsWith("↓")||!miniSecond.Text.StartsWith("↑"))return false;
 
+  widgetOptions.Lan=true;widgetOptions.Compact=true;
+  var saved=new WidgetOptions();
+  foreach(var opt in widgetOptions.Save()){var parts=opt.Split('=');saved.Read(parts[0],parts[1]);}
+  if(!saved.Lan||!saved.Compact)return false;
+  now.Id="A";now.Ip="192.0.2.3";now.Gateway="192.0.2.1";
+  now.Devices.Add(new Device(now.Ip,"01","PC",""));
+  now.Devices.Add(new Device(now.Gateway,"02","GW",""));
+  now.Devices.Add(new Device("192.0.2.9","03","A",""));
+  TrackCache(now);RefreshMini();
+  if(Neighbours(now).Count()!=1||IsFresh(now.Devices[2])||compactBar.Visibility!=Visibility.Visible)return false;
+  now.At=now.At.AddSeconds(4);
+  var extra=new Device("192.0.2.10","04","B","");
+  now.Devices.Add(extra);now.Devices.Add(extra);TrackCache(now);
+  onlyNew=true;widgetOptions.Compact=false;RefreshMini();
+  if(lanRows[0].Tag!=extra||lanRows[1].Tag!=null||!IsFresh(extra))return false;
+  now.Id="B";now.At=now.At.AddSeconds(4);TrackCache(now);RefreshMini();
+  if(onlyNew||IsFresh(extra)||Neighbours(now).Count()!=2)return false;
+  widgetOptions.Lan=false;
   slow=loss=0;lastWarning=DateTime.MinValue;
   var at=new DateTime(2026,1,1,10,0,0);
   var atLimit=new Sample{Ping=150,Probe=true};

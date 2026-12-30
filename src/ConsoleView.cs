@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Pulse {
+internal class FlowRow {
+ internal string App;
+ internal double Down,Up;
+ internal FlowRow(string app,double down,double up){App=app;Down=down;Up=up;}
+ static Type Win(string name){return Type.GetType("Windows.Networking.Connectivity."+name+", Windows.Networking.Connectivity, ContentType=WindowsRuntime",true);}
+ internal static List<FlowRow> Read(){
+  // Resolve WinRT at runtime so the portable build needs no Windows SDK.
+  var profile=Win("NetworkInformation").GetMethod("GetInternetConnectionProfile").Invoke(null,null);
+  if(profile==null)throw new InvalidOperationException();
+  var end=DateTimeOffset.UtcNow;
+  var op=Win("ConnectionProfile").GetMethod("GetAttributedNetworkUsageAsync").Invoke(profile,new object[]{end.AddHours(-24),end,Activator.CreateInstance(Win("NetworkUsageStates"))});
+  var item=Win("AttributedNetworkUsage");
+  var resultType=typeof(IReadOnlyList<>).MakeGenericType(item);
+  var ext=Assembly.Load("System.Runtime.WindowsRuntime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089").GetType("System.WindowsRuntimeSystemExtensions");
+  var method=ext.GetMethods().First(m=>m.Name=="AsTask"&&m.IsGenericMethod&&m.GetParameters().Length==1&&m.GetParameters()[0].ParameterType.Name=="IAsyncOperation`1");
+  var task=(Task)method.MakeGenericMethod(resultType).Invoke(null,new[]{op});
+  if(!task.Wait(12000))throw new TimeoutException();
+  var rows=new List<FlowRow>();
+  foreach(var entry in (IEnumerable<object>)task.GetType().GetProperty("Result").GetValue(task,null)){
+   Func<string,object> field=k=>item.GetProperty(k).GetValue(entry,null);
+   string name=Convert.ToString(field("AttributionName"));
+   if(string.IsNullOrWhiteSpace(name))name=Convert.ToString(field("AttributionId"));
+   if(name.Contains("\\"))name=name.Substring(name.LastIndexOf('\\')+1);
+   rows.Add(new FlowRow(string.IsNullOrWhiteSpace(name)?"Система":name,Convert.ToDouble(field("BytesReceived")),Convert.ToDouble(field("BytesSent"))));
+  }
+  return rows.GroupBy(r=>r.App,StringComparer.OrdinalIgnoreCase).Select(g=>new FlowRow(g.Key,g.Sum(x=>x.Down),g.Sum(x=>x.Up))).Where(r=>r.Down+r.Up>0).ToList();
+ }
+}
+internal partial class MainWindow {
+ List<FlowRow> flows=new List<FlowRow>();
+ bool byUpload,flowBusy,privacyOnly;
+ string flowTime="";Sample lastPrivacy;
+ void WatchPrivacy(Sample s){
+  if(s==null)return;
+  var old=lastPrivacy;lastPrivacy=s;
+  if(old==null)return;
+  Action<string,string,string> compare=(label,a,b)=>{if(a!=b)Note(label,(string.IsNullOrEmpty(a)?"—":a)+" → "+(string.IsNullOrEmpty(b)?"—":b));};
+  compare("DNS",old.PrivacyDns,s.PrivacyDns);compare("Шлюз",old.Gateway,s.Gateway);compare("VPN / туннель",old.Tunnel,s.Tunnel);
+ }
+ static bool PrivacyEvent(string name){return name=="DNS"||name=="Шлюз"||name=="VPN / туннель";}
+ async void LoadFlows(){
+  if(flowBusy)return;
+  flowBusy=true;flowTime="Читаю статистику Windows…";Draw();
+  try{
+   flows=await Task.Run(()=>FlowRow.Read());
+   flowTime=flows.Count==0?"Windows пока не накопила статистику.":"Снимок в "+DateTime.Now.ToString("HH:mm");
+  }catch{flows.Clear();flowTime="Windows не вернула статистику для текущего подключения.";}
+  flowBusy=false;if(page==6)Draw();
+ }
+ void OpenConsole(int target){
+  if(target==6){page=6;if(flowBusy)Draw();else LoadFlows();view.ScrollToTop();}
+  else Navigate(target);
+ }
+ static string Volume(double x){
+  return x>=1073741824?F(x/1073741824)+" ГБ":x>=1048576?F(x/1048576)+" МБ":x>=1024?F(x/1024)+" КБ":x+" Б";
+ }
+ void ConsoleView(){
+  var tabs=Line(Btn("Net Feed",()=>OpenConsole(2),page==2),Btn("App Flow",()=>OpenConsole(6),page==6),Btn("Privacy",()=>OpenConsole(7),page==7));
+  var tools=Line(Btn("LAN ↗",OpenLan),Btn("Stealth",()=>OpenWidgetSettings(this),false,"Прозрачность виджета"));
+  var bar=Between(tabs,tools);bar.Margin=M(0,12);body.Children.Add(bar);
+  var panel=Stack();body.Children.Add(PanelBox(panel));
+  if(page==6){
+   var update=Btn("Обновить",LoadFlows);update.IsEnabled=!flowBusy;
+   panel.Children.Add(Between(T("Трафик за 24 часа",20,fg,true),Line(Btn("↓ Загрузка",()=>{byUpload=false;Draw();},!byUpload),Btn("↑ Отдача",()=>{byUpload=true;Draw();},byUpload),update)));
+   panel.Children.Add(Desc("Интернет-профиль Windows · Данные поступают с задержкой. "+flowTime));
+   var sorted=flows.OrderByDescending(row=>byUpload?row.Up:row.Down).ToList();
+   double max=sorted.Count==0?1:Math.Max(1,byUpload?sorted[0].Up:sorted[0].Down);
+   foreach(var row in sorted){
+    var track=new Grid{Height=6,Background=B(edge),Margin=new Thickness(10,0,20,0)};
+    double fraction=(byUpload?row.Up:row.Down)/max;
+    track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(fraction,GridUnitType.Star)});
+    track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1-fraction,GridUnitType.Star)});
+    track.Children.Add(new Border{Background=B(byUpload?blue:purple)});
+    var line=Columns(new[]{2.1,2.4,1.3,1.3},T(row.App,14,fg,true),track,Mono("↓ "+Volume(row.Down),13,purple),Mono("↑ "+Volume(row.Up),13,blue));
+    line.Margin=M(9,9);line.ToolTip=row.App;panel.Children.Add(line);
+   }
+   return;
+  }
+  bool privacy=page==7;
+  if(privacy){
+   panel.Children.Add(T("Что изменилось",20,fg,true));
+   if(now!=null){
+    foreach(var item in new[]{new[]{"DNS",now.PrivacyDns},new[]{"Шлюз",now.Gateway},new[]{"VPN / туннель",now.Tunnel}}){
+     var val=T(string.IsNullOrEmpty(item[1])?"—":item[1],14,purple,true);val.TextWrapping=TextWrapping.Wrap;
+     var info=Columns(new[]{1.0,4},T(item[0],13,sub),val);info.Margin=M(6,5);panel.Children.Add(info);
+    }
+   }else panel.Children.Add(Desc("Нет подключения"));
+   panel.Children.Add(Desc("DNS и шлюз выбранного адаптера. Туннели определяются по типу и имени. Это не проверка защиты VPN."));
+  }else panel.Children.Add(Between(T("Лента сеанса",20,fg,true),Btn(privacyOnly?"Все события":"Только Privacy",()=>{privacyOnly=!privacyOnly;Draw();},privacyOnly)));
+  var items=log.Where(e=>!(privacy||privacyOnly)||PrivacyEvent(e.Item2)).ToList();
+  if(items.Count==0)panel.Children.Add(Desc("Пока без изменений."));
+  foreach(var e in items){
+   var val=T(e.Item3,13,fg);val.TextWrapping=TextWrapping.Wrap;
+   var line=Columns(new[]{1.0,2.4,4},Mono(e.Item1.ToString("HH:mm:ss"),13,sub),T(e.Item2,14,PrivacyEvent(e.Item2)?blue:green,true),val);
+   line.Margin=M(10,10);panel.Children.Add(line);
+  }
+ }
+}
+}
