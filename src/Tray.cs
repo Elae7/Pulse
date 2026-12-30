@@ -26,7 +26,7 @@ internal partial class MainWindow{
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
    menu.Items.Add("Pro · Инструменты",null,(s,e)=>{Restore();OpenLab(4);});
-   menu.Items.Add("LAN · Кэш устройств",null,(s,e)=>OpenLan());
+   menu.Items.Add("Устройства в сети",null,(s,e)=>OpenLan());
    var dockItem=menu.Items.Add("Виджет",null,(s,e)=>DockCommand());
    menu.Opening+=delegate{dockItem.Text=DockVisible?"Отделить виджет":"Встроить в трей";enterDelay.Stop();CollapseIfHover();};
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
@@ -95,7 +95,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.12.0";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.13.0";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];

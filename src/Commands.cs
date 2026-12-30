@@ -28,7 +28,7 @@ internal partial class MainWindow {
   var commands=new List<Tuple<string,string,Action>>();
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
   add("deviceports","Порты своего устройства",()=>DevicePorts());
-  add("packets","Пакеты ПК / PCAP роутера",TrafficCapture);
+  add("packets","Посмотреть трафик · пакеты и PCAP",TrafficCapture);
   add("pro","Pro · Радар, Canary и защита",()=>OpenLab(4));
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);
@@ -44,11 +44,11 @@ internal partial class MainWindow {
   add("report","Сводка и экспорт CSV",Report);
   add("map","Карта сети",()=>Navigate(3));
   add("week","История за неделю",()=>Navigate(4));
-  add("feed","Net Feed · Лента событий",()=>OpenConsole(2));
-  add("flow","App Flow · Трафик программ",()=>OpenConsole(6));
-  add("privacy","Privacy · DNS, шлюз и VPN",()=>OpenConsole(7));
-  add("stealth","Stealth · Прозрачность виджета",()=>OpenWidgetSettings(this));
-  add("lan","LAN · Кэш устройств",OpenLan);
+  add("feed","Лента событий",()=>OpenConsole(2));
+  add("flow","Трафик программ",()=>OpenConsole(6));
+  add("privacy","Связь · DNS, роутер и VPN",()=>OpenConsole(7));
+  add("stealth","Стекло · Прозрачность виджета",()=>OpenWidgetSettings(this));
+  add("lan","Устройства в сети",OpenLan);
   add("dock","Виджет · Встроить в трей или отделить",DockCommand);
   add("mini","Мини-виджет",ToggleMini);
   add("widget","Виджет и уведомления",()=>OpenWidgetSettings(this));

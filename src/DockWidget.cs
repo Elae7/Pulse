@@ -150,7 +150,7 @@ internal partial class MainWindow {
  }
  void Collapse(bool instant){
   enterDelay.Stop();leaveDelay.Stop();sticky=false;
-  if(!mini.IsVisible)return;
+  if(mini==null||!mini.IsVisible)return;
   if(!instant&&SystemParameters.ClientAreaAnimation){closingFold=true;AnimateDock(false);}
   else{closingFold=false;mini.Hide();ResetTransition();}
  }

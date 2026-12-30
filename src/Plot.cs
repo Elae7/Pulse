@@ -64,7 +64,6 @@ internal class Plot:FrameworkElement {
      dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(32,ink.R,ink.G,ink.B)),null,new Rect(x1,top,x2-x1,h));
     }
    }
-   for(int k=0;k<=60;k++){double x=left+k*width/60;dc.DrawLine(new Pen(grid,1),new Point(x,0),new Point(x,k%5==0?8:4));}
    for(int j=0;j<=4;j++){double y=top+h*(1-j/4.0);dc.DrawLine(new Pen(grid,1){DashStyle=DashStyles.Dash},new Point(left,y),new Point(left+width,y));Text(dc,F(max*j/4),0,y-7);}
    int count=Math.Min(a.Length-1,4);
    for(int j=0;j<=count&&count>0;j++){int k=(int)Math.Round(j*(a.Length-1.0)/count);Text(dc,Times[k].ToString("HH:mm:ss"),left-36+width*k/(a.Length-1),top+h+9);}
@@ -74,7 +73,7 @@ internal class Plot:FrameworkElement {
   foreach(var series in full?new[]{a,b}:new[]{a}){
    var ink=(SolidColorBrush)(series==a?first:second);
    Color c=ink.Color;
-   var fill=new LinearGradientBrush(Color.FromArgb(74,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
+   var fill=new LinearGradientBrush(Color.FromArgb(102,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
    int pos=0;
    while(pos<series.Length){
     if(double.IsNaN(series[pos])){pos++;continue;}

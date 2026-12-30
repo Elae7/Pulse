@@ -93,7 +93,7 @@ internal partial class MainWindow {
     }
    }else panel.Children.Add(Desc("Нет подключения"));
    panel.Children.Add(Desc("DNS и шлюз выбранного адаптера. Туннели определяются по типу и имени. Это не проверка защиты VPN."));
-  }else panel.Children.Add(Between(T("Лента сеанса",20,fg,true),Btn(privacyOnly?"Все события":"Только Privacy",()=>{privacyOnly=!privacyOnly;Draw();},privacyOnly)));
+  }else panel.Children.Add(Between(T("Лента сеанса",20,fg,true),Btn(privacyOnly?"Все события":"Только связь",()=>{privacyOnly=!privacyOnly;Draw();},privacyOnly)));
   var items=log.Where(e=>!(privacy||privacyOnly)||PrivacyEvent(e.Item2)).ToList();
   if(items.Count==0)panel.Children.Add(Desc("Пока без изменений."));
   foreach(var e in items){

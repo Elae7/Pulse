@@ -69,7 +69,7 @@ internal partial class MainWindow{
     }
     widgetOptions.ShowPing=screen!="mini"&&!capture.EndsWith("-traffic");widgetOptions.Pinned=screen=="mini-ping";
     widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
-    el=MiniBody();dockButton.Content="↗";el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
+    el=MiniBody();el.Measure(new Size(WidgetWidth,double.PositiveInfinity));
     size=new Size(WidgetWidth,Math.Ceiling(el.DesiredSize.Height));
    }
 

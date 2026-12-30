@@ -75,7 +75,7 @@ internal partial class MainWindow {
  const double WidgetWidth=336;
  readonly WidgetOptions widgetOptions=new WidgetOptions();
  Window mini;
- Button miniPinButton,dockButton;
+ Button miniPinButton;
  TextBlock miniFirst,miniSecond;
  Plot miniPlot;
  bool movingMini,configuringMini;
@@ -164,13 +164,14 @@ internal partial class MainWindow {
    if(mini!=null)mini.Topmost=widgetOptions.Pinned;
    RefreshMini();Persist();
   });
-  var settings=MiniButton("⚙",()=>OpenWidgetSettings(mini),"Настройки виджета");
+  var settings=MiniButton("•••",()=>OpenWidgetSettings(mini),"Прозрачность, положение и уведомления");
   var close=MiniButton("×",()=>Collapse(true),"Закрыть виджет");
-  var dragLabel=T("Pinglo",17,fg,true);dragLabel.ToolTip="Перетащи, чтобы переместить виджет";
+  var dragLabel=T("Pinglo",17,fg,true);dragLabel.ToolTip=DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет";
   dragLabel.Cursor=DockVisible?Cursors.Arrow:Cursors.SizeAll;
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
-  var title=Between(Line(symbol,dragLabel),Line(dockButton=SmallAction("▬",DockCommand,"Встроить в трей"),miniPinButton,settings,close));
+  var title=Between(Line(symbol,dragLabel),Line(miniPinButton,settings,close));
 
+  foreach(var b in new[]{settings,miniPinButton,close}){b.Padding=new Thickness(9,4,9,4);ToolTipService.SetInitialShowDelay(b,250);}
   var content=ConsoleBody();
   RefreshMini();
   return Lens(Stack(title,content));
@@ -190,10 +191,11 @@ internal partial class MainWindow {
  void RefreshMini(){
   if(miniFirst==null)return;
   var ping=widgetOptions.ShowPing;
-  dockButton.Content=DockVisible?"↗":"↓";dockButton.ToolTip=DockVisible?"Отделить от панели задач":"Встроить в трей";
-  miniPinButton.Content=(DockVisible?sticky:widgetOptions.Pinned)?"Открепить":"Закрепить";
-  miniPinButton.ToolTip=DockVisible?"Оставить окно раскрытым":widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон";
+  miniPinButton.Content=(DockVisible?sticky:widgetOptions.Pinned)?"●  Закреплён":"Закрепить";
+  System.Windows.Automation.AutomationProperties.SetName(miniPinButton,(DockVisible?sticky:widgetOptions.Pinned)?"Открепить":"Закрепить");
+  miniPinButton.ToolTip=DockVisible?(sticky?"Сворачивать после ухода мыши":"Оставить окно раскрытым"):widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон";
   UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);
+  miniFirst.FontSize=ping?17:13;
   miniFirst.Text=paused?"Пауза":now==null?"Нет сети":ping?F(now.Ping)+" мс":"↓ "+F(now.Down)+" Мбит/с";
   miniFirst.Foreground=B(!paused&&ping&&now!=null&&now.Ping>widgetOptions.AlertThreshold?amber:green);
   miniSecond.Text=now==null?"—":!ping?"↑ "+F(now.Up)+" Мбит/с":now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet";
@@ -208,10 +210,11 @@ internal partial class MainWindow {
   StackPanel panel;
   var dialog=Popup("Настройки виджета",out panel);
   if(owner!=null&&owner!=this){dialog.Owner=owner;dialog.Topmost=widgetOptions.Pinned;}
-  var opacityLabel=T("Stealth  ·  "+widgetOptions.OpacityPercent+" %",15,purple,true);opacityLabel.Margin=M(16,6);
+  var opacityLabel=T("Видимость  ·  "+widgetOptions.OpacityPercent+" %",15,purple,true);opacityLabel.Margin=M(16,6);
   var slider=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Value=widgetOptions.OpacityPercent};
   System.Windows.Automation.AutomationProperties.SetName(slider,"Непрозрачность виджета");
-  slider.ValueChanged+=delegate{opacityLabel.Text="Stealth  ·  "+(int)slider.Value+" %";};
+  slider.ValueChanged+=delegate{opacityLabel.Text="Видимость  ·  "+(int)slider.Value+" %";};
+  panel.Children.Add(Btn(DockVisible?"Отделить виджет":"Вернуть к часам",()=>{dialog.Close();DockCommand();},false,"Переключить между панелью задач и свободным положением"));
   panel.Children.Add(opacityLabel);panel.Children.Add(slider);
   panel.Children.Add(Desc("При наведении виджет становится непрозрачным. 100 % отключает эффект."));
   var checkbox=new CheckBox{Content="Показывать уведомления Windows",IsChecked=notify,Foreground=B(fg),Margin=M(14,3)};

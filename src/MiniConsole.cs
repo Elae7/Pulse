@@ -56,18 +56,19 @@ internal partial class MainWindow {
  void PaintKey(int k){
   var key=modeKeys[k];bool active=CurrentMode==k;
   key.Background=active||key.IsMouseOver?Refract(true):Brushes.Transparent;
-  key.Foreground=B(active?purple:fg);
+  key.Foreground=B(active?fg:sub);
   System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?"Выбрано":"");
  }
  Button SmallAction(string title,Action click,string hint){
   var button=MiniButton(title,click,hint);button.FontSize=12;button.Padding=new Thickness(7,3,7,3);return button;
  }
  UIElement ConsoleBody(){
-  miniFirst=Mono("",12,green);miniSecond=Mono("",12,green);
-  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=22,Margin=new Thickness(10,0,10,0)};
+  miniFirst=Mono("",17,green);miniSecond=Mono("",12,purple);
+  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=30,Margin=new Thickness(10,0,10,0)};
   pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();Persist();},false,"Переключить пинг и трафик",true);
-  pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(4,5);pulseKey.Padding=new Thickness(5,2,5,2);
-  pulseKey.Content=Columns(new[]{-1.0,1,-1},miniFirst,miniPlot,miniSecond);
+  pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
+  pulseKey.Content=Columns(new[]{-1.0,1,-1},new Viewbox{Child=miniFirst,StretchDirection=StretchDirection.DownOnly,MaxWidth=118},miniPlot,new Viewbox{Child=miniSecond,StretchDirection=StretchDirection.DownOnly,MaxWidth=106});
+  ToolTipService.SetInitialShowDelay(pulseKey,200);
   miniNav=ModeBar(true);miniNav.Margin=M(0,5);
   miniTitle=Mono("",12,sub);
   miniSort=SmallAction("",()=>{miniUpload=!miniUpload;RefreshMini();},"Сортировка по загрузке или отдаче");
@@ -137,16 +138,16 @@ internal partial class MainWindow {
    }
    if(n==0){var msg=T(flowTime==""?"Нажми ↻ для загрузки":flowTime,12,sub);msg.TextWrapping=TextWrapping.Wrap;miniRows.Children.Add(msg);}
   }else if(k==2){
-   miniTitle.Text="ПОДКЛЮЧЕНИЕ";
+   miniTitle.Text="СВЯЗЬ";
    string[] vals={now==null?"":now.PrivacyDns,now==null?"":now.Gateway,now==null?"":now.Tunnel};
-   string[] names={"DNS","Шлюз","VPN / туннель"};
+   string[] names={"DNS","Роутер","VPN"};
    for(int i=0;i<3;i++){
     var val=Mono(string.IsNullOrEmpty(vals[i])?"—":vals[i],12,purple);val.TextAlignment=TextAlignment.Right;
     var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=29;
     row.ToolTip=names[i]+"  "+val.Text;miniRows.Children.Add(row);
    }
   }else{
-   miniTitle.Text="НЕПРОЗРАЧНОСТЬ";
+   miniTitle.Text="ВИДИМОСТЬ";
    syncAlpha=true;opacityControl.Value=widgetOptions.OpacityPercent;syncAlpha=false;
    miniAlpha.Text=widgetOptions.OpacityPercent+" %";
   }
