@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id)
 const root=document.documentElement
-const tabs=[...document.querySelectorAll('.tabs button')]
+const tabs=[...document.querySelectorAll('[data-mode]')]
 const data=[['Steam',2290,38],['Edge',506,15],['Discord',257,178],['Spotify',89,8]]
 const items=[['19:41:35','Пик пинга','245 мс'],['19:41:30','Запись LAN','192.0.2.24'],['19:40:00','Сеть подключена','Wi-Fi']]
 const devices=[['Телевизор','24','19:41:30'],['Принтер','36','19:40:00'],['Планшет','61','19:40:00']]
-let mode=0,upload=false,vpn=false,alpha=60,fold=false,onlyNew=false,selected=-1,tick=0,filter=false
+let mode=5,upload=false,vpn=false,alpha=60,fold=false,onlyNew=false,selected=-1,tick=0,filter=false
 const time=()=>new Date((19*3600+41*60+35+4*++tick)*1000).toISOString().slice(11,19)
 function add(name,value){items.unshift([time(),name,value]);items.length=Math.min(items.length,40)}
 function toggleVPN(){
@@ -13,13 +13,46 @@ function toggleVPN(){
  add('DNS',vpn?'192.0.2.53':'192.0.2.1')
 }
 function action(id,text,on=false){return '<button id="'+id+'" class="action" aria-pressed="'+on+'">'+text+'</button>'}
+const samples=[8,9,10,8,7,9,10,12,8,8,12,9,8,9,8,7,10,9,11,8,7,10,9,11,9,8,7,8,12,8,10,9,14,9,12,16,24,55,172,245,156,194,88,48,20,12,10,9,12,8,9,7,8,9,10,7,9,8,10,9,9]
+const peak=samples.indexOf(Math.max(...samples))
+let point=peak
+const path=samples.map((v,i)=>(i?'L':'M')+i*10+' '+(138-v*.49)).join(' ')
+function inspect(n){
+ point=n
+ const chart=$('chart')
+ chart.value=n
+ chart.parentElement.style.setProperty('--pos',n/60*100+'%')
+ chart.parentElement.style.setProperty('--level',(138-samples[n]*.49)/160*100+'%')
+ const stamp='19:'+ (n===60?'42:00':'41:'+String(n).padStart(2,'0'))
+ const wifi=n>=37&&n<=44?42:84
+ $('reading').textContent=samples[n]+' мс'
+ $('stamp').textContent=stamp+' · Wi-Fi '+wifi+'%'
+ chart.setAttribute('aria-valuetext',stamp+', '+samples[n]+' мс, Wi-Fi '+wifi+'%')
+ $('jump').textContent=n===peak?'Сейчас →':'К пику ↑'
+ $('hint').textContent=n>=37&&n<=44?'Сбой длился 8 секунд. Пик — 245 мс, Wi-Fi упал до 42%.':'До роутера меньше 50 мс. Пинг до игры может отличаться.'
+}
 function render(){
- tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
- document.querySelector('.cap span').textContent='DEMO / 0'+(mode+1)
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
+ document.querySelector('.cap span').textContent='ДЕМО / '+['NET FEED','APP FLOW','PRIVACY','STEALTH','LAN','PING'][mode]
  const screen=$('screen')
  const focus=screen.contains(document.activeElement)?document.activeElement.id:null
  let title='',tools='',body='',hint=''
- if(mode===0){
+ if(mode===5){
+  title='Пинг до роутера'
+  tools='<button id="jump" class="action"></button>'
+  body=`<div class="readout"><strong id="reading"></strong><code id="stamp"></code></div>
+  <div class="plot">
+  <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#bc92ff"/><stop offset="1" stop-color="#39d5ea"/></linearGradient>
+    <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#a691ff" stop-opacity=".7"/><stop offset="1" stop-color="#39d5ea" stop-opacity="0"/></linearGradient>
+   </defs>
+   <path d="${path} V160 H0Z" fill="url(#shade)"/>
+   <path d="${path}" fill="none" stroke="url(#ink)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  </svg>
+  <input id="chart" type="range" min="0" max="60" aria-label="Секунда на графике пинга">
+  </div><div class="axis"><span>19:41</span><span>↔ Проведи по графику</span><span>19:42</span></div>`
+ }else if(mode===0){
   title='Лента событий'
   tools=action('event','+ Событие')+action('filter','Privacy',filter)
   const visible=items.filter(e=>!filter||['VPN / туннель','DNS','Шлюз'].includes(e[1]))
@@ -30,11 +63,11 @@ function render(){
   tools=action('down','↓ Загрузка',!upload)+action('up','↑ Отдача',upload)
   const k=upload?2:1,rows=[...data].sort((a,b)=>b[k]-a[k])
   body=rows.map(e=>'<div class="row flow"><b>'+e[0]+'</b><div class="track"><div style="width:'+100*e[k]/rows[0][k]+'%"></div></div><code>'+e[k]+' МБ</code></div>').join('')
-  hint='Смени сортировку и найди самое активное приложение.'
+  hint=rows[0][0]+(upload?' отправил':' загрузил')+' больше всех за сутки.'
  }else if(mode===2){
-  title='Изменения'
-  tools=action('vpn',vpn?'Отключить VPN':'Включить VPN',vpn)
-  body=[['DNS',vpn?'192.0.2.53':'192.0.2.1'],['Шлюз','192.0.2.1'],['Туннель',vpn?'Home VPN':'—']].map(e=>'<div class="row pair"><b>'+e[0]+'</b><code>'+e[1]+'</code></div>').join('')+'<p>Пример подключения. Изменения попадают в Net Feed.</p>'
+  title='Настройки сети'
+  tools=action('vpn',vpn?'Убрать VPN':'Имитировать VPN',vpn)
+  body=[['DNS',vpn?'192.0.2.53':'192.0.2.1'],['Шлюз','192.0.2.1'],['Туннель',vpn?'Home VPN':'—']].map(e=>'<div class="row pair"><b>'+e[0]+'</b><code>'+e[1]+'</code></div>').join('')+'<p>Изменения видны во вкладке «Лента».</p>'
   hint='Только имитация. Настройки компьютера не меняются.'
  }else if(mode===3){
   title='Непрозрачность'
@@ -42,19 +75,21 @@ function render(){
   body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=290"></div>'
   hint='Двигай ползунок. Наведи курсор на виджет.'
  }else{
-  title='Кэш Windows'
+  title='Устройства'
   tools=action('new',onlyNew?'Все':'Новые +1',onlyNew)+action('fold',fold?'Развернуть':'Свернуть',fold)
   body=fold?'<button class="strip" id="expand">LAN 03　 +1　 192.0.2.24 ▾</button>':devices.slice(0,onlyNew?1:3).map((e,i)=>'<button class="row host" id="host'+i+'"><b>'+(i?'':'+ ')+e[0]+'</b><code>192.0.2.'+e[1]+'</code><small>'+e[2]+'</small></button>').join('')+(selected>=0?'<p>'+devices[selected][0]+' · MAC 02:00:00:00:00:'+devices[selected][1]+' · Впервые в '+devices[selected][2]+'</p>':'')
-  hint='Нажми запись для деталей или сверни LAN в строку.'
+  hint='Из кэша Windows. Нажми на устройство, чтобы увидеть MAC.'
  }
  screen.innerHTML='<div class="tools"><h3>'+title+'</h3><div>'+tools+'</div></div>'+body
- $('hint').textContent='Пример · '+hint
+ $('hint').textContent=hint
+ if(mode===5)inspect(point)
  if(focus&&$(focus))$(focus).focus({preventScroll:true})
 }
-tabs.forEach((b,i)=>b.onclick=()=>{mode=i;render()})
+tabs.forEach((b,i)=>b.onclick=()=>{mode=+b.dataset.mode;render()})
 $('screen').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  switch(b.id){
+  case 'jump':inspect(point===peak?60:peak);return
   case 'vpn':case 'event':toggleVPN();break
   case 'filter':filter=!filter;break
   case 'down':case 'up':upload=b.id==='up';break
@@ -65,6 +100,7 @@ $('screen').onclick=e=>{
  render()
 }
 $('screen').oninput=e=>{
+ if(e.target.id==='chart'){inspect(+e.target.value);return}
  alpha=Number(e.target.value);$('pct').textContent=alpha+' %';$('glass').style.opacity=alpha/100
 }
 function theme(){
@@ -76,6 +112,12 @@ $('theme').onclick=()=>{
  root.dataset.theme=root.dataset.theme==='light'?'dark':'light'
  try{localStorage.setItem('pinglo-console-theme',root.dataset.theme)}catch{}
  theme()
+}
+$('screen').onpointermove=e=>{
+ if(e.target.id==='chart'&&e.pointerType==='mouse'&&!e.buttons){
+  const box=e.target.getBoundingClientRect()
+  inspect(Math.max(0,Math.min(60,Math.round((e.clientX-box.left)*60/box.width))))
+ }
 }
 const gallery=[...document.querySelectorAll('#gallery button')]
 gallery.forEach(b=>b.onclick=()=>{

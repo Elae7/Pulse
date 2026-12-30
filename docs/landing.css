@@ -5,12 +5,12 @@ body{margin:0;color:var(--ink);background:radial-gradient(ellipse 52% 580px at 7
 main,footer{margin:auto;width:min(1140px,92%)}
 button,a{background:none;color:inherit;text-decoration:none;font:inherit;cursor:pointer;border:none;padding:0}
 button:hover,a:hover,summary:hover{color:var(--acc)}
-nav,.brand,.primary,.cap,.cap strong,.wave,.tabs,.tools,.status,.version,.extras,footer,#gallery{display:flex;align-items:center;gap:12px}
+nav,.brand,.primary,.cap,.cap strong,.tabs,.tools,.status,.version,.extras,footer,#gallery{display:flex;align-items:center;gap:12px}
 nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:18px;border:1px solid var(--line);border-radius:40px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(16px);box-shadow:0 6px 28px #0002;padding:8px 11px;gap:24px;font-size:14px;white-space:nowrap}
 .brand{font-size:18px;font-weight:700;gap:8px;letter-spacing:-.7px}.brand img{width:30px;transition:transform .25s}.brand:hover img{transform:rotate(-12deg) scale(1.13)}
 #theme{background:var(--tile);border-radius:50%;width:32px;height:32px;font-size:21px}
 .hero{display:grid;grid-template-columns:42% 54%;gap:4%;align-items:center;padding:clamp(128px,18vh,210px) 0 64px}
-.version,.cap span,.wave,code,.status,.strip,.row small{font:600 14px/1.45 Consolas,monospace}
+.version,.cap span,code,.status,.strip,.row small{font:600 14px/1.45 Consolas,monospace}
 .version,.cap span{letter-spacing:.1em;color:var(--acc);font-size:13px}
 i{display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 14px var(--mint);flex:none}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(60px,7vw,100px);line-height:.98;letter-spacing:-.065em;margin:19px 0 24px}em{color:var(--acc);font-style:normal}
@@ -19,9 +19,8 @@ header p{max-width:385px;color:var(--dim);font-size:clamp(18px,1.52vw,22px);line
 .primary:hover{color:white;background:#2959df}.primary span{font-size:22px;line-height:1}
 header small{display:block;color:var(--dim);margin-top:12px}
 #console{border:1px solid var(--line);background:var(--panel);border-radius:25px;padding:24px;box-shadow:0 22px 65px #0003,inset 0 1px 0 var(--line);min-width:0}
-.cap,.tools,.wave,footer{justify-content:space-between}
+.cap,.tools,footer{justify-content:space-between}
 .cap strong{gap:9px;font-size:19px}.cap img{width:28px}.cap span{color:var(--dim)}
-.wave{white-space:nowrap;color:var(--mint);margin:18px 0;background:linear-gradient(100deg,var(--tile),transparent);border-radius:12px;padding:5px 12px}.wave svg{min-width:0;height:44px;width:100%}
 .tabs,#gallery{gap:4px;padding:4px;background:var(--bg);border-radius:14px}
 .tabs button,#gallery button,.action{font-size:14px;font-weight:600;flex:1;padding:8px 4px;white-space:nowrap;border-radius:11px}
 button[aria-pressed=true]{color:var(--acc);background:var(--tile)}
@@ -47,12 +46,12 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;font-size:14px}
 }
 @media(max-width:540px){
 nav{gap:13px;font-size:12px;padding:7px 10px}.brand{font-size:16px}.brand img{width:26px}
-#console{padding:14px;border-radius:18px}.tabs{gap:1px}.tabs button,#gallery button{font-size:12px;padding:7px 3px}.tools{gap:4px;flex-wrap:wrap}.tools div{gap:4px}.action{font-size:12px;padding:6px 8px}h3{font-size:15px}.wave{margin:12px 0}
+#console{padding:14px;border-radius:18px}.tabs{gap:1px}.tabs button,#gallery button{font-size:12px;padding:7px 3px}.tools{gap:4px;flex-wrap:wrap}.tools div{gap:4px}.action{font-size:12px;padding:6px 8px}h3{font-size:15px}
 .row{font-size:13px;grid-template-columns:24% 43% 33%}.flow{grid-template-columns:26% 48% 26%}.pair{grid-template-columns:1fr 1fr}.host{grid-template-columns:38% 36% 26%}
-code,.row small,.wave,.strip{font-size:12px}#screen{min-height:280px}.extras{font-size:13px}#inside-app,#faq{margin:68px auto}#zoom{min-height:180px}#gallery button{min-width:26%}
+code,.row small,.strip{font-size:12px}#screen{min-height:280px}.extras{font-size:13px}#inside-app,#faq{margin:68px auto}#zoom{min-height:180px}#gallery button{min-width:26%}
 }
 @media(max-width:375px){nav a:nth-child(4){display:none}.tabs button,.row small,code{font-size:11px}.row{font-size:12px}.hero{padding-top:100px}.action{padding:5px}.tools{gap:8px}.status{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}:root{scroll-behavior:auto}.wave circle{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}:root{scroll-behavior:auto}}
 #mini{max-width:960px;margin:105px auto;display:grid;grid-template-columns:42% 54%;gap:4%;align-items:center}
 #mini h2{line-height:1.04;margin:16px 0}
 #mini p{color:var(--dim);font-size:17px}
@@ -94,3 +93,59 @@ code,.row small,.wave,.strip{font-size:12px}#screen{min-height:280px}.extras{fon
 #dockPanel{margin-bottom:13px;border-radius:8%/11%;overflow:hidden}
 #miniShot{border-radius:8%/11%}
 @media(max-width:425px){.desktopTime{right:6%}#dockBtn:after{display:none}}
+
+/* Interactive network monitor */
+.hero{grid-template-columns:46% 52%;gap:2%;padding:clamp(115px,16vh,160px) 0 58px;position:relative}
+.hero:before{content:"";position:absolute;inset:0 -3%;z-index:-1;background:radial-gradient(var(--dim) .8px,transparent 1px) 0 0/19px 19px;opacity:.23;mask-image:radial-gradient(ellipse at 68% 47%,#000,transparent 74%)}
+h1{font-size:clamp(53px,5.55vw,69px);line-height:1.04;letter-spacing:-.061em}
+em{background:linear-gradient(110deg,var(--mint),var(--acc) 52%,#a28afa);color:transparent;background-clip:text}
+header p{max-width:355px}
+.primary{border-radius:40px;background:linear-gradient(125deg,#2565ea,#5647dc);transition:transform .18s}
+.primary:hover{transform:translateY(-3px)}
+#console{background:linear-gradient(145deg,#97d8ff18,transparent 50%,#b995ff16),var(--panel);box-shadow:0 36px 94px #11238628,inset 0 1px 0 #ffffff35;border-radius:28px}
+.cap span,.advanced button,.axis{font:600 12px Consolas,monospace;color:var(--dim)}
+.tabs{margin-top:20px;align-items:stretch}
+.tabs button{font-size:21px;padding:8px 0;line-height:1.4}
+.tabs span{display:block;font:600 13px "Segoe UI",sans-serif}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#62ceff22,#9877ff25);box-shadow:inset 0 0 0 1px #8fbbff44}
+.advanced,.axis,.readout{display:flex;align-items:center;justify-content:space-between}
+.advanced{margin-top:14px;gap:6px}
+.advanced button{padding:9px 0;border-radius:10px;border:1px solid var(--line);flex:1}
+.advanced button:hover,.axis span:nth-child(2){color:var(--acc)}
+.readout strong{font-size:40px;line-height:1.2;letter-spacing:-.05em}
+.plot{position:relative;height:146px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/10% 100%}
+.plot svg,#chart{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#chart{appearance:none;cursor:crosshair;background:transparent}
+#chart::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+#chart::-moz-range-thumb{width:1px;height:1px;border:none;background:none}
+.plot:before,.plot:after{content:"";position:absolute;z-index:1;left:var(--pos);pointer-events:none}
+.plot:before{height:100%;border-left:1px dashed var(--acc)}
+.plot:after{top:var(--level);transform:translate(-50%,-50%);background:var(--mint);border:2px solid var(--panel);width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 6px #70ecd433,0 0 22px var(--mint)}
+.axis{padding:5px 0 14px}
+.track div{height:11px;border-radius:8px;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .plot:after{animation:beacon 2s infinite}
+ @keyframes beacon{50%{box-shadow:0 0 0 10px #70ecd400,0 0 25px var(--mint)}}
+ .track div{animation:grow .42s ease-out}
+ @keyframes grow{from{transform:scaleX(0)}}
+}
+#screen{min-height:305px}
+.status{min-height:38px}
+@media(max-width:965px){
+ .hero{grid-template-columns:100%;gap:30px;padding:98px 0 40px}
+ h1{font-size:min(10.8vw,68px)}
+ header p{max-width:345px;font-size:17px}
+}
+@media(max-width:540px){
+ #console{padding:14px;border-radius:22px}
+ .tabs{margin-top:12px}
+ .tabs span{font-size:clamp(10px,2.85vw,13px)}
+ .tabs button{font-size:18px;white-space:normal}
+ .tabs button:nth-child(2){flex:1.35}
+ .axis,.advanced button,.cap span{font-size:11px}
+ .readout strong{font-size:31px}
+ #screen{min-height:276px}
+ .plot{height:128px}
+ header small{font-size:12px}
+ .status{font-size:11px}
+}
