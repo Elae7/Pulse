@@ -94,7 +94,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("Pinglo 2.6.3  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("Pinglo 2.6.4  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);

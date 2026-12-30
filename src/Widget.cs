@@ -138,7 +138,8 @@ internal partial class MainWindow {
   var close=MiniButton("×",()=>mini.Hide(),"Закрыть виджет");
   var dragLabel=T("Pinglo",17,fg,true);dragLabel.ToolTip="Перетащи, чтобы переместить виджет";
   dragLabel.Cursor=Cursors.SizeAll;
-  var title=Between(dragLabel,Line(miniPinButton,settings,close));
+  var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
+  var title=Between(Line(symbol,dragLabel),Line(miniPinButton,settings,close));
 
   miniPingButton=MiniButton("Пинг",()=>SelectWidgetMetric(true));
   miniTrafficButton=MiniButton("Трафик",()=>SelectWidgetMetric(false));

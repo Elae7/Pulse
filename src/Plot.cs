@@ -10,6 +10,7 @@ internal class Plot:FrameworkElement {
  public DateTime[] Times;
  public DateTime? HighlightedStart,HighlightedEnd;
  public bool PingMode;
+ public string Unit;
  public System.Windows.Controls.TextBlock Readout;
  int cursor=-1;
  public DateTime? SelectedTime {
@@ -68,7 +69,7 @@ internal class Plot:FrameworkElement {
    int count=Math.Min(a.Length-1,4);
    for(int j=0;j<=count&&count>0;j++){int k=(int)Math.Round(j*(a.Length-1.0)/count);Text(dc,Times[k].ToString("HH:mm:ss"),left-36+width*k/(a.Length-1),top+h+9);}
    if(count==0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
-   if(vals.Count==0)Text(dc,PingMode?"Роутер не ответил":"Скорость появится после второго замера",left+12,top+h*.35);
+   if(vals.Count==0)Text(dc,PingMode?"Роутер не ответил":"Пока нет данных",left+12,top+h*.35);
   }
   foreach(var series in full?new[]{a,b}:new[]{a}){
    var ink=(SolidColorBrush)(series==a?first:second);
@@ -98,7 +99,7 @@ internal class Plot:FrameworkElement {
    dc.DrawLine(new Pen(first,1),new Point(x,0),new Point(x,top+h));
    dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
    if(!double.IsNaN(a[i]))dc.DrawEllipse(first,new Pen(Brushes.White,1),new Point(x,top+h*(1-a[i]/max)),3.6,3.6);
-   if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(PingMode?(double.IsNaN(a[i])?"нет ответа":F(a[i])+" мс"):"↓"+F(a[i])+"  ↑"+F(b[i]));
+   if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?"нет ответа":F(a[i])+" мс"):"↓"+F(a[i])+"  ↑"+F(b[i]));
   }
  }
 }

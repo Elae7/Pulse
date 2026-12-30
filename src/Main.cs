@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.6.3.0")]
+[assembly:AssemblyVersion("2.6.4.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -120,10 +120,10 @@ internal partial class MainWindow:Window {
   for(int j=0;j<elements.Length;j++){Grid.SetColumn(elements[j],j);g.Children.Add(elements[j]);}return g;
  }
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
- Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(14),Background=B(card)};}
+ Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(19),Background=B(card)};}
  Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
   var b=new Button{Content=label,Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
-  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
+  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(16));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
@@ -136,13 +136,14 @@ internal partial class MainWindow:Window {
  void Draw(){
   var focusedPlot=Keyboard.FocusedElement as Plot;
   var focusedCard=Keyboard.FocusedElement as Button;
+  var tile=focusedCard==null?null:focusedCard.Tag as string;
   DateTime? incidentCardTime=focusedCard==null?null:focusedCard.Tag as DateTime?;
   bool restoreMarker=focusedPlot!=null&&focusedPlot==currentPlot&&now!=null&&lastDrawnNetwork==now.Id;
   bool restoreIncidentFocus=focusedPlot!=null&&focusedPlot==incidentPlot;
   if(page!=5||labTab!=0){selectedIncident=null;incidentPlot=null;}
   lastDrawnNetwork=now==null?null:now.Id;
   Palette();
-  Background=B(bg);double scroll=view==null?0:view.VerticalOffset;
+  Background=new LinearGradientBrush(((SolidColorBrush)B(light?"#E8F1FF":winter?"#112645":"#1A2140")).Color,((SolidColorBrush)B(bg)).Color,65);double scroll=view==null?0:view.VerticalOffset;
   var root=new DockPanel{Margin=new Thickness(17,12,17,12)};
   root.Children.Add(Header());
   body=new StackPanel{Margin=new Thickness(0,0,5,0)};box=null;
@@ -155,6 +156,7 @@ internal partial class MainWindow:Window {
    var devices=Btn("Устройства   ·   "+now.Devices.Count+"   →",()=>Navigate(1),false,"Список из кэша Windows");
    body.Children.Add(Between(devices,Line(Btn("Проверить связь",Tools,true),Btn("Сохранить отчёт",Report))));
   }
+  if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
   if(restoreMarker&&page==0&&currentPlot!=null){
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
    currentPlot.Focus();
@@ -162,44 +164,97 @@ internal partial class MainWindow:Window {
   if(restoreIncidentFocus&&incidentPlot!=null)incidentPlot.Focus();
   view.ScrollToVerticalOffset(scroll);
  }
- Border Metric(string label,string value,string unit,string color,Func<Sample,double> get){
-  var v=T(value,26,fg,true);var u=T("  "+unit,12,sub);u.Margin=M(9);
-  var p=Stack(T(label,13,color,true),Line(v,u));p.Children[1].SetValue(MarginProperty,M(4,3));
-  var spark=new Plot(history.Skip(Math.Max(0,history.Count-28)).Select(get).ToArray(),null,color,blue,sub,edge){Height=20};
-  p.Children.Add(spark);return Frost(PanelBox(p,11),color);
+
+ readonly List<Button> tiles=new List<Button>();
+ void ChooseMetric(int index){
+  mode=index+1;Draw();tiles[index].Focus();
+  if(SystemParameters.ClientAreaAnimation)
+   currentPlot.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.35,1,TimeSpan.FromMilliseconds(190)));
  }
  void Overview(){
-  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-6,0,-6,14)};
-  foreach(var panel in new[]{Metric("↓   Загрузка",F(now.Down),"Мбит/с",light?"#075B90":"#7FD8FF",s=>s.Down),Metric("↑   Отдача",F(now.Up),"Мбит/с",blue,s=>s.Up),Metric("↔   До роутера",F(now.Ping),"мс",now.Ping>100?amber:purple,s=>s.Ping),Metric(now.Wifi?"◉   Сигнал Wi-Fi":"Линия Ethernet",now.Wifi?F(now.Signal):F(now.Link),now.Wifi?"%":"Мбит/с",now.Signal<45?amber:green,s=>s.Wifi?s.Signal:s.Link)}){
-   panel.Margin=new Thickness(6,0,6,0);metrics.Children.Add(panel);
-  }
+  var data=history.Where(x=>x.Id==now.Id&&(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
+  string[] names={"Пинг","Загрузка","Отдача",now.Wifi?"Сигнал Wi-Fi":"Линия Ethernet"};
+  string[] units={"мс","Мбит/с","Мбит/с",now.Wifi?"%":"Мбит/с"};
+  string[] colors={now.Ping>=100?amber:purple,light?"#006DA4":"#58DDFD",blue,now.Wifi&&now.Signal<45?amber:green};
+  Func<Sample,double>[] values={x=>x.Ping,x=>x.Down,x=>x.Up,x=>now.Wifi?x.Signal:(x.Link>0?x.Link:double.NaN)};
+  tiles.Clear();
+  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-5,3,-5,12)};
+  for(int j=0;j<4;j++){
+   int i=j;bool active=mode==i+1;
+   var accent=colors[i];
+   var value=F(values[i](now));
+   var title=Between(T(names[i],14,active?fg:sub,true),T(active?"●":"↗",14,accent,true));
+   var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=38,Child=Line(T(value,29,fg,true),T("  "+units[i],12,sub))};
+   number.Margin=M(1,5);
+   var spark=new Plot(data.Skip(Math.Max(0,data.Count-32)).Select(values[i]).ToArray(),null,accent,blue,sub,edge){Height=22};
+   var shell=Frost(PanelBox(Stack(title,number,spark),11),accent);
 
+   var glow=new RadialGradientBrush(Color.FromArgb((byte)(light?36:48),135,193,255),Colors.Transparent){RadiusX=.72,RadiusY=1.1};
+   var highlight=new Border{Background=glow,CornerRadius=new CornerRadius(18),IsHitTestVisible=false,Opacity=0};
+   ((Grid)shell.Child).Children.Insert(1,highlight);
+   var button=Btn("",()=>ChooseMetric(i),false,"Открыть график · "+names[i],true);
+   button.Tag="metric-"+i;button.Content=shell;button.Padding=new Thickness(0);button.Margin=new Thickness(5,0,5,0);
+   button.FocusVisualStyle=null;
+   System.Windows.Automation.AutomationProperties.SetName(button,names[i]+" "+value+" "+units[i]+(active?", выбрано":""));
+   Action paint=()=>{
+    bool hot=button.IsKeyboardFocused||button.IsMouseOver;
+    shell.BorderBrush=B(hot?fg:active?accent:edge);
+    shell.Background=B(hot||active?tint:card);
+    button.Background=Brushes.Transparent;
+   };
+   if(SystemParameters.ClientAreaAnimation){
+    button.MouseMove+=(sender,e)=>{
+     var point=e.GetPosition(button);
+     glow.Center=glow.GradientOrigin=new Point(point.X/Math.Max(1,button.ActualWidth),point.Y/Math.Max(1,button.ActualHeight));
+     highlight.Opacity=1;
+    };
+    button.MouseLeave+=delegate{highlight.Opacity=0;};
+   }
+   paint();button.MouseEnter+=delegate{paint();};button.MouseLeave+=delegate{paint();};
+   button.IsKeyboardFocusedChanged+=delegate{paint();};
+   button.PreviewKeyDown+=(sender,e)=>{
+    if(e.Key!=Key.Left&&e.Key!=Key.Right)return;
+    e.Handled=true;ChooseMetric((i+(e.Key==Key.Right?1:3))%4);
+   };
+   tiles.Add(button);metrics.Children.Add(button);
+  }
+  body.Children.Add(metrics);
+  int index=mode==0?1:mode-1;
+  var get=values[index];var unit=units[index];var color=colors[index];
   var range=Line();foreach(int n in new[]{1,5,15}){int k=n;range.Children.Add(Btn(k+" мин",()=>{minutes=k;Draw();},k==minutes));}
-  var data=history.Where(x=>(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
-  var legend=Line(T(mode==0?"●  Загрузка     ":"●  До роутера    ",12,purple),T(mode==0?"●  Отдача     ":"",12,blue),T(mode==0?"Мбит/с":"мс",12,sub));legend.Margin=M(8,10);
-  var readout=T(data.Last().At.ToString("HH:mm:ss"),12,sub);readout.FontFamily=new FontFamily("Consolas");
-  var graph=new Plot(data.Select(z=>mode==0?z.Down:z.Ping).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),purple,blue,sub,edge){Height=140,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout};
+  var readout=T("",12,sub);
+  var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
+   Height=127,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
   currentPlot=graph;
-  var tabs=Line(Btn("Пинг",()=>SelectPlot(1),mode==1),Btn("Трафик",()=>SelectPlot(0),mode==0));
-  var chart=PanelBox(Stack(Between(tabs,range),Between(legend,readout),graph));chart.Margin=new Thickness(0,0,14,0);
-  var replies=data.Where(z=>!double.IsNaN(z.Ping)).Select(z=>z.Ping).ToList();
-  string hint=Hint(data);
-  var label=T(hint,13,hint=="Связь стабильна"?green:amber,true);label.TextWrapping=TextWrapping.Wrap;label.Margin=M(4,8);
-  var peak=data.Where(s=>!double.IsNaN(s.Ping)).OrderByDescending(s=>s.Ping).FirstOrDefault();
-  var find=Btn("К пику",()=>{
+  var legend=mode==0?Line(T("↓ Загрузка   ",12,color),T("↑ Отдача · Мбит/с",12,blue)):Line(T("●  "+names[index],13,color,true));
+  var info=Between(legend,readout);info.Margin=M(8,10);
+  var tabs=Line(Btn("Трафик ↕",()=>SelectPlot(0),mode==0,"Загрузка и отдача вместе"));
+
+  var chart=PanelBox(Stack(Between(tabs,range),info,graph));chart.Margin=new Thickness(0,0,14,0);
+  var valid=data.Where(x=>!double.IsNaN(get(x))).OrderBy(get).ToList();
+  bool low=mode==4&&now.Wifi;
+  var peak=low?valid.FirstOrDefault():valid.LastOrDefault();
+  var find=Btn(low?"К минимуму":"К пику",()=>{
    if(peak==null)return;
-   SelectPlot(1);currentPlot.RestoreMarker(peak.At);currentPlot.Focus();currentPlot.InvalidateVisual();
-  },true,"Показать самый долгий ответ роутера");find.IsEnabled=peak!=null;
-  var live=T(F(now.Ping)+" мс",29,purple,true);live.ToolTip="Текущий пинг до роутера";
-  var diag=PanelBox(Stack(Between(live,Btn("Детали",Info)),label,
-   Between(T(peak==null?"Нет ответов":"Пик  "+F(peak.Ping)+" мс",16,fg,true),find),Pair("Средний пинг",replies.Count==0?"—":F(Math.Round(replies.Average()))+" мс"),
-   Pair("Без ответа",!now.Probe?"—":(data.Count-replies.Count)+" из "+data.Count),Pair("Линия",now.Link>0?now.Link+" Мбит/с":"—")));
-  Frost(diag,green);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,14);body.Children.Add(g);body.Children.Add(metrics);
+   currentPlot.RestoreMarker(peak.At);currentPlot.Focus();currentPlot.InvalidateVisual();
+  },true,"Показать на графике");find.IsEnabled=peak!=null;
+  var hint=Hint(data);
+  var label=T(hint,18,hint=="Связь стабильна"?green:fg,true);
+  label.TextWrapping=TextWrapping.Wrap;label.Margin=M(0,9);
+  string[] tips={"Чем меньше задержка, тем быстрее отвечает роутер.","Сколько данных получает ПК.","Сколько данных отправляет ПК.",now.Wifi?"Чем выше процент, тем сильнее сигнал.":"Скорость соединения по кабелю."};
+  legend.ToolTip=tips[index];
+  var controls=Between(find,Btn("Детали",Info));controls.Margin=M(7);
+  var diag=PanelBox(Stack(label,T((mode==0?"Загрузка":names[index])+"   ·   "+minutes+" мин",13,color,true),
+   Pair(low?"Минимум":"Максимум",peak==null?"—":F(get(peak))+" "+unit),
+   Pair("В среднем",peak==null?"—":F(valid.Average(get))+" "+unit),
+   mode==1?Pair("Без ответа",!now.Probe?"—":(data.Count-valid.Count)+" из "+data.Count):Pair("Замеров",valid.Count.ToString()),
+   controls));
+  Frost(diag,color);var g=Columns(new[]{1.85,1},chart,diag);g.Margin=M(0,10);body.Children.Add(g);
  }
  string Hint(List<Sample> data){
   if(!now.Probe)return "Шлюз вне частной сети";
   if(double.IsNaN(now.Ping))return "Шлюз не ответил на ping";
-  if(now.Signal<45)return "Слабый сигнал Wi-Fi";
+  if(now.Wifi&&now.Signal<45)return "Слабый сигнал Wi-Fi";
   if(data.Count<3)return "Собираю замеры…";
   if(data.Count(z=>double.IsNaN(z.Ping))>0)return "Были пропуски ответов";
   if(data.Any(z=>z.Ping>=100))return "Был скачок пинга";

@@ -288,7 +288,7 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   document.querySelector('[data-img][aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
-  screenImage.src=button.dataset.img+'.png?v=263'
+  screenImage.src=button.dataset.img+'.png?v=264'
   screenImage.alt=button.textContent+' · демо Pinglo'
   const screenCaption=$('screenCaption')
   if(screenCaption)screenCaption.textContent=button.dataset.description||screenImage.alt
@@ -411,3 +411,7 @@ if(location.protocol==='file:'){
   link.href='../dist/'+link.href.split('/').pop()
  }
 }
+
+;document.querySelectorAll("[data-gallery-target]").forEach(link=>link.addEventListener("click",()=>{
+ document.querySelector('.views [data-img="'+link.dataset.galleryTarget+'"]')?.click()
+}))

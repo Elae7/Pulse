@@ -20,7 +20,7 @@ internal partial class MainWindow{
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04","Принтер","В кэше",true));
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
-  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","ping","lab","incident","guard"}){
+  foreach(string screen in new[]{"dark","light","map","week","mini","mini-ping","ping","wifi","compact","lab","incident","guard"}){
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
     history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;
@@ -32,8 +32,14 @@ internal partial class MainWindow{
     now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;comparedSettings=true;
    }
    page=screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
+   if(screen=="wifi"||screen=="compact"){
+    for(int key=0;key<4;key++){
+     tiles[key].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+     if(mode!=key+1||currentPlot.Times.Length!=76)return 11;
+    }
+   }
    FrameworkElement el=(FrameworkElement)Content;
-   var size=new Size(960,page==0||page==5?528:690);
+   var size=new Size(screen=="compact"?704:960,page==0||page==5?528:690);
    if(screen=="mini"||screen=="mini-ping"){
     widgetOptions.ShowPing=widgetOptions.Pinned=screen=="mini-ping";
     widgetOptions.AlertThreshold=widgetOptions.ShowPing?120:100;
@@ -43,7 +49,7 @@ internal partial class MainWindow{
    el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();
    var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
    var visual=new DrawingVisual();
-   using(var dc=visual.RenderOpen()){dc.DrawRectangle(B(bg),null,new Rect(size));}
+   using(var dc=visual.RenderOpen()){dc.DrawRectangle(page==0&&!screen.StartsWith("mini")?Background:B(bg),null,new Rect(size));}
    bmp.Render(visual);bmp.Render(el);
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
    using(var file=File.Create(Path.Combine(dir,screen+".png")))png.Save(file);

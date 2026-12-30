@@ -23,8 +23,9 @@ internal partial class MainWindow {
     var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?90:260)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
     scale.BeginAnimation(ScaleTransform.ScaleXProperty,a);scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
    };
-   b.MouseEnter+=(s,e)=>animate(1.025);b.MouseLeave+=(s,e)=>animate(1);
-   b.PreviewMouseDown+=(s,e)=>animate(.965);b.PreviewMouseUp+=(s,e)=>animate(1.025);
+   Action focus=()=>animate(b.IsKeyboardFocused||b.IsMouseOver?1.025:1);
+   b.IsKeyboardFocusedChanged+=delegate{focus();};b.MouseEnter+=delegate{focus();};b.MouseLeave+=delegate{focus();};
+   b.PreviewMouseDown+=(s,e)=>animate(.965);b.PreviewMouseUp+=delegate{focus();};b.LostMouseCapture+=delegate{focus();};
   }
  }
  void More(){
@@ -40,7 +41,7 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.6.3   ·   Портативное приложение"));
+  p.Children.Add(Desc("Версия 2.6.4   ·   Портативное приложение"));
   Plan(p,"Pinglo для Windows","Показывает связь с роутером каждые четыре секунды. В «Инструментах» можно сравнить замеры и узнать, что изменилось в подключении.");
   p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки DNS и HTTPS и поиск обновлений запускаются только по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");

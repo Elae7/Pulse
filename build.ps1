@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.Drawing
 $b=[Drawing.Bitmap]::new(128,128)
 $g=[Drawing.Graphics]::FromImage($b)
 $g.SmoothingMode='AntiAlias'
-$brush=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.Point]::new(0,0),[Drawing.Point]::new(128,128),[Drawing.Color]::FromArgb(121,216,255),[Drawing.Color]::FromArgb(145,115,246))
+$brush=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.Point]::new(0,0),[Drawing.Point]::new(128,128),[Drawing.Color]::FromArgb(32,153,255),[Drawing.Color]::FromArgb(74,49,232))
 $shape=[Drawing.Drawing2D.GraphicsPath]::new()
 $shape.AddArc(2,2,56,56,180,90)
 $shape.AddArc(70,2,56,56,270,90)
@@ -15,13 +15,14 @@ $shape.AddArc(70,70,56,56,0,90)
 $shape.AddArc(2,70,56,56,90,90)
 $shape.CloseFigure()
 $g.FillPath($brush,$shape)
-$pen=[Drawing.Pen]::new([Drawing.Color]::FromArgb(11,17,35),16)
+$pen=[Drawing.Pen]::new([Drawing.Color]::White,14)
 $pen.LineJoin='Round'
 $pen.StartCap='Round'
 $pen.EndCap='Round'
-$g.DrawLine($pen,38,98,38,56)
-$g.DrawArc($pen,38,30,52,52,180,270)
-$g.FillEllipse($pen.Brush,56,48,16,16)
+$g.DrawLine($pen,41,45,41,56)
+$g.DrawLine($pen,87,45,87,56)
+$pen.Width=10
+$g.DrawLines($pen,[Drawing.Point[]]@([Drawing.Point]::new(26,79),[Drawing.Point]::new(41,79),[Drawing.Point]::new(53,90),[Drawing.Point]::new(68,68),[Drawing.Point]::new(79,79),[Drawing.Point]::new(102,79)))
 $png=[IO.MemoryStream]::new()
 $b.Save($png,[Drawing.Imaging.ImageFormat]::Png)
 $icon=[IO.BinaryWriter]::new([IO.File]::Create("$PWD\dist\Pulse.ico"))

@@ -9,13 +9,13 @@ internal partial class MainWindow {
  bool winter=false;
  int mode=1;
  void Palette(){
-  bg=light?"#F4F5F7":winter?"#090E19":"#0D0F14";
-  card=light?"#FFFFFF":winter?"#111B2B":"#191C24";
-  edge=light?"#E2E5EA":winter?"#29394E":"#303440";
+  bg=light?"#F4F5F7":winter?"#090E19":"#070910";
+  card=light?"#FFFFFF":winter?"#111B2B":"#131726";
+  edge=light?"#E2E5EA":winter?"#29394E":"#2B3145";
   fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2ADBF";
   purple=light?"#036B9C":winter?"#72D9FF":"#82BEFF";
   blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#6FDEC8";
-  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#203452";
+  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#213358";
  }
  Brush Glass(string accent){
   var g=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,.8)};
@@ -31,9 +31,19 @@ internal partial class MainWindow {
   layer.Children.Add(new Border{Child=el,Padding=box.Padding});
   box.Child=layer;return box;
  }
+
  Border Mark(){
-  return new Border{Width=34,Height=34,CornerRadius=new CornerRadius(9),Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#79D8FF"),(Color)ColorConverter.ConvertFromString("#9173F6"),55),
-   Child=new System.Windows.Shapes.Path{Data=Geometry.Parse("M10 26 V15 A7 7 0 1 1 17 22 M17 15 h.05"),Stroke=B("#0B1123"),StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeThickness=4.2}};
+  var eyes=new System.Windows.Shapes.Path{Data=Geometry.Parse("M11 12V15 M23 12V15"),Stroke=Brushes.White,StrokeThickness=3.8,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
+  var blink=new ScaleTransform(1,1,17,13.5);
+  eyes.RenderTransform=blink;
+  var face=new Grid{Width=34,Height=34};
+  face.Children.Add(eyes);
+  face.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M7 21 H11 L14 24 L18 18 L21 21 H27"),Stroke=Brushes.White,StrokeThickness=2.7,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round});
+  var logo=new Border{Width=34,Height=34,CornerRadius=new CornerRadius(10),Background=new LinearGradientBrush(Color.FromRgb(32,153,255),Color.FromRgb(74,49,232),65),Child=face};
+  logo.MouseEnter+=delegate{
+   if(SystemParameters.ClientAreaAnimation)blink.BeginAnimation(ScaleTransform.ScaleYProperty,new System.Windows.Media.Animation.DoubleAnimation(1,.08,TimeSpan.FromMilliseconds(95)){AutoReverse=true});
+  };
+  return logo;
  }
  UIElement Header(){
   var logo=Mark();
@@ -56,7 +66,7 @@ internal partial class MainWindow {
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(page==5&&labTab>=2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   LIVE    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  var clock=T(page==5&&labTab>=2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   СЕЙЧАС    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
@@ -64,15 +74,15 @@ internal partial class MainWindow {
    signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
    signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
-   var left=Line(T("‹ ",16,blue,true),T(now.Wifi?"Wi-Fi":"Ethernet",14,purple,true),T(" ›",16,blue,true),T("   ПК",12,sub));
+   var left=Line(T(now.Wifi?"Wi-Fi":"Ethernet",14,purple,true),T("   ПК",12,sub));
    var right=Line(T("Роутер     ",12,sub),clock);
    signal.Margin=new Thickness(16,3,16,3);
    row=Columns(new[]{-1.0,1,-1},left,signal,right);
    left.ToolTip=status;
   }else{row=Between(T(status,13,now==null?amber:sub),clock);SyncSignal();}
   var outer=new Grid{Height=signal==null?34:52,Margin=M(0,9),ClipToBounds=true};
-  outer.Children.Add(new Border{CornerRadius=new CornerRadius(9),Background=B(card)});
-  if(winter)outer.Children.Add(new Aurora{Stars=true,Opacity=light?.22:.36});
+  outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=B(card)});
+  outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.16:winter?.36:.23});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }
