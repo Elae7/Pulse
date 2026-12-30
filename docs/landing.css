@@ -17,6 +17,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(60px,7vw,100px);line-height:.98;letter-sp
 header p{max-width:385px;color:var(--dim);font-size:clamp(18px,1.52vw,22px);line-height:1.45;margin-bottom:32px}
 .primary{background:#356aff;color:white;font-weight:650;border-radius:16px;width:fit-content;padding:14px 23px;box-shadow:0 6px 28px #295cff40}
 .primary:hover{color:white;background:#2959df}.primary span{font-size:22px;line-height:1}
+.releaseLink{display:inline-block;margin-top:8px;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
 header small{display:block;color:var(--dim);margin-top:12px}
 #console{border:1px solid var(--line);background:var(--panel);border-radius:25px;padding:24px;box-shadow:0 22px 65px #0003,inset 0 1px 0 var(--line);min-width:0}
 .cap,.tools,footer{justify-content:space-between}
@@ -50,7 +51,7 @@ nav{gap:13px;font-size:12px;padding:7px 10px}.brand{font-size:16px}.brand img{wi
 .row{font-size:13px;grid-template-columns:24% 43% 33%}.flow{grid-template-columns:26% 48% 26%}.pair{grid-template-columns:1fr 1fr}.host{grid-template-columns:38% 36% 26%}
 code,.row small,.strip{font-size:12px}#screen{min-height:280px}.extras{font-size:13px}#inside-app,#faq{margin:68px auto}#zoom{min-height:180px}#gallery button{min-width:26%}
 }
-@media(max-width:375px){nav a:nth-child(4){display:none}.tabs button,.row small,code{font-size:11px}.row{font-size:12px}.hero{padding-top:100px}.action{padding:5px}.tools{gap:8px}.status{font-size:11px}}
+@media(max-width:375px){nav{gap:9px}.tabs button,.row small,code{font-size:11px}.row{font-size:12px}.hero{padding-top:100px}.action{padding:5px}.tools{gap:8px}.status{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}:root{scroll-behavior:auto}}
 #mini{max-width:960px;margin:105px auto;display:grid;grid-template-columns:42% 54%;gap:4%;align-items:center}
 #mini h2{line-height:1.04;margin:16px 0}
