@@ -39,11 +39,13 @@ internal partial class MainWindow {
  void ReadPorts(){
   try{
    var os=IPGlobalProperties.GetIPGlobalProperties();
-   var data=os.GetActiveTcpListeners().Select(x=>Port("TCP",x))
+   var listeners=os.GetActiveTcpListeners();
+   var data=listeners.Select(x=>Port("TCP",x))
     .Concat(os.GetActiveUdpListeners().Select(x=>Port("UDP",x))).Distinct().OrderBy(x=>x).ToArray();
+   string common=string.Join(", ",listeners.Select(x=>x.Port).Where(n=>new[]{80,443,22,3389,445}.Contains(n)).Distinct().OrderBy(n=>n));
    priorSockets=sockets;sockets=data;
    changedOnly=priorSockets!=null;
-   portMessage=DateTime.Now.ToString("HH:mm:ss")+"   /   "+data.Length+" привязок. Внешняя доступность не проверялась.";
+   portMessage=DateTime.Now.ToString("HH:mm:ss")+"   /   "+data.Length+" привязок. Внешняя доступность не проверялась."+"\nTCP 22, 80, 443, 445, 3389  ·  слушают на ПК: "+(common.Length==0?"нет":common);
   }catch(NetworkInformationException){portMessage="Windows не вернула список. Предыдущий снимок сохранён.";}
   Draw();
  }
@@ -58,11 +60,13 @@ internal partial class MainWindow {
  }
  void Lab(DateTime? incidentCardTime){
   var bar=Between(T("Инструменты",19,fg,true),Line(
+    Btn("Pro",()=>{labTab=4;Draw();},labTab==4,"Радар, подключения и защита ПК"),
     Btn("Сбои",()=>{labTab=0;OpenIncident(null);},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
     Btn("Подключение",()=>{labTab=3;Draw();},labTab==3)));
   bar.Margin=M(5,14);body.Children.Add(bar);
+  if(labTab==4){ProTools();return;}
   if(labTab==3){Guard();return;}
   var p=Stack();
   Button focusedCard=null;

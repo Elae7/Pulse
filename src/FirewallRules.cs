@@ -73,9 +73,18 @@ internal partial class MainWindow {
   try{
    var nic=NetworkInterface.GetAllNetworkInterfaces().SingleOrDefault(n=>n.Name==s.Tunnel&&n.OperationalStatus==OperationalStatus.Up&&n.Id!=s.AdapterId);
    if(nic==null){MessageBox.Show(owner,"Нужен один активный VPN и отдельный основной адаптер.");return;}
-   if(MessageBox.Show(owner,"Если адаптер "+nic.Name+" отключится, Pinglo попробует запретить весь исходящий трафик через "+s.Nic.Name+". Это может помешать повторному подключению VPN.\n\nПроверка раз в секунду, возможна утечка до блокировки. Правило сохранится при выходе. Удаление в «Контроль → Правила Pinglo». Включить до первого срабатывания или выхода?","VPN · Блокировка",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+   if(MessageBox.Show(owner,"Если адаптер "+nic.Name+" отключится, Pinglo попробует запретить весь исходящий трафик через "+s.Nic.Name+". Это может помешать повторному подключению VPN.\n\nПроверка при смене адреса и раз в секунду, возможна утечка до блокировки. Правило сохранится при выходе. Удаление в «Контроль → Правила Pinglo». Включить до первого срабатывания или выхода?","VPN · Блокировка",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
    protectedNic=s.AdapterId;protectedName=s.Nic.Name;armedTunnel=nic.Id;owner.Close();
   }catch{MessageBox.Show(owner,"Не удалось выбрать адаптер.");}
+ }
+ void NetworkChangeCleanup(){NetworkChange.NetworkAddressChanged-=AddressChanged;}
+ void AddressChanged(object sender,EventArgs e){
+  if(Dispatcher.HasShutdownStarted)return;
+  Dispatcher.BeginInvoke(new Action(()=>{
+   if(exiting)return;
+   if(canary!=null){EndCanary("Адрес сети изменился");RefreshPro();}
+   CheckTunnel();
+  }));
  }
  void CheckTunnel(){
   if(armedTunnel==null||previewOnly)return;

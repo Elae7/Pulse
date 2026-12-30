@@ -44,7 +44,7 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.9.0   ·   Портативное приложение"));
+  p.Children.Add(Desc("Версия 2.10.0   ·   Портативное приложение"));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события в Net Feed, трафик программ в App Flow и изменения подключения в Privacy.");
   p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");

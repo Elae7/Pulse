@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.9.0.0")]
+[assembly:AssemblyVersion("2.10.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -66,7 +66,7 @@ internal partial class MainWindow:Window {
   }catch{}
   timer.Tick+=delegate{SampleNow();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
-  Closed+=delegate{timer.Stop();};
+  Closed+=delegate{timer.Stop();EndCanary("Выход");NetworkChangeCleanup();};
   PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is Button)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
   Draw();
  }
@@ -109,7 +109,7 @@ internal partial class MainWindow:Window {
   }
   if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
   RefreshTray();if(!IsVisible)return;
-  if(page==5&&labTab>=2&&lastDrawnNetwork==(now==null?null:now.Id))return;
+  if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
   if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
   else UpdateRows();

@@ -21,7 +21,7 @@ internal partial class MainWindow{
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,"Устройство "+i,"В кэше",true));
   for(int j=0;j<7;j++)for(int k=8;k<21;k++)if(k%7!=2)hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
-  foreach(string capture in new[]{"dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"pro","dark","light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="lab"){
     history[27].Ping=129;history[27].Signal=58;
@@ -38,7 +38,8 @@ internal partial class MainWindow{
     now.PrivacyDns="192.0.2.1";now.Tunnel="Домашний VPN";
     log.Insert(0,Tuple.Create(start,"Новая запись","192.0.2.24"));log.Insert(0,Tuple.Create(start.AddSeconds(44),"Шлюз","192.0.2.2 → 192.0.2.1"));log.Insert(0,Tuple.Create(start.AddSeconds(52),"VPN / туннель","— → Домашний VPN"));
    }
-   page=screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
+   if(screen=="pro"){labTab=4;initialCache=start;firstSeen[now.Devices[2].Mac]=start.AddSeconds(12);}else if(screen=="lab")labTab=0;
+   page=screen=="pro"?5:screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
    if(screen=="wifi"||screen=="compact"){
     for(int key=0;key<4;key++){
      tiles[key].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -76,6 +77,17 @@ internal partial class MainWindow{
  }
  int SelfTest(){
   previewOnly=true;
+  if(HomeAddress(System.Net.IPAddress.Loopback)||HomeAddress(System.Net.IPAddress.Parse("172.32.0.1"))||!HomeAddress(System.Net.IPAddress.Parse("172.16.0.1")))return 93;
+  var row=System.Runtime.InteropServices.Marshal.AllocHGlobal(56);
+  try{
+   foreach(bool v6 in new[]{false,true}){
+    var bytes=new byte[56];bytes[v6?48:0]=5;bytes[v6?39:15]=1;bytes[v6?44:16]=1;bytes[v6?45:17]=187;
+    System.Runtime.InteropServices.Marshal.Copy(bytes,0,row,56);
+    if(WinApiHelper.TcpPeer(row,v6)!=(v6?"[::1]:443":"0.0.0.1:443"))return 94;
+    System.Runtime.InteropServices.Marshal.WriteInt32(row,v6?48:0,2);
+    if(WinApiHelper.TcpPeer(row,v6)!=null)return 95;
+   }
+  }finally{System.Runtime.InteropServices.Marshal.FreeHGlobal(row);}
   var start=new Sample{At=DateTime.Now,Id="A",Rx=200,Tx=500};
   var next=new Sample{At=start.At.AddSeconds(4),Id="A",Rx=500200,Tx=10};
   next.Rates(start);
@@ -96,7 +108,7 @@ internal partial class MainWindow{
   series.Add(new Sample{Ping=double.NaN,Probe=true,At=DateTime.Today.AddSeconds(22)});
   if(Percentile95(series)!=19||!double.IsNaN(Percentile95(new List<Sample>())))return 20;
   if(Changes(new[]{"A","B"},new[]{"B","C"}).Length!=2)return 21;
-  page=5;for(labTab=0;labTab<4;labTab++)Draw();
+  page=5;for(labTab=0;labTab<5;labTab++)Draw();
   var digest=new string('A',64);
   if(!MatchDigest(digest,digest.ToLowerInvariant()+"  Pinglo.exe").StartsWith("Совпадает")||
      !MatchDigest(digest,new string('0',64)).StartsWith("Не совпадает"))return 22;

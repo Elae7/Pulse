@@ -51,7 +51,7 @@ internal partial class MainWindow {
   var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
   var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),IconBtn("theme","Переключить тему",SwitchTheme),IconBtn("report","Отчёт и CSV",Report),IconBtn(paused?"play":"pause",paused?"Продолжить":"Пауза",TogglePause),
    IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Инструменты",()=>Navigate(5),page==5,"Сбои, сравнение замеров и изменения подключения"),IconBtn("settings","Оформление и действия",More));
+   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Pro · защита, соединения и сбои"),IconBtn("settings","Оформление и действия",More));
   var top=Between(left,controls);
   Action fit=()=>{
    bool compact=top.ActualWidth<805;
@@ -66,7 +66,7 @@ internal partial class MainWindow {
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(page==5&&labTab>=2?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   СЕЙЧАС    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  var clock=T(page==5&&(labTab==2||labTab==3)?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   СЕЙЧАС    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;

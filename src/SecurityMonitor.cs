@@ -29,10 +29,11 @@ internal partial class MainWindow{
   return (pairs==0?"—":F(diff/pairs)+" мс")+"  /  "+F(100.0*list.Count(a=>double.IsNaN(a.Ping))/list.Count)+" %";
  }
  void StartMeters(){
+  System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged+=AddressChanged;
   fast.Tick+=delegate{FastMeter();};fast.Start();Closed+=delegate{fast.Stop();};
  }
  async void FastMeter(){
-  CheckTunnel();
+  CanaryTick();CheckTunnel();
   var captured=now;
   if(measuring||paused||captured==null||captured.Nic==null)return;
   measuring=true;
