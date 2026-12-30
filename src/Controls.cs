@@ -32,15 +32,16 @@ internal partial class MainWindow {
   p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{light=!light;Persist();w.Close();Draw();}));
   p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
-  p.Children.Add(Btn("Брандмауэр, DNS и уведомления",()=>{w.Close();Tools();}));
-  if(now!=null)p.Children.Add(Btn("Сведения об адаптере",()=>{w.Close();Info();}));
+  p.Children.Add(Btn("Проверка интернета и уведомления",()=>{w.Close();Tools();}));
+  if(now!=null)p.Children.Add(Btn("Моё подключение",()=>{w.Close();Info();}));
   p.Children.Add(Btn("О приложении",()=>{w.Close();Pro();}));
   w.ShowDialog();
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.6.0   ·   Без регистрации и списаний"));
-  Plan(p,"Pinglo для Windows","Измеряет связь с роутером каждые четыре секунды. В разделе «Инструменты» можно сравнить замеры и проверить порты этого ПК.");
+  p.Children.Add(Desc("Версия 2.6.1   ·   Портативное приложение"));
+  Plan(p,"Pinglo для Windows","Показывает связь с роутером каждые четыре секунды. В «Инструментах» можно сравнить замеры и узнать, что изменилось в подключении.");
+  p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки DNS и HTTPS и поиск обновлений запускаются только по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");
   Button check=null;
   check=Btn("Проверить обновления",async ()=>{

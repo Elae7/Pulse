@@ -17,8 +17,8 @@
   }else if(/лаг|пинг|тормоз|сбо|пик|плох|вай|wi.?fi|интернет|задерж|почему/.test(q)){
    mode=0
    answer='В '+stamp+' пинг до роутера вырос до '+laggy[peak].ping+' мс. Сигнал Wi-Fi упал до '+laggy[peak].wifi+'%. Проверь связь поближе к роутеру.'
-  }else if(/контроль|шлюз|dns|днс/.test(q)){
-   answer='Открой Инструменты → Контроль. Нажми «Запомнить», затем «Сравнить», чтобы увидеть изменения DNS и шлюза.'
+  }else if(/контроль|подключ|шлюз|dns|днс/.test(q)){
+   answer='Открой Инструменты → Подключение. Нажми «Сохранить состояние», затем «Сравнить», чтобы увидеть изменения подключения.'
   }else if(/sha|хеш|хэш|файл/.test(q)){
    answer='В Pinglo нажми Ctrl + K, набери SHA256 и выбери файл. Вставь контрольную сумму из релиза для сравнения.'
   }else if(/порт|устройств|сосед/.test(q)){
@@ -37,7 +37,7 @@
   }
   prompts.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i))
   $('answer').textContent=answer
-  if(!reduced.matches)$('answer').animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:220})
+  if(!reduced.matches&&!document.body.classList.contains('motion-paused'))$('answer').animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:220})
   field.value=''
  }
  prompts.forEach(b=>b.onclick=()=>ask(b.textContent))

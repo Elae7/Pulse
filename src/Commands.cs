@@ -28,10 +28,10 @@ internal partial class MainWindow {
   add("traffic","Трафик компьютера",()=>{mode=0;Navigate(0);});
   add("events","Сбои и пропуски",()=>OpenLab(0));
   add("compare","До и после",()=>OpenLab(1));
-  add("guard","Контроль DNS и шлюза",()=>OpenLab(3));
-  add("sha256","Проверить файл SHA-256",VerifyFile);
-  add("ports","Порты ПК",()=>OpenLab(2));
-  add("test","Проверка связи и DNS",Tools);
+  add("guard","Изменения подключения",()=>OpenLab(3));
+  add("sha256","Сравнить файл по SHA-256",VerifyFile);
+  add("ports","Порты этого компьютера",()=>OpenLab(2));
+  add("test","Проверить доступ к сайту",Tools);
   add("report","Сводка и экспорт CSV",Report);
   add("map","Карта сети",()=>Navigate(3));
   add("week","История за неделю",()=>Navigate(4));
@@ -63,7 +63,9 @@ internal partial class MainWindow {
   query.TextChanged+=delegate{
    var needle=query.Text.Trim();
    matches=commands.Where(c=>(c.Item1+" "+c.Item2).IndexOf(needle,StringComparison.OrdinalIgnoreCase)>=0
-    ||(c.Item1=="report"&&"отчёт отчет".Contains(needle.ToLowerInvariant()))).ToList();
+    ||(c.Item1=="report"&&"отчёт отчет".Contains(needle.ToLowerInvariant()))
+    ||(c.Item1=="test"&&"dns днс https интернет сайт".Contains(needle.ToLowerInvariant()))
+    ||(c.Item1=="guard"&&"контроль dns днс шлюз сеть".Contains(needle.ToLowerInvariant()))).ToList();
    selected=0;update();
   };
   query.PreviewKeyDown+=(s,e)=>{

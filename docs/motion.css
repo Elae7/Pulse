@@ -1,0 +1,70 @@
+/* The tile remains Pinglo's mark; its P briefly becomes a traveling signal. */
+.live-mark{display:block;width:40px;height:40px;flex:none;overflow:visible;transition:filter .25s ease,transform .35s ease}
+.live-mark .logo-tile{transform-box:fill-box;transform-origin:center;transition:filter .3s ease}
+.live-mark .logo-p,.live-mark .logo-signal,.live-mark .logo-packet,.live-mark .logo-halo{transform-origin:17px 17px}
+.live-mark .logo-p{fill:none;stroke:#0b1123;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;opacity:1;animation:pinglo-letter 10.4s ease-in-out infinite}
+.live-mark .logo-signal{fill:none;stroke:#0b1123;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:68;stroke-dashoffset:68;opacity:0;animation:pinglo-signal 10.4s ease-in-out infinite}
+.live-mark .logo-packet{fill:#fff;stroke:none;opacity:0;animation:pinglo-packet 10.4s linear infinite}
+.live-mark .logo-halo{fill:none;stroke:#b7caff;stroke-width:.7;opacity:0;animation:pinglo-halo 10.4s ease-out infinite}
+@keyframes pinglo-letter{
+ 0%,53%,85%,100%{opacity:1;transform:scale(1) rotate(0)}
+ 60%,77%{opacity:0;transform:scale(.82) rotate(-8deg)}
+}
+@keyframes pinglo-signal{
+ 0%,55%{opacity:0;stroke-dashoffset:68;transform:scale(.9)}
+ 63%,76%{opacity:1;stroke-dashoffset:0;transform:scale(1)}
+ 83%,100%{opacity:0;stroke-dashoffset:-14;transform:scale(1.06)}
+}
+@keyframes pinglo-packet{
+ 0%,62%{opacity:0;transform:translate(0,0)}
+ 63%{opacity:1;transform:translate(0,0)}
+ 65%{opacity:1;transform:translate(4px,0)}
+ 67%{opacity:1;transform:translate(7px,-7px)}
+ 70%{opacity:1;transform:translate(11px,7px)}
+ 73%{opacity:1;transform:translate(15px,-9px)}
+ 75%{opacity:1;transform:translate(19px,0)}
+ 77%{opacity:0;transform:translate(24px,0)}
+ 78%,100%{opacity:0;transform:translate(0,0)}
+}
+@keyframes pinglo-halo{
+ 0%,58%{opacity:0;transform:scale(.7)}
+ 64%{opacity:.52;transform:scale(1)}
+ 78%,100%{opacity:0;transform:scale(1.5)}
+}
+@keyframes pinglo-hover-signal{
+ 0%{stroke-dashoffset:68}
+ 55%,100%{stroke-dashoffset:0}
+}
+@keyframes pinglo-hover-packet{
+ 0%,10%{opacity:0;transform:translate(0,0)}
+ 15%{opacity:1;transform:translate(0,0)}
+ 27%{opacity:1;transform:translate(4px,0)}
+ 39%{opacity:1;transform:translate(7px,-7px)}
+ 52%{opacity:1;transform:translate(11px,7px)}
+ 65%{opacity:1;transform:translate(15px,-9px)}
+ 77%{opacity:1;transform:translate(19px,0)}
+ 88%,100%{opacity:0;transform:translate(24px,0)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .brand:hover .live-mark,.live-mark:hover{filter:drop-shadow(0 0 12px #9bb9ff5e);transform:rotate(-4deg)}
+ .brand:hover .live-mark .logo-p,.live-mark:hover .logo-p{animation:none;opacity:0;transform:scale(.86);transition:opacity .2s ease}
+ .brand:hover .live-mark .logo-signal,.live-mark:hover .logo-signal{opacity:1;animation:pinglo-hover-signal 1.6s ease infinite}
+ .brand:hover .live-mark .logo-packet,.live-mark:hover .logo-packet{animation:pinglo-hover-packet 1.6s linear infinite}
+}
+body.motion-dormant .live-mark *{animation-play-state:paused}
+body.motion-paused .live-mark,body.motion-reduced .live-mark{filter:none;transform:none;transition:none}
+body.motion-paused .live-mark *,body.motion-reduced .live-mark *{animation:none!important;transition:none!important}
+body.motion-paused .live-mark .logo-p,body.motion-reduced .live-mark .logo-p{opacity:1;transform:none}
+body.motion-paused .live-mark .logo-signal,body.motion-paused .live-mark .logo-packet,body.motion-paused .live-mark .logo-halo,
+body.motion-reduced .live-mark .logo-signal,body.motion-reduced .live-mark .logo-packet,body.motion-reduced .live-mark .logo-halo{opacity:0}
+body.motion-paused #sakura{display:none}
+body.motion-paused #screen.swap{animation:none}
+#grid{pointer-events:none}
+#motionToggle{cursor:pointer}
+#motionToggle[aria-pressed=false]{color:var(--sub,#a2adbf)}
+#motionToggle:focus-visible{outline:2px solid #9ccfff;outline-offset:5px}
+@media(prefers-reduced-motion:reduce){
+ .live-mark,.live-mark *{animation:none!important;transition:none!important;transform:none!important}
+ .live-mark .logo-p{opacity:1!important}
+ .live-mark .logo-signal,.live-mark .logo-packet,.live-mark .logo-halo{opacity:0!important}
+}

@@ -20,7 +20,7 @@ internal partial class MainWindow{
  void SetUp(){
   LoadWeek();
   try{
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.6.0",Visible=true};
+   tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),Text="Pinglo 2.6.1",Visible=true};
    tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ToggleMini();};
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
@@ -92,7 +92,7 @@ internal partial class MainWindow{
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.6";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.6.1";
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];
@@ -106,12 +106,12 @@ internal partial class MainWindow{
   return update?"Версию проверить не удалось. Открой релизы.":"HTTPS  ·  Нет ответа от example.org. Попробуй позже.";
  }
  void Tools(){
-  StackPanel p;var w=Popup("Проверка подключения",out p);
+  StackPanel p;var w=Popup("Проверить доступ к сайту",out p);
   p.Children.Add(Pair("Брандмауэр Windows",Firewall()));
   p.Children.Add(Desc("Проверяются активные профили Windows. Состояние сторонних средств защиты здесь не учитывается."));
-  p.Children.Add(T("Интернет  /  example.org",16,fg,true));
+  p.Children.Add(T("Тестовый сайт  /  example.org",16,fg,true));
   var result=Desc(dnsResult);p.Children.Add(result);
-  Button web=null,test=null;test=Btn("Проверить DNS",async ()=>{
+  Button web=null,test=null;test=Btn("Найти адрес сайта",async ()=>{
    if(dnsRunning)return;
    dnsRunning=true;web.IsEnabled=false;test.IsEnabled=false;var id=now==null?"":now.Id;
    result.Text="Проверяю…";
@@ -119,18 +119,18 @@ internal partial class MainWindow{
     var sw=System.Diagnostics.Stopwatch.StartNew();
     var lookup=Dns.GetHostAddressesAsync("example.org");
     if(await Task.WhenAny(lookup,Task.Delay(5000))!=lookup)dnsResult="Ответ не получен за 5 секунд";
-    else dnsResult=(await lookup).Length>0?"Имя разрешено за "+sw.ElapsedMilliseconds+" мс":"Нет адреса";
-   }catch{dnsResult="Не удалось разрешить имя";}
+    else dnsResult=(await lookup).Length>0?"Адрес сайта найден за "+sw.ElapsedMilliseconds+" мс":"Адрес сайта не найден";
+   }catch{dnsResult="Не удалось найти адрес сайта";}
    if(now==null||id!=now.Id)dnsResult="Подключение изменилось. Повторите проверку.";
    else Note("Проверка DNS",dnsResult);
    result.Text=dnsResult;dnsRunning=false;web.IsEnabled=true;test.IsEnabled=true;
   },true);
-  web=Btn("Проверить HTTPS",async ()=>{
+  web=Btn("Проверить ответ сайта",async ()=>{
    web.IsEnabled=false;test.IsEnabled=false;result.Text="Проверяю example.org…";
    result.Text=await Task.Run(()=>WebCheck(false));web.IsEnabled=true;test.IsEnabled=true;
   });
   p.Children.Add(Line(test,web));
-  p.Children.Add(Desc("DNS проверяет имя сайта, HTTPS — отклик сайта через Windows. Обе проверки запускаются вручную."));
+  p.Children.Add(Desc("Первая кнопка находит адрес example.org через DNS. Вторая проверяет ответ этого сайта по HTTPS через Windows. Обе проверки запускаются только по кнопке."));
   p.Children.Add(Btn(notify?"Уведомления включены":"Уведомления выключены",()=>{notify=!notify;Persist();if(tray!=null)((Forms.ToolStripMenuItem)tray.ContextMenuStrip.Items[2]).Checked=notify;w.Close();},notify));
   w.ShowDialog();
  }

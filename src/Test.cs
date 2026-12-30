@@ -24,7 +24,7 @@ internal partial class MainWindow{
    if(screen=="lab"){history[43].Ping=245;history[43].Signal=44;history[44].Ping=125;history[44].Signal=48;}
    if(screen=="guard"){
     labTab=3;now.Dns="192.0.2.10";checkpoint=Capture(now,"Включён");checkpointAt=start;
-    now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;
+    now.Dns="192.0.2.53";reading=Capture(now,"Включён");readingAt=now.At;comparedSettings=true;
    }
    page=screen=="lab"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light";mode=screen=="ping"?1:0;Draw();
    var el=screen=="mini"?MiniBody():(FrameworkElement)Content;var size=screen=="mini"?new Size(312,203):new Size(960,page==0||page==5?528:690);el.Measure(size);el.Arrange(new Rect(size));el.UpdateLayout();

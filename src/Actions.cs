@@ -82,7 +82,7 @@ internal partial class MainWindow {
   if(now==null)return;var s=now;StackPanel p;var w=Popup("Подключение",out p);
   p.Children.Add(Desc(s.Adapter));p.Children.Add(Pair("IPv4",s.Ip));p.Children.Add(Pair("Маска",s.Mask));p.Children.Add(Pair("Шлюз",s.Gateway));p.Children.Add(Pair("DNS",s.Dns));
   p.Children.Add(Pair("Принято",F(s.Rx/1e9)+" ГБ"));p.Children.Add(Pair("Отправлено",F(s.Tx/1e9)+" ГБ"));
-  p.Children.Add(Desc("Счётчики адаптера включают локальный обмен. Скорость линии показывает связь с роутером. Пропущенные ответы ICMP могут быть связаны с настройками шлюза."));
+  p.Children.Add(Desc("Показан трафик выбранного подключения, включая обмен внутри локальной сети. Скорость линии — связь с роутером, а не скорость интернета. Роутер может не отвечать на ping из-за своих настроек."));
   var options=new ComboBox{Margin=M(5,15),Padding=new Thickness(6)};
   var adapters=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up&&(n.NetworkInterfaceType==System.Net.NetworkInformation.NetworkInterfaceType.Ethernet||n.NetworkInterfaceType==System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211)).ToList();
   options.Items.Add("Автовыбор адаптера");foreach(var a in adapters)options.Items.Add(a.Description);
@@ -94,7 +94,7 @@ internal partial class MainWindow {
   var samples=history.Where(x=>(history.Last().At-x.At).TotalSeconds<=minutes*60+2).ToList();
   var pings=samples.Where(x=>!double.IsNaN(x.Ping)).Select(x=>x.Ping).ToList();
   var traffic=samples.Select(x=>x.Down).Where(x=>!double.IsNaN(x)).ToList();
-  var sb=new StringBuilder("Pinglo 2.6.0  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
+  var sb=new StringBuilder("Pinglo 2.6.1  ·  "+(history.Last().Wifi?"Wi-Fi":"Ethernet"));
   sb.AppendLine().AppendLine("Замеров: "+samples.Count+" за "+Math.Round((samples.Last().At-samples[0].At).TotalSeconds)+" с");
   if(pings.Count>0)sb.AppendLine("До шлюза, среднее / максимум: "+F(Math.Round(pings.Average()))+" / "+F(pings.Max())+" мс");
   if(history.Last().Probe)sb.AppendLine("Без ответа: "+(samples.Count-pings.Count)+" из "+samples.Count);

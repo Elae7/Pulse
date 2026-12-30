@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.6.0.0")]
+[assembly:AssemblyVersion("2.6.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -66,7 +66,7 @@ internal partial class MainWindow:Window {
  async void SampleNow(){
   if(running||paused)return;
   running=true;Sample s=null;
-  try{s=await Task.Run(()=>Network.Read(preferred));message="Нет сети IPv4 со шлюзом. Проверьте подключение.";}
+  try{s=await Task.Run(()=>Network.Read(preferred));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){message="Windows не вернула данные адаптера. Повторю автоматически.";}
   running=false;if(paused)return;
   if(s==null){

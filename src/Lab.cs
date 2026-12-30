@@ -61,7 +61,7 @@ internal partial class MainWindow {
     Btn("Сбои",()=>{labTab=0;Draw();},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
-    Btn("Контроль",()=>{labTab=3;Draw();},labTab==3)));
+    Btn("Подключение",()=>{labTab=3;Draw();},labTab==3)));
   bar.Margin=M(5,14);body.Children.Add(bar);
   if(labTab==3){Guard();return;}
   var p=Stack();

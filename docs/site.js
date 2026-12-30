@@ -125,16 +125,18 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   document.querySelector('[data-img][aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
-  screenImage.src=button.dataset.img+'.png?v=pinglo260'
+  screenImage.src=button.dataset.img+'.png?v=261-design1'
   screenImage.alt=button.textContent+' · демо Pinglo'
+  const screenCaption=$('screenCaption')
+  if(screenCaption)screenCaption.textContent=button.dataset.description||screenImage.alt
  }
 })
 screenImage.onload=()=>screenImage.classList.add('swap')
 
-function showImage(sticker){
+function showImage(sticker,source=screenImage.src,description=screenImage.alt){
  pause()
- $('full').src=sticker?'neko.svg':screenImage.src
- $('full').alt=sticker?'Нэко, хранитель первого хопа':screenImage.alt
+ $('full').src=sticker?'neko.svg':source
+ $('full').alt=sticker?'Нэко, хранитель первого хопа':description
  $('full').style.width=sticker?'240px':'auto'
  $('gift').hidden=!sticker
  if(sticker){
@@ -156,12 +158,15 @@ function showImage(sticker){
  $('modal').showModal()
 }
 $('zoom').onclick=()=>showImage(false)
+document.querySelectorAll('button[data-preview]').forEach(button=>{
+ button.onclick=()=>showImage(false,button.dataset.preview,button.dataset.previewAlt||'Демонстрационный снимок Pinglo')
+})
 $('modal').onclick=event=>{if(event.target===$('modal'))$('modal').close()}
 
 const comparisonHint='Пунктир показывает второй сценарий. Перетащи маркер для сравнения в одну и ту же секунду.'
 const normalHint=$('hint').textContent
 function petals(){
- if(reduced.matches)return
+ if(reduced.matches||document.body.classList.contains('motion-paused'))return
  const layer=$('sakura')
  layer.replaceChildren()
  for(let n=0;n<28;n++){
@@ -241,77 +246,6 @@ for(let i=0;i<110;i++){
 $('launch').onclick=()=>{
  if(!timer){range.value=28;$('play').click();render()}
 }
-
-// Each cross blooms quickly and settles independently after the pointer passes.
-const hero=$('grid').parentElement
-let field,cellsXY=[],paint=0,lastTick=0,inside=false,shown=true
-let x=0,y=0,aimX=0,aimY=0
-function scheduleTicks(){
- if(!paint&&shown&&!document.hidden)paint=requestAnimationFrame(drawTicks)
-}
-function layoutTicks(){
- field=canvas('grid')
- const {w,h}=field,step=w<650?32:47
- cellsXY=[]
- for(let a=w/2%step;a<w;a+=step){
-  for(let b=step/2;b<h;b+=step){
-   const side=Math.abs(a-w/2)/(w*.5)
-   cellsXY.push({a,b,k:0,alpha:.035+.23*side*side})
-  }
- }
- scheduleTicks()
-}
-function drawTicks(now){
- paint=0
- if(!field)return
- const dt=lastTick?Math.min(50,now-lastTick):16
- lastTick=now
- const {ctx,w,h}=field
- const ease=1-Math.exp(-dt/58)
- x+=(aimX-x)*ease
- y+=(aimY-y)*ease
- const radius=w<650?100:195
- let active=false
- ctx.clearRect(0,0,w,h)
- for(const point of cellsXY){
-  const {a,b}=point
-  const d=((a-x)**2+(b-y)**2)/(radius*radius)
-  const target=inside&&!reduced.matches?Math.max(0,1-d)**3:0
-  const diff=target-point.k
-  if(Math.abs(diff)>.002){
-   point.k+=diff*(1-Math.exp(-dt/(diff>0?65:265)))
-   active=true
-  }else point.k=target
-  const k=point.k,angle=k*Math.PI*.42,r=2.65+2.35*k
-  const u=Math.cos(angle)*r,v=Math.sin(angle)*r
-  ctx.globalAlpha=Math.min(.92,point.alpha+.7*k)
-  ctx.strokeStyle='rgb('+Math.round(160-37*k)+','+Math.round(172+25*k)+','+Math.round(199+56*k)+')'
-  ctx.lineWidth=1+.55*k
-  ctx.beginPath()
-  ctx.moveTo(a-u,b-v);ctx.lineTo(a+u,b+v)
-  ctx.moveTo(a+v,b-u);ctx.lineTo(a-v,b+u)
-  ctx.stroke()
- }
- if(active||inside&&(Math.abs(aimX-x)+Math.abs(aimY-y)>.2))scheduleTicks()
- else lastTick=0
-}
-function follow(e){
- if(reduced.matches)return
- const box=hero.getBoundingClientRect()
- aimX=e.clientX-box.left;aimY=e.clientY-box.top
- if(!inside){x=aimX;y=aimY}
- inside=true
- scheduleTicks()
-}
-function releaseTicks(){inside=false;scheduleTicks()}
-hero.onpointermove=follow
-hero.onpointerdown=follow
-hero.onpointerup=e=>{if(e.pointerType!=='mouse')releaseTicks()}
-hero.onpointerleave=hero.onpointercancel=releaseTicks
-new ResizeObserver(layoutTicks).observe(hero)
-new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown)scheduleTicks();else inside=false}).observe(hero)
-reduced.addEventListener('change',layoutTicks)
-document.addEventListener('visibilitychange',releaseTicks)
 
 if(location.protocol==='file:'){
  for(const link of document.querySelectorAll('a[href*="/releases/download/"]')){
