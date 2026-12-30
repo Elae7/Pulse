@@ -1,7 +1,7 @@
 (()=>{
 const el=id=>document.getElementById(id)
 const tabs=[...document.querySelectorAll('[data-group]')]
-const groups=[[['radar','Устройства'],['deviceports','Порты своего устройства'],['peers','Соединения'],['ports','Порты ПК']],[['capture','Пакеты / PCAP'],['usage','Трафик программ']],[['lock','Замок программ'],['canary','Canary'],['vpn','Стоп VPN']]]
+const groups=[[['radar','Устройства'],['deviceports','Порты своего устройства'],['peers','Соединения'],['ports','Порты ПК']],[['capture','Пакеты / PCAP'],['usage','Трафик программ']],[['lock','Замок программ'],['canary','Ловушка'],['vpn','Стоп VPN']]]
 let group=0,probed=false,captured=false
 let tab='radar',host=0,scanned=false,blocked=false,armed=false,triggered=false,vpn=false,cut=false,hold=false,cycle=0
 const button=(id,label)=>'<button data-pro-action="'+id+'">'+label+'</button>'
@@ -21,8 +21,8 @@ function draw(){
  hint='Пример. В приложении нужен свой адрес из текущей подсети. Открытый порт не означает угрозу.'
  }else if(tab==='capture'){
  title='Откуда взять пакеты?'
- body='<div class="proActions">'+button('capture','ПК · 30 секунд')+button('pcap','PCAP из роутера')+'</div>'+(captured?row('TCP · 192.0.2.18 → 192.0.2.80','84 пак. / 72 КиБ')+row('UDP · 192.0.2.24 → 192.0.2.53','12 пак. / 2 КиБ'):'<div class="proRead">Выбери источник сводки</div>')
- hint=captured===2?'Пример файла с роутера. Видна только его точка захвата. Нужен классический PCAP.':captured?'Пример захвата на ПК. Нужен администратор. Сводка IPv4 без записи содержимого.':'Захват ПК и импорт файла встроены. Удалённый доступ к любому роутеру не поддерживается.'
+ body='<div class="proActions">'+button('capture','Начать · 30 с')+button('pcap','Открыть файл')+'</div>'+(captured?row('TCP · 192.0.2.18 → 192.0.2.80','84 пак. / 72 КиБ')+row('UDP · 192.0.2.24 → 192.0.2.53','12 пак. / 2 КиБ'):'<div class="proRead">Выбери источник сводки</div>')
+ hint=captured===2?'Пример файла с роутера. Видна только его точка захвата. Нужен классический PCAP.':captured?'В приложении Windows запросит разрешение для замера. При отказе можно открыть файл.':'Захват ПК и импорт файла встроены. Удалённый доступ к любому роутеру не поддерживается.'
  }else if(tab==='usage'){
  title='Трафик программ за сутки'
  body=row('Steam','2,3 ГБ')+row('Edge','506 МБ')+row('Discord','257 МБ')
