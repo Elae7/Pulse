@@ -218,7 +218,7 @@ Pro · Инструменты	Tools
 ·   Портативное приложение	·   Portable app
 Проверка версии на GitHub запускается вручную.	Check GitHub manually for updates.
 Pinglo для Windows	Pinglo for Windows
-История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке.	Seven days of history stay on this PC. External IP, DNS, HTTPS and update checks run when requested.
+История за 30 дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке.	30 days of history stay on this PC. External IP, DNS, HTTPS and update checks run when requested.
 Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.	See network events, traffic use and connection changes.
 Проверить устройство	Check a device
 Разобрать трафик	Inspect traffic
@@ -307,3 +307,12 @@ DNS не вернул адрес example.org.	DNS did not resolve example.org.
 Подключено	Connected
 Комбинация занята	Shortcut already in use
 Идёт проверка…	Checking…
+
+дней	days
+Пик	Peak
+Дополнительно	More options
+Удалить всю историю за 30 дней?	Delete all 30 days of history?
+Пропуск ответа или разрыв	Missed reply or disconnect
+До роутера	Router latency
+Детали сети	Network details
+Если тормозит игра, задержка может быть дальше.	If a game lags, the delay may be farther away.

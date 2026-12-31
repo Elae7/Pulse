@@ -9,8 +9,9 @@ internal class Plot:FrameworkElement {
  double[] a,b;Brush first,second,muted,grid;
  public DateTime[] Times;
  public DateTime? HighlightedStart,HighlightedEnd;
- public bool PingMode;
+ public bool PingMode,UseSpectrum;
  public string Unit;
+ public Action<int> MarkerChanged;
  public System.Windows.Controls.TextBlock Readout;
  int cursor=-1;
  public DateTime? SelectedTime {
@@ -88,17 +89,22 @@ internal class Plot:FrameworkElement {
     }
     var area=line.Clone();area.Segments.Add(new LineSegment(new Point(pts.Last().X,top+h),false));area.Segments.Add(new LineSegment(new Point(pts[0].X,top+h),false));area.IsClosed=true;
     dc.DrawGeometry(fill,null,new PathGeometry(new[]{area}));
-    dc.DrawGeometry(null,new Pen(ink,full?2.3:1.6),new PathGeometry(new[]{line}));
+    Brush stroke=ink;
+    if(UseSpectrum)
+     stroke=new LinearGradientBrush(Color.FromRgb(188,146,255),Color.FromRgb(57,213,234),90);
+    dc.DrawGeometry(null,new Pen(stroke,full?2.3:1.6),new PathGeometry(new[]{line}));
+    if(pts.Count==1)dc.DrawEllipse(ink,null,pts[0],2,2);
     if(pos==series.Length)dc.DrawEllipse(ink,null,pts.Last(),full?3:2,full?3:2);
    }
   }
   if(full&&a.Length>0){
    int i=cursor<0?a.Length-1:cursor;
    double x=left+width*i/Math.Max(1,a.Length-1);
-   dc.DrawLine(new Pen(first,1),new Point(x,0),new Point(x,top+h));
-   dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
+   dc.DrawLine(new Pen(first,1){DashStyle=DashStyles.Dash},new Point(x,0),new Point(x,top+h));
+   if(MarkerChanged==null)dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
    if(!double.IsNaN(a[i]))dc.DrawEllipse(first,new Pen(Brushes.White,1),new Point(x,top+h*(1-a[i]/max)),3.6,3.6);
-   if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?Locale.Get("нет ответа"):F(a[i])+" "+Locale.Ms):"↓"+F(a[i])+"  ↑"+F(b[i]));
+   if(MarkerChanged!=null)MarkerChanged(i);
+   else if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?Locale.Get("нет ответа"):F(a[i])+" "+Locale.Ms):"↓"+F(a[i])+"  ↑"+F(b[i]));
   }
  }
 }

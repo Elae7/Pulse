@@ -42,15 +42,15 @@ foreach($locale in "ru","en"){
  Set-ViewValue 'reduceMotion' $graphite
  foreach($light in $false,$true){
  Set-ViewValue 'light' $light
- foreach($width in 650,700,960){
+ foreach($width in 650,658,960){
   Set-ViewValue 'page' 0
   Invoke-ViewAction 'Draw'
   foreach($index in 0..3){
-   Measure-View $w.Content $width 500
+   Measure-View $w.Content $width 440
    $cards=@(Get-ViewValue 'tiles')
    if($cards.Count -ne 4 -or $cards[$index].ActualWidth -lt 120){throw 'Metric card clipped'}
    Invoke-ViewButton $cards[$index]
-   Measure-View $w.Content $width 500
+   Measure-View $w.Content $width 440
    if((Get-ViewValue 'mode') -ne $index+1){throw 'Unexpected active metric'}
    $chart=Get-ViewValue 'currentPlot'
    if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}

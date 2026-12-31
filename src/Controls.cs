@@ -7,6 +7,7 @@ namespace Pulse {
 internal partial class MainWindow {
  Button IconBtn(string kind,string label,Action action){
   string data=kind=="play"?"M6 4 L17 10 L6 16 Z":kind=="pause"?"M7 4 V16 M13 4 V16":kind=="widget"?"M2 4 H18 V15 H2 Z M10 9 H16 V13 H10 Z":kind=="report"?"M5 2 H12 L16 6 V18 H5 Z M8 9 H13 M8 13 H13":"M3 5 H17 M3 10 H17 M3 15 H17 M7 3 V7 M13 8 V12 M9 13 V17";
+  if(kind=="info")data="M10 1 A9 9 0 1 1 9.99 1 M10 9 V14 M10 6 V6.2";
   if(kind=="search")data="M15 9 A6 6 0 1 1 3 9 A6 6 0 1 1 15 9 M13.5 13.5 L19 19";
   if(kind=="theme")data="M10 2 A8 8 0 1 0 10 18 A8 8 0 1 0 10 2 M10 2 V18 M13 5 V15 M16 8 V12";
   var b=Btn("",action,false,label);
@@ -38,19 +39,21 @@ internal partial class MainWindow {
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
   AddLanguagePicker(w,p);
-  p.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
-  p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
-  p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
   p.Children.Add(Btn(graphite?"Оформление · включить Liquid Glass":"Оформление · включить Graphite",()=>{w.Close();graphite=!graphite;ApplyAppearance();}));
-  p.Children.Add(Btn(reduceMotion?"Анимация · по настройкам Windows":"Анимация · уменьшить движение",()=>{w.Close();reduceMotion=!reduceMotion;ApplyAppearance();}));
-  if(!graphite)p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
-  p.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Встроить в трей",()=>{w.Close();DockCommand();}));
-  p.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));
   p.Children.Add(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}));
-  p.Children.Add(Btn("Проверить доступ к сайту",()=>{w.Close();Tools();}));
-  if(now!=null)p.Children.Add(Btn("Сохранить отчёт",()=>{w.Close();Report();}));
-  if(now!=null)p.Children.Add(Btn("Моё подключение",()=>{w.Close();Info();}));
+  p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
+  var extra=Stack();
+  extra.Children.Add(Btn(reduceMotion?"Анимация · по настройкам Windows":"Анимация · уменьшить движение",()=>{w.Close();reduceMotion=!reduceMotion;ApplyAppearance();}));
+  if(!graphite)extra.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
+  extra.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Встроить в трей",()=>{w.Close();DockCommand();}));
+  extra.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
+  extra.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
+  extra.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));
+  extra.Children.Add(Btn("Проверить доступ к сайту",()=>{w.Close();Tools();}));
+  if(now!=null)extra.Children.Add(Btn("Сохранить отчёт",()=>{w.Close();Report();}));
+  if(now!=null)extra.Children.Add(Btn("Моё подключение",()=>{w.Close();Info();}));
+  p.Children.Add(new Expander{Header=L("Дополнительно"),Foreground=B(fg),Content=extra,Margin=M(9,9)});
   p.Children.Add(Btn("О приложении",()=>{w.Close();Pro();}));
   w.ShowDialog();
  }
@@ -59,7 +62,7 @@ internal partial class MainWindow {
   p.Children.Add(Desc(L("Версия ")+ReleaseVersion+L("   ·   Портативное приложение")));
   p.Children.Add(Desc(Locale.English?"Created by Elae7\nDeveloped with AI assistance.":"Автор проекта · Elae7\nРазработано с помощью ИИ."));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.");
-  p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
+  p.Children.Add(Desc("История за 30 дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");
   Button check=null;
   check=Btn("Проверить обновления",async ()=>{

@@ -13,14 +13,13 @@ internal partial class MainWindow {
   Navigate(4);
  }
  void HistoryView(DateTime? incidentCardTime){
+  if(historyTab==2){Week();return;}
   var tabs=Between(T("История",19,fg,true),Line(
    Btn("Сбои",()=>OpenHistory(0),historyTab==0),
-   Btn("События",()=>OpenHistory(1),historyTab==1),
-   Btn("За неделю",()=>OpenHistory(2),historyTab==2)));
+   Btn("События",()=>OpenHistory(1),historyTab==1)));
   tabs.Margin=M(5,14);body.Children.Add(tabs);
   if(historyTab==0){labTab=0;Lab(incidentCardTime);}
-  else if(historyTab==1)Journal();
-  else Week();
+  else Journal();
  }
  void AddLanguagePicker(Window settings,StackPanel content){
   var label=T("Язык",14,fg,true);

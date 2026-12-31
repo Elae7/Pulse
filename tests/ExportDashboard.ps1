@@ -23,7 +23,7 @@ foreach($j in 27,43,44){
  $history[$j].Ping=14+[Math]::Round(5*[Math]::Sin($j*.9))+$j%3
  $history[$j].Signal=81+$j%6
 }
-$size=[Windows.Size]::new(700,500)
+$size=[Windows.Size]::new(658,440)
 foreach($i in 2,3){
  Set-DashboardState 'mode' $i
  $type.GetMethod('Draw',$internal).Invoke($w,$null)
@@ -31,7 +31,7 @@ foreach($i in 2,3){
  $el.Measure($size)
  $el.Arrange([Windows.Rect]::new($size))
  $el.UpdateLayout()
- $bmp=[Windows.Media.Imaging.RenderTargetBitmap]::new(700,500,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+ $bmp=[Windows.Media.Imaging.RenderTargetBitmap]::new(658,440,96,96,[Windows.Media.PixelFormats]::Pbgra32)
  $layer=[Windows.Media.DrawingVisual]::new()
  $dc=$layer.RenderOpen()
  $dc.DrawRectangle($w.Background,$null,[Windows.Rect]::new($size))

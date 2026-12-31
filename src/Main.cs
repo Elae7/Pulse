@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.18.0.0")]
+[assembly:AssemblyVersion("2.19.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -55,7 +55,7 @@ internal partial class MainWindow:Window {
   config=settingsPath;
   SetupSignal();
   Title="Pinglo";FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  Width=Math.Min(700,SystemParameters.WorkArea.Width*.94);Height=Math.Min(525,SystemParameters.WorkArea.Height*.94);MinWidth=650;MinHeight=400;
+  Width=Math.Min(658,SystemParameters.WorkArea.Width*.94);Height=Math.Min(474,SystemParameters.WorkArea.Height*.94);MinWidth=650;MinHeight=400;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{firstRun=!File.Exists(config);}catch{}
@@ -111,8 +111,8 @@ internal partial class MainWindow:Window {
     baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;if(missing)Alert("Сетевое подключение восстановлено.");Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
     if((s.At-now.At).TotalSeconds>15){history.Clear();slow=loss=0;}else s.Rates(now);
-    if(s.Ping>100&&!(now.Ping>100))Note("Высокая задержка",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
-    if(now.Ping>100&&s.Ping<=100)Note("Задержка снизилась",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
+    if(s.Ping>=100&&!(now.Ping>=100))Note("Высокая задержка",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
+    if(now.Ping>=100&&s.Ping<100)Note("Задержка снизилась",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
     if(s.Probe&&double.IsNaN(s.Ping)!=double.IsNaN(now.Ping))Note(double.IsNaN(s.Ping)?"Нет ответа от шлюза":"Шлюз снова отвечает","ICMP");
     if(s.Signal<45&&now.Signal>=45)Note("Сигнал ослаб",F(s.Signal)+" %");
     foreach(var p in s.Devices.Where(p=>!now.Devices.Any(q=>q.Mac==p.Mac&&q.Ip==p.Ip)))Note("Новая запись",p.Ip+"   "+p.Mac);
@@ -125,6 +125,7 @@ internal partial class MainWindow:Window {
   RefreshTray();if(!IsVisible)return;
   if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
+  if(page==4&&historyTab==2&&DateTime.UtcNow<nextReportRefresh)return;
   if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
   else UpdateRows();
  }
@@ -172,12 +173,12 @@ internal partial class MainWindow:Window {
   lastDrawnNetwork=now==null?null:now.Id;
   Palette();
   Background=UseGlass?new LinearGradientBrush(((SolidColorBrush)B(light?"#E8F1FF":winter?"#112645":"#1A2140")).Color,((SolidColorBrush)B(bg)).Color,65):B(bg);double scroll=view==null?0:view.VerticalOffset;
-  var root=new DockPanel{Margin=new Thickness(17,12,17,12)};
+  var root=new DockPanel{Margin=new Thickness(11,9,11,8)};
   root.Children.Add(Header());
   body=new StackPanel{Margin=new Thickness(0,0,5,0)};box=null;
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
   root.Children.Add(view);Content=root;
-  if(page==0){signal=null;SyncSignal();}else body.Children.Add(Heading());
+  if(page==0){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
   diagnosisHistory=null;externalButton=null;
   if(page==0){if(now!=null)Overview();else body.Children.Add(Lens(DiagnosisPanel()));}
@@ -213,19 +214,19 @@ internal partial class MainWindow:Window {
    var accent=colors[i];
    var value=F(values[i](now));
    var title=T(names[i],11,active?fg:sub,true);
-   var liveCounter=T(value,18,fg,true);liveCounter.FontFamily=new FontFamily("Consolas");if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
+   var liveCounter=T(value,16,fg,true);liveCounter.FontFamily=new FontFamily("Consolas");if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
    var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=23,Child=Line(liveCounter,T("  "+units[i],12,sub))};
    number.Margin=M(1,0);
-   var shell=PanelBox(Stack(title,number),7);
-   shell.CornerRadius=new CornerRadius(14);
+   var shell=PanelBox(Stack(title,number),5);
+   shell.CornerRadius=new CornerRadius(10);
    var button=Btn("",()=>ChooseMetric(i),false,L("Открыть график · ")+L(names[i]),true);
    button.Tag="metric-"+i;button.Content=shell;button.Padding=new Thickness(0);button.Margin=new Thickness(3,0,3,0);
    button.FocusVisualStyle=null;
    System.Windows.Automation.AutomationProperties.SetName(button,L(names[i])+" "+value+" "+units[i]+(active?", "+L("Выбрано"):""));
    Action paint=()=>{
     bool hot=button.IsKeyboardFocused||button.IsMouseOver;
-    shell.BorderBrush=B(hot?fg:active?accent:edge);
-    shell.Background=UseGlass?Refract(active||hot):B(active||hot?tint:card);
+    shell.BorderBrush=B(hot?fg:active?accent:bg);
+    shell.Background=UseGlass&& (active||hot)?Refract(true):B(active||hot?tint:bg);
     button.Background=Brushes.Transparent;button.BorderBrush=Brushes.Transparent;
    };
    paint();button.MouseEnter+=delegate{paint();};button.MouseLeave+=delegate{paint();};
@@ -238,19 +239,11 @@ internal partial class MainWindow:Window {
   }
   int index=mode==0?1:mode-1;
   var get=values[index];var unit=units[index];var color=colors[index];
-  var range=Stack();
-  foreach(int n in new[]{1,5,15}){
-   int k=n;var key=Btn(k+" "+L("мин"),()=>{minutes=k;Draw();},k==minutes);
-   key.Margin=new Thickness(0,0,0,6);key.MinHeight=32;range.Children.Add(key);
-  }
-  var readout=T("",12,sub);
+  var range=Btn(minutes+" "+L("мин")+"  ↻",()=>{minutes=minutes==1?5:minutes==5?15:1;Draw();},false,"1 / 5 / 15 "+L("мин"));
+  var readout=T("",12,purple,true);readout.FontFamily=new FontFamily("Consolas");
   var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
-   Height=132,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
+   Height=140,Times=data.Select(z=>z.At).ToArray(),UseSpectrum=UseGlass&&!light&&mode==1,PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
   currentPlot=graph;
-  var legend=mode==0?Line(T("↓ Загрузка   ",12,color),T("↑ Отдача · Мбит/с",12,blue)):Line(T("●  "+L(names[index]),13,color,true));
-  var info=Between(legend,readout);info.Margin=M(0,4);
-  var tabs=Line(Btn("↓↑ Трафик",()=>SelectPlot(0),mode==0,"Загрузка и отдача на одном графике"));
-
   var valid=data.Where(x=>!double.IsNaN(get(x))).OrderBy(get).ToList();
   bool low=mode==4&&now.Wifi;
   var peak=low?valid.FirstOrDefault():valid.LastOrDefault();
@@ -259,7 +252,7 @@ internal partial class MainWindow:Window {
    currentPlot.RestoreMarker(peak.At);currentPlot.Focus();currentPlot.InvalidateVisual();
   },true,"Показать на графике");find.IsEnabled=peak!=null;
   string[] tips={"Чем меньше задержка, тем быстрее отвечает роутер.","Сколько данных получает ПК.","Сколько данных отправляет ПК.",now.Wifi?"Чем выше процент, тем сильнее сигнал.":"Скорость соединения по кабелю."};
-  legend.ToolTip=L(tips[index]);
+
   var quality=LinkQuality.Measure(data);
   var summary=T(mode==1?L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":" "+Locale.Ms)
    +"  ·  "+L("Без ответа")+" "+F(quality.MissedPercent)+(quality.Attempts==0?"":"%"):
@@ -271,21 +264,23 @@ internal partial class MainWindow:Window {
    L("Замеров")+": "+valid.Count;
   var chosen=T(F(get(now)),43,fg,true);
   chosen.FontFamily=new FontFamily("Consolas");
-  var primary=Line(chosen,T("  "+unit,13,sub));
-  primary.HorizontalAlignment=HorizontalAlignment.Center;
-  primary.Margin=M(1,0);
-  var primaryName=T(mode==0?L("Трафик"):L(names[index]),12,sub);
-  primaryName.HorizontalAlignment=HorizontalAlignment.Center;
-  var rail=Stack(range,find,Btn("Детали",Info));
-  rail.Width=88;rail.Margin=new Thickness(12,0,0,0);
-  find.Margin=new Thickness(0,0,0,6);
-  var plotArea=Columns(new[]{1.0,-1},Stack(info,graph,tabs),rail);
-  var surface=Lens(Stack(primary,primaryName,metrics,plotArea,summary,DiagnosisPanel()));
+  var primary=Line(chosen,T(" "+unit,19,sub));
+  graph.MarkerChanged=i=>{
+   chosen.Text=F(get(data[i]));
+   readout.Text=data[i].At.ToString("HH:mm:ss")+(now.Wifi&&!double.IsNaN(data[i].Signal)?"  ·  Wi-Fi "+F(data[i].Signal)+"%":"")+
+    (mode==0?"  ↑ "+F(data[i].Up)+" "+Locale.Mbps:"");
+  };
+  var primaryName=T(mode==0?L("↓ Загрузка   "):mode==1?L("До роутера"):L(names[index]),13,sub,true);
+  primaryName.ToolTip=L(tips[index]);
+  var pair=Btn("↓↑",()=>SelectPlot(0),mode==0,"Загрузка и отдача на одном графике");
+  var options=Line(pair,range,find,IconBtn("info","Детали сети",Info));
+  foreach(Button b in options.Children)b.Padding=new Thickness(10,4,10,4);
+  var surface=Lens(Stack(metrics,Between(primaryName,options),Between(primary,readout),graph,summary,DiagnosisPanel()));
   body.Children.Add(surface);
  }
  Grid Pair(string name,string value){var g=Between(T(name,13,sub),T(value,13,fg,true));g.Margin=M(7,7);return g;}
  void Journal(){
-  var p=Stack(Between(T("События сеанса",18,fg,true),Btn("За неделю",()=>OpenHistory(2))));
+  var p=Stack(T("События сеанса",18,fg,true));
   foreach(var item in log){var g=Columns(new[]{1.0,2.4,2.8},T(item.Item1.ToString("HH:mm:ss"),13,sub),T(item.Item2,14,fg,true),T(item.Item3,13,sub));g.Margin=M(13,7);p.Children.Add(g);}
   if(log.Count==0)p.Children.Add(T("Событий пока нет.",14,sub));body.Children.Add(PanelBox(p));
  }

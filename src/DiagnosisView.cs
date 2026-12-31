@@ -72,7 +72,7 @@ internal partial class MainWindow {
    case Diagnosis.WifiAndDelay:return "Слабый сигнал совпал со скачком или пропуском ответа. Повтори замер ближе к роутеру.";
    case Diagnosis.RouterSilent:return "Роутер мог пропустить или фильтровать пинг. Если сайты тоже не открываются, проверь Wi-Fi или кабель.";
    case Diagnosis.RouterSlow:return "Задержка выросла уже на пути до роутера. При повторении сравни с подключением по кабелю.";
-   case Diagnosis.RouterSteady:return "Недавние ответы роутера в норме. Если тормозит конкретный сайт или игра, задержка может быть дальше.";
+   case Diagnosis.RouterSteady:return "Если тормозит игра, задержка может быть дальше.";
    default:return "Для оценки нужны несколько замеров. Они появятся автоматически.";
   }
  }

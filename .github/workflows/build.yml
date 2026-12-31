@@ -19,6 +19,9 @@ jobs:
       - name: Check saved appearance and language
         shell: pwsh
         run: pwsh -STA -NoProfile -File .\tests\Profile.ps1
+      - name: Check legacy history, monthly diagnostics and PDF export
+        shell: pwsh
+        run: pwsh -STA -NoProfile -File .\tests\Monthly.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Pinglo-Windows

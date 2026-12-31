@@ -32,7 +32,8 @@ internal partial class MainWindow {
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
   add("deviceports","Порты своего устройства",()=>DevicePorts());
   add("packets","Посмотреть трафик · пакеты и PCAP",TrafficCapture);
-  add("pro","Pro · Радар, Canary и защита",()=>OpenLab(4));
+  add("pro","Pinglo Pro · PDF",()=>OpenHistory(2));
+  add("tools","Радар, Canary и защита",()=>OpenLab(4));
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);
   add("monitor","Контроль сети · Wi-Fi и джиттер",MonitorPage);
@@ -46,7 +47,8 @@ internal partial class MainWindow {
   add("test","Проверить доступ к сайту",Tools);
   add("report","Сводка и экспорт CSV",Report);
   add("map","Карта сети",()=>Navigate(3));
-  add("week","История за неделю",()=>Navigate(4));
+  add("week","Pinglo Pro · 30 "+L("дней"),()=>OpenHistory(2));
+  add("pdf","Pinglo Pro · PDF",SavePdf);
   add("feed","Лента событий",()=>OpenConsole(2));
   add("flow","Трафик программ",()=>OpenConsole(6));
   add("privacy","Связь · DNS, роутер и VPN",()=>OpenConsole(7));
