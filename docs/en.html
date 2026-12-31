@@ -11,18 +11,19 @@
   <link rel="stylesheet" href="design.css?v=2150b">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
   <script defer src="diagnostics.js?v=2150"></script>
+  <link rel="stylesheet" href="monolith.css?v=2160">
 </head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
     <a href="#diagnostics">Demo</a>
-    <a href="#start">Get started</a>
+    <button type="button" data-material-toggle>Graphite</button>
     <a href="./" lang="ru" hreflang="ru">Русский</a>
   </nav>
   <main id="top">
     <div class="hero graph-first">
       <header>
-        <div class="version"><i></i> PINGLO / 2.15.0</div>
+        <div class="version"><i></i> PINGLO / 2.16.0</div>
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
         <p>Router latency, traffic and clear explanations when your connection drops.</p>
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
@@ -42,7 +43,6 @@
       </section>
     </div>
     <div class="appearance" role="group" aria-label="Appearance">
-      <button type="button" data-material-toggle>Graphite</button>
       <button type="button" data-light-toggle>Light mode</button>
       <button type="button" data-motion-toggle>Reduce motion</button>
     </div>
@@ -53,7 +53,7 @@
         <article><h3>Wi-Fi and traffic</h3><p>Watch signal strength and current traffic. View per-app data usage when Windows provides it.</p></article>
         <article><h3>Recent disruptions</h3><p>Open a disruption on the chart and compare the readings. Seven days of aggregate history stay on this PC.</p></article>
       </div>
-      <img class="product-shot" src="ping-en.png?v=2150" alt="Pinglo Windows dashboard showing diagnostic advice and a router latency chart" loading="lazy" width="960" height="594">
+      <img class="product-shot" src="ping-en.png?v=2160" alt="Pinglo Windows dashboard showing diagnostic advice and a router latency chart" loading="lazy" width="740" height="458>
       <p>Choose English in the Windows app under Settings → Language. The <a href="./#mini" hreflang="ru">widget demo</a> is in Russian.</p>
     </section>
     <section id="start">

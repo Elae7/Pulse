@@ -1,13 +1,11 @@
-Главная показывает, как отвечает роутер. Кнопка **«Проверить интернет»** отдельно проверяет DNS и HTTPS для example.org. Pinglo сообщает, на каком этапе остановилась проверка и когда роутер снова отвечает. В **«Истории»** теперь собраны сбои, события сеанса и сводка за неделю.
+Главная Pinglo теперь помещается в одну стеклянную панель. Диагностика, четыре показателя и график видны рядом. Graphite переключается прямо в шапке. Виджет у часов стал компактнее, пять вкладок остались доступны.
 
-- Русский, английский или язык Windows для основных экранов и мини-виджета. Выбор сохраняется.
-- На сайте график в центре первого экрана, под ним одна кнопка скачивания.
-- Liquid Glass и Graphite доступны в светлом и тёмном вариантах. Анимацию можно уменьшить.
+На сайте демо и скачивание собраны в одном блоке. Для узкого экрана график расположен над кнопкой скачивания.
 
 Скачай **Pinglo.exe** для Windows 10/11 с .NET Framework 4.8. При обновлении сначала закрой старую версию через значок у часов. Файл пока без подписи, поэтому Windows может показать предупреждение. [Про SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
 **English**
 
-Pinglo shows router readings and checks DNS and HTTPS separately when you request it. History now brings together recent disruptions, events and hourly weekly totals. Home, the widget and Settings support English and Russian. Some advanced dialogs still use Russian.
+Pinglo groups diagnostics, four metrics and one chart on a single panel. Switch Glass and Graphite from the header. The tray widget is smaller and still has all five tabs.
 
-[Демо](https://elae7.github.io/Pulse/) · [English site](https://elae7.github.io/Pulse/en.html) · [English guide](https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md)
+[Демо](https://elae7.github.io/Pulse/) · [English site](https://elae7.github.io/Pulse/en.html)
