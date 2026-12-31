@@ -16,6 +16,9 @@ jobs:
       - name: Check each theme, main window and mini widget
         shell: pwsh
         run: pwsh -STA -NoProfile -File .\tests\GlassLayout.ps1
+      - name: Check saved appearance and language
+        shell: pwsh
+        run: pwsh -STA -NoProfile -File .\tests\Profile.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Pinglo-Windows

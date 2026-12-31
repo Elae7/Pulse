@@ -51,7 +51,7 @@ internal partial class MainWindow {
    keys[k]=key;
   }
   var row=Columns(new[]{1.14,1.19,1.0,1.0,.66},keys);
-  return new Border{Child=row,Background=light?B("#40476998"):B("#85030D20"),CornerRadius=new CornerRadius(17),Padding=new Thickness(3)};
+  return new Border{Child=row,Background=graphite?B(bg):light?B("#40476998"):B("#85030D20"),CornerRadius=new CornerRadius(10),Padding=new Thickness(3)};
  }
  void PaintKey(int k){
   var key=modeKeys[k];bool active=CurrentMode==k;

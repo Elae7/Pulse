@@ -27,12 +27,12 @@ internal partial class MainWindow {
   if(MotionEnabled){
    var scale=new ScaleTransform(1,1);b.RenderTransform=scale;b.RenderTransformOrigin=new Point(.5,.5);
    Action<double> animate=v=>{
-    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?90:260)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
+    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?80:150)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
     scale.BeginAnimation(ScaleTransform.ScaleXProperty,a);scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
    };
-   Action focus=()=>animate(b.IsKeyboardFocused||b.IsMouseOver?1.025:1);
+   Action focus=()=>animate(b.IsKeyboardFocused||b.IsMouseOver?1.008:1);
    b.IsKeyboardFocusedChanged+=delegate{focus();};b.MouseEnter+=delegate{focus();};b.MouseLeave+=delegate{focus();};
-   b.PreviewMouseDown+=(s,e)=>animate(.965);b.PreviewMouseUp+=delegate{focus();};b.LostMouseCapture+=delegate{focus();};
+   b.PreviewMouseDown+=(s,e)=>animate(.98);b.PreviewMouseUp+=delegate{focus();};b.LostMouseCapture+=delegate{focus();};
   }
  }
  void More(){

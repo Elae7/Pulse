@@ -299,3 +299,11 @@ Canary завершён	Canary stopped
 DNS не вернул адрес example.org.	DNS did not resolve example.org.
 Значок Windows недоступен. Попробуй перезапустить Pinglo.	The Windows tray icon is unavailable. Try restarting Pinglo.
 Проверка сайта недоступна. Попробуй ещё раз.	Website check unavailable. Try again.
+Джиттер	Jitter
+Джиттер — средняя разница между соседними ответами роутера.	Jitter is the average difference between successive router replies.
+Роутер может фильтровать пинг.	The router may filter ping replies.
+Скопировано	Copied
+Повторить	Try again
+Подключено	Connected
+Комбинация занята	Shortcut already in use
+Идёт проверка…	Checking…

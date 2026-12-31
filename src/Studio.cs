@@ -8,7 +8,7 @@ namespace Pulse {
 internal partial class MainWindow {
  bool winter=false;
  int mode=1;
- bool graphite,reduceMotion;
+ bool graphite=true,reduceMotion;
  bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
  bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){
@@ -64,10 +64,12 @@ internal partial class MainWindow {
   var logo=Mark();
   var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
   var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("История",()=>OpenHistory(0),page==4||page==2));
+  var appearance=Btn(graphite?"Graphite":"Glass",()=>{graphite=!graphite;ApplyAppearance();},graphite,"Liquid Glass / Graphite");
+  appearance.BorderThickness=new Thickness(1);
   var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),
    IconBtn("widget","Мини-виджет",ToggleMini),
    Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),
-   Btn(graphite?"Graphite":"Glass",()=>{graphite=!graphite;ApplyAppearance();},graphite,"Liquid Glass / Graphite"),IconBtn("settings","Настройки",More));
+   appearance,IconBtn("settings","Настройки",More));
   var top=Between(left,controls);
   Action fit=()=>{
    name.Visibility=top.ActualWidth<685?Visibility.Collapsed:Visibility.Visible;

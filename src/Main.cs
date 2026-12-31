@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.16.0.0")]
+[assembly:AssemblyVersion("2.17.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -30,7 +30,7 @@ internal partial class MainWindow:Window {
  ScrollViewer view;
  TextBox box;
  string bg,card,fg,sub,edge,tint,purple,blue,green,amber;
- readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseDesktop","options.txt");
+ readonly string config;
  [STAThread] public static int Main(string[] args){
   if(args.Length>0&&args[0]=="--capture-worker")return CaptureSession.Worker(args);
   // This small dashboard only animates one marker. Avoid a persistent GPU surface.
@@ -50,7 +50,9 @@ internal partial class MainWindow:Window {
    try{app.Run(window);}finally{gate.ReleaseMutex();}
   }return 0;
  }
- MainWindow(){
+ MainWindow():this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseDesktop","options.txt")){}
+ MainWindow(string settingsPath){
+  config=settingsPath;
   SetupSignal();
   Title="Pinglo";FontFamily=new FontFamily("Segoe UI");FontSize=14;
   Width=Math.Min(740,SystemParameters.WorkArea.Width*.94);Height=Math.Min(483,SystemParameters.WorkArea.Height*.94);MinWidth=650;MinHeight=400;
@@ -148,9 +150,10 @@ internal partial class MainWindow:Window {
  Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(19),Background=B(card)};}
  Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
   var b=new Button{Content=L(label),Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
-  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(16));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
+  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
   b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
+  b.BorderBrush=B(active?purple:edge);b.BorderThickness=new Thickness(0);
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
   if(hint!=null){b.ToolTip=L(hint);ToolTipService.SetInitialShowDelay(b,300);}
   AnimateButton(b);b.Click+=delegate{act();};return b;
@@ -223,7 +226,7 @@ internal partial class MainWindow:Window {
     bool hot=button.IsKeyboardFocused||button.IsMouseOver;
     shell.BorderBrush=B(hot?fg:active?accent:edge);
     shell.Background=B(active||hot?tint:card);
-    button.Background=Brushes.Transparent;
+    button.Background=Brushes.Transparent;button.BorderBrush=Brushes.Transparent;
    };
    paint();button.MouseEnter+=delegate{paint();};button.MouseLeave+=delegate{paint();};
    button.IsKeyboardFocusedChanged+=delegate{paint();};
@@ -253,9 +256,14 @@ internal partial class MainWindow:Window {
   },true,"Показать на графике");find.IsEnabled=peak!=null;
   string[] tips={"Чем меньше задержка, тем быстрее отвечает роутер.","Сколько данных получает ПК.","Сколько данных отправляет ПК.",now.Wifi?"Чем выше процент, тем сильнее сигнал.":"Скорость соединения по кабелю."};
   legend.ToolTip=L(tips[index]);
-  var summary=T(L(low?"Минимум":"Максимум")+" "+(peak==null?"—":F(get(peak))+" "+unit)+
-   "  ·  "+L("В среднем")+" "+(peak==null?"—":F(valid.Average(get))+" "+unit),12,sub);
-  summary.ToolTip=mode==1?L("Без ответа")+": "+(!now.Probe?"—":(data.Count-valid.Count)+" "+L("из")+" "+data.Count):
+  var quality=LinkQuality.Measure(data);
+  var summary=T(mode==1?L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":" "+Locale.Ms)
+   +"  ·  "+L("Без ответа")+" "+F(quality.MissedPercent)+(quality.Attempts==0?"":"%"):
+   L(low?"Минимум":"Максимум")+" "+(peak==null?"—":F(get(peak))+" "+unit)
+   +"  ·  "+L("В среднем")+" "+(peak==null?"—":F(valid.Average(get))+" "+unit),12,sub);
+  summary.ToolTip=mode==1?L("Джиттер — средняя разница между соседними ответами роутера.")+"\n"+
+   L("Без ответа")+": "+(quality.Attempts==0?"—":quality.Missed+" "+L("из")+" "+quality.Attempts)+". "+
+   L("Роутер может фильтровать пинг."):
    L("Замеров")+": "+valid.Count;
   var footer=Between(summary,Line(find,Btn("Детали",Info)));
   footer.Margin=M(5,0);
