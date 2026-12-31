@@ -8,9 +8,9 @@
   <link rel="alternate" hreflang="ru" href="./">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="landing.css?v=2130b">
-  <link rel="stylesheet" href="design.css?v=2140">
+  <link rel="stylesheet" href="design.css?v=2150">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=2140"></script>
+  <script defer src="diagnostics.js?v=2150"></script>
 </head>
 <body>
   <nav aria-label="Main menu">
@@ -20,11 +20,11 @@
     <a href="./" lang="ru" hreflang="ru">Русский</a>
   </nav>
   <main id="top">
-    <div class="hero">
+    <div class="hero graph-first">
       <header>
-        <div class="version"><i></i> PINGLO / 2.14.0</div>
+        <div class="version"><i></i> PINGLO / 2.15.0</div>
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-        <p>Keep an eye on your connection from the Windows tray. When it drops, see what changed and what to check next.</p>
+        <p>Router latency, traffic and clear explanations when your connection drops.</p>
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
         <small>Windows 10/11 · Free · No installation</small>
       </header>
@@ -44,6 +44,7 @@
     <div class="appearance" role="group" aria-label="Appearance">
       <button type="button" data-material-toggle>Graphite</button>
       <button type="button" data-light-toggle>Light mode</button>
+      <button type="button" data-motion-toggle>Reduce motion</button>
     </div>
     <section aria-labelledby="features">
       <h2 id="features">From the tray to the details</h2>
@@ -52,8 +53,8 @@
         <article><h3>Wi-Fi and traffic</h3><p>Watch signal strength and current traffic. View per-app data usage when Windows provides it.</p></article>
         <article><h3>Recent disruptions</h3><p>Open a disruption on the chart and compare the readings. Seven days of aggregate history stay on this PC.</p></article>
       </div>
-      <img class="product-shot" src="ping.png?v=2140" alt="Pinglo Windows dashboard in Russian, showing diagnostic advice and a router latency chart" loading="lazy" width="960" height="594">
-      <p>The Windows app and the <a href="./#mini" hreflang="ru">full widget demo</a> are currently in Russian.</p>
+      <img class="product-shot" src="ping-en.png?v=2150" alt="Pinglo Windows dashboard showing diagnostic advice and a router latency chart" loading="lazy" width="960" height="594">
+      <p>Choose English in the Windows app under Settings → Language. The <a href="./#mini" hreflang="ru">widget demo</a> is in Russian.</p>
     </section>
     <section id="start">
       <h2>Get started</h2>

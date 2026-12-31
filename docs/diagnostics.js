@@ -49,5 +49,16 @@
     try { localStorage.setItem('pinglo-console-theme', root.dataset.theme); } catch {}
     sync();
   });
+  const motion = document.querySelector('[data-motion-toggle]');
+  try { root.dataset.motion = localStorage.getItem('pinglo-motion') || 'system'; } catch {}
+  if (motion) {
+    const updateMotion = () => motion.setAttribute('aria-pressed', String(root.dataset.motion === 'reduce'));
+    motion.addEventListener('click', () => {
+      root.dataset.motion = root.dataset.motion === 'reduce' ? 'system' : 'reduce';
+      try { localStorage.setItem('pinglo-motion', root.dataset.motion); } catch {}
+      updateMotion();
+    });
+    updateMotion();
+  }
   sync();
 })();

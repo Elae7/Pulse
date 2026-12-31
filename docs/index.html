@@ -9,29 +9,28 @@
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=2140"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
-<link rel="stylesheet" href="design.css?v=2140"><script defer src="diagnostics.js?v=2140"></script></head>
+<script defer src="landing.js?v=2150"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
+<link rel="stylesheet" href="design.css?v=2150"><script defer src="diagnostics.js?v=2150"></script></head>
 <body>
-<nav aria-label="Главное меню"><a class="brand" href="#top"><img src="mark.svg?v=2130" alt="">Pinglo</a><a href="#mini">Виджет</a><a href="#diagnostics">Диагностика</a><a href="#faq">Запуск</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
+<nav aria-label="Главное меню"><a class="brand" href="#top"><img src="mark.svg?v=2130" alt="">Pinglo</a><a href="en.html" lang="en" hreflang="en">EN</a><a href="#diagnostics">Диагностика</a><a href="#faq">Запуск</a><button id="theme" aria-label="Сменить тему">☼</button></nav>
 <main id="top">
-<div class="hero">
-<header><div class="version"><i></i> PINGLO / 2.14.0</div>
-<h1>Как диспетчер<br>задач, только<br><em>для сети.</em></h1>
-<p>Виден пинг до роутера, даже когда окно закрыто. В виджете у часов — трафик и события сети.</p>
+<div class="hero graph-first">
+<header><div class="version"><i></i> PINGLO / 2.15.0</div>
+<h1>Как диспетчер задач,<br><em>только для сети.</em></h1>
+<p>Пинг, трафик и понятные объяснения сбоев.</p>
 <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать для Windows <span>↓</span></a>
 <small>Windows 10/11 · Бесплатно · Без установки</small>
-<a class="releaseLink" href="https://github.com/Elae7/Pulse/releases/latest">Что нового ↗</a>
-<a class="releaseLink" lang="en" hreflang="en" href="en.html">English ↗</a></header>
+</header>
 <section id="console" aria-label="Интерактивное демо">
 <div class="cap"><strong><img src="mark.svg?v=2130" alt="">Pinglo</strong><span>ДЕМО</span></div>
 <div class="tabs" role="group" aria-label="Примеры использования">
-<button data-mode="5">🎮 <span>Зависла игра?</span></button>
-<button data-mode="1">📊 <span>Расход трафика</span></button>
-<button data-mode="4">📡 <span>Устройства</span></button>
+<button data-mode="5"><span>Зависла игра?</span></button>
+<button data-mode="1"><span>Расход трафика</span></button>
+<button data-mode="4"><span>Устройства</span></button>
 </div>
 <div id="screen"></div>
 <div class="status"><i></i><span id="hint" role="status">Демоданные</span></div>
-<div class="advanced" role="group" aria-label="Другие режимы"><button data-mode="0">›_ Лента</button><button data-mode="2">DNS / VPN</button><button data-mode="3">◐ Стекло</button></div>
+<details class="demo-more"><summary>Другие примеры</summary><div class="advanced" role="group" aria-label="Другие режимы"><button data-mode="0">Лента</button><button data-mode="2">DNS / VPN</button><button data-mode="3">Стекло</button></div></details>
 </section></div>
 <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
   <h2 id="diagnosis-title">Диагностика связи</h2>
@@ -45,7 +44,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
   <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
   <small class="diagnosis-example">Пример замеров до роутера. Демо не проверяет твоё подключение.</small>
 </section>
-<div class="appearance"><button type="button" data-material-toggle>Graphite</button><small>Без стеклянных бликов</small></div>
+<div class="appearance"><button type="button" data-material-toggle>Graphite</button><button type="button" data-motion-toggle>Меньше движения</button></div>
 <div class="extras"><a href="demo.html#demo">Разобрать сбой ↗</a><a href="demo.html#widget-demo">Настроить уведомления ↗</a><a href="demo.html#inside">Карта и история ↗</a></div>
 <section id="mini">
 <div><div class="version">ВИДЖЕТ</div><h2>Один значок.<br>Пять режимов.</h2>
@@ -62,7 +61,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 </div></div></div></section>
 <section id="inside-app"><div class="version">ГЛАВНОЕ ОКНО</div><h2>Как менялась связь</h2><p id="galleryHint" role="status">Нажми на пинг, загрузку, отдачу или Wi-Fi.</p>
 <div class="shots"><div id="gallery"><button data-img="ping">Главная</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
-<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2140" loading="lazy" alt="Окно Pinglo"></button>
+<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2150" loading="lazy" alt="Окно Pinglo"></button>
 <div id="chartChoice" role="group" aria-label="Показатель графика">
 <button data-plot="ping" aria-label="Пинг" aria-pressed="true"></button>
 <button data-plot="receive" aria-label="Загрузка"></button>

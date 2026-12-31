@@ -1,13 +1,13 @@
-**Диагностика связи** теперь на главном экране и в карточках сбоев. Pinglo сопоставляет задержку до роутера и сигнал Wi-Fi и предлагает простой следующий шаг. Слабый сигнал — возможная причина, которую можно проверить повторным замером.
+Главная показывает, как отвечает роутер. Кнопка **«Проверить интернет»** отдельно проверяет DNS и HTTPS для example.org. Pinglo сообщает, на каком этапе остановилась проверка и когда роутер снова отвечает. В **«Истории»** теперь собраны сбои, события сеанса и сводка за неделю.
 
-- Liquid Glass и Graphite доступны в светлом и тёмном вариантах.
-- В настройках можно уменьшить движение. Pinglo учитывает настройку Windows.
-- На сайте появились английская версия и интерактивные примеры диагностики.
+- Русский, английский или язык Windows для основных экранов и мини-виджета. Выбор сохраняется.
+- На сайте график в центре первого экрана, под ним одна кнопка скачивания.
+- Liquid Glass и Graphite доступны в светлом и тёмном вариантах. Анимацию можно уменьшить.
 
-Скачай **Pinglo.exe** для Windows 10/11 с .NET Framework 4.8. Установки нет. При обновлении сначала закрой старую версию через значок у часов. Файл пока без подписи, поэтому Windows может показать предупреждение. [Как работает SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+Скачай **Pinglo.exe** для Windows 10/11 с .NET Framework 4.8. При обновлении сначала закрой старую версию через значок у часов. Файл пока без подписи, поэтому Windows может показать предупреждение. [Про SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
 **English**
 
-Smart Diagnostics explains recent connection trouble using router and Wi-Fi readings. The Windows app adds Graphite alongside Liquid Glass, with light and dark palettes and a reduced-motion option. Try example readings on the English site. The app interface is currently in Russian.
+Pinglo shows router readings and checks DNS and HTTPS separately when you request it. History now brings together recent disruptions, events and hourly weekly totals. Home, the widget and Settings support English and Russian. Some advanced dialogs still use Russian.
 
-[Демо](https://elae7.github.io/Pulse/#diagnostics) · [English site](https://elae7.github.io/Pulse/en.html) · [История версий](https://github.com/Elae7/Pulse/blob/main/CHANGELOG.md)
+[Демо](https://elae7.github.io/Pulse/) · [English site](https://elae7.github.io/Pulse/en.html) · [English guide](https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md)

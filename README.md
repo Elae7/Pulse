@@ -15,13 +15,15 @@
 
 Выбирай оформление **Liquid Glass** или **Graphite**, светлую или тёмную палитру. В настройках можно уменьшить движение.
 
+В настройках можно выбрать системный язык, русский или English. Английский используется для остальных системных языков.
+
 ## Как запустить
 
 Нужны Windows 10 или 11 и .NET Framework 4.8. Скачай и открой **Pinglo.exe**. Установки нет. При обновлении сначала закрой старую версию через значок у часов. Если Pinglo скрыт, загляни в меню **↑** рядом с часами.
 
 **Почему Windows может показать предупреждение?** У Pinglo пока нет цифровой подписи. SmartScreen может предупредить, если Windows ещё мало знает о файле или издателе. Если сомневаешься в источнике файла, оставь его закрытым. [Как работает SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[Инструкция](docs/guide.md) · [Что нового](CHANGELOG.md) · [Все релизы](https://github.com/Elae7/Pulse/releases) · [Сообщить об ошибке](https://github.com/Elae7/Pulse/issues)
+[Инструкция](docs/guide.md) · [English guide](docs/guide.en.md) · [Что нового](CHANGELOG.md) · [Все релизы](https://github.com/Elae7/Pulse/releases) · [Сообщить об ошибке](https://github.com/Elae7/Pulse/issues)
 
 [Дизайн-система](DESIGN.md) · [Архитектура и дорожная карта](ARCHITECTURE.md)
 

@@ -123,7 +123,7 @@ const plotChoices=[...document.querySelectorAll('[data-plot]')]
 const metricHints={ping:'Пинг до роутера',receive:'Скорость загрузки',send:'Скорость отдачи',wifi:'Сигнал Wi-Fi'}
 function previewPlot(name){
  plotChoices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plot===name)))
- $('shot').src=name+'.png?v=2140'
+ $('shot').src=name+'.png?v=2150'
  $('shot').alt=metricHints[name]+' в Pinglo'
  $('galleryHint').textContent=metricHints[name]+' · переключай график нажатием на карточки.'
 }
@@ -141,7 +141,7 @@ gallery.forEach(b=>b.onclick=()=>{
  $('chartChoice').hidden=b.dataset.img!=='ping'
  if(b.dataset.img==='ping'){previewPlot('ping');return}
  $('galleryHint').textContent='Нажми на снимок, чтобы увеличить.'
- $('shot').src=b.dataset.img+'.png?v=2140';$('shot').alt=b.textContent+' в Pinglo'
+ $('shot').src=b.dataset.img+'.png?v=2150';$('shot').alt=b.textContent+' в Pinglo'
 })
 const dialog=document.querySelector('dialog')
 $('zoom').onclick=()=>{
