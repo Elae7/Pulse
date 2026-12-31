@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="landing.css?v=2130b">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=instrument2"></script>
-  <link rel="stylesheet" href="monolith.css?v=instrument2">
-<script defer src="report.js?v=2"></script></head>
+  <script defer src="diagnostics.js?v=instrument3"></script>
+  <link rel="stylesheet" href="monolith.css?v=instrument3">
+<script defer src="report.js?v=2190"></script></head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
@@ -52,8 +52,9 @@
       </section>
     </div>
     <section id="report" aria-labelledby="reportTitle">
-  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WEB BETA</div>
-  <h2 id="reportTitle">Your network report.</h2>
+  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WINDOWS + WEB</div>
+  <h2 id="reportTitle">30 days in one PDF.</h2>
+  <p>In Pinglo choose Pro → PDF. Here you can open a session CSV.</p>
   <button id="openMetrics">Open CSV ↗</button>
   <input type="file" id="metricsFile" accept=".csv" hidden>
   <details><summary>Where is my file?</summary>In Pinglo press Ctrl + K → report → Замеры (readings). Open Pinglo-metrics.csv here. Your file stays in the browser.</details>
@@ -68,10 +69,10 @@
     <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
   </article>
 </section>
-    <section class="view"><h2>One tap. Two views.</h2><button id="switchView"><img src="ping-en.png" alt="Pinglo dashboard"><span>Show widget ↔</span></button></section>
+    <section class="view"><h2>Explore Pinglo.</h2><button id="switchView"><img src="ping-en.png?v=2190" alt="Pinglo dashboard"><span>Show widget ↔</span></button></section>
     <section id="start">
       <h2>Get started</h2>
-    <details><summary>Is Pinglo free?</summary>Yes, including the Pro report preview. No account or installation needed.</details>
+    <details><summary>Is Pinglo free?</summary>Yes, including Pro on Windows and the web. No account or installation needed.</details>
       <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
       <details>
         <summary>Why might Windows show a warning?</summary>

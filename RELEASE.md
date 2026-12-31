@@ -1,11 +1,15 @@
-Выбранный показатель стал крупнее и расположен по центру. Под ним четыре показателя, один график и управление справа. Диагностика остаётся внизу панели. Начальная тема — Liquid Glass, Graphite переключается в шапке. Ранее сохранённая тема остаётся выбранной.
+**Pro теперь бесплатно в приложении.** Открой Pro → 7 или 30 дней → ↓ PDF. Отчёт появится в папке «Документы → Pinglo».
 
-Первый экран сайта снова показывает интерактивный график по центру, короткий слоган и одну кнопку скачивания.
+- Почасовые итоги хранятся на ПК. Старые данные сохранятся.
+- Диагностика показывает, когда слабый Wi-Fi совпадал со скачками пинга или пропусками ответов.
+- На главной веди мышью по графику, чтобы увидеть значение, время и сигнал. Редкие настройки собраны в «Дополнительно».
 
-**English**
+Закрой прежнюю версию у часов и открой **Pinglo.exe**. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
 
-The selected metric is larger and centered. Four metrics sit above one chart, with controls on the right. Diagnostics stays at the bottom of the panel. New profiles start with Liquid Glass. Saved appearance preferences are preserved.
+---
 
-Download **Pinglo.exe** for Windows 10/11 with .NET Framework 4.8. Quit the previous version from the tray before updating. This build is currently unsigned.
+**Pro is now free in the Windows app.** Choose Pro → 7 or 30 days → ↓ PDF. Reports go to Documents → Pinglo.
 
-[Демо](https://elae7.github.io/Pulse/) · [English](https://elae7.github.io/Pulse/en.html)
+Hourly summaries stay on your PC. Pinglo highlights weak Wi-Fi coinciding with slow or missed router replies. Hover over the chart for readings at a specific time.
+
+Quit the previous version from the tray, then open **Pinglo.exe**. Windows 10/11, .NET Framework 4.8. The executable is unsigned.

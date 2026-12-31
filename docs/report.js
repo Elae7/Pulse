@@ -91,13 +91,13 @@
   display(demo);
   if (en) {
     const toggle = el('switchView');
-    let mini = false;
+    let view = 0;
     toggle.onclick = () => {
-      mini = !mini;
+      view = (view+1)%3;
       const shot = toggle.querySelector('img');
-      shot.src = mini ? 'mini-feed-en.png' : 'ping-en.png';
-      shot.alt = mini ? 'Pinglo widget' : 'Pinglo dashboard';
-      toggle.querySelector('span').textContent = mini ? 'Show dashboard ↔' : 'Show widget ↔';
+      shot.src = ['ping-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2190';
+      shot.alt = ['Pinglo dashboard','Pinglo widget','Pinglo Pro history'][view];
+      toggle.querySelector('span').textContent = ['Show widget ↔','Show Pro ↔','Show dashboard ↔'][view];
     };
   }
 })();

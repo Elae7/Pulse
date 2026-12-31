@@ -15,8 +15,8 @@
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=instrument2"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
-<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument2"></script><link rel="stylesheet" href="monolith.css?v=instrument2"><script defer src="report.js?v=2"></script></head>
+<script defer src="landing.js?v=instrument3"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
+<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument3"></script><link rel="stylesheet" href="monolith.css?v=instrument3"><script defer src="report.js?v=2"></script></head>
 <body>
 <nav aria-label="Главное меню"><a class="brand" href="#top"><img src="mark.svg?v=2130" alt="">Pinglo</a><a href="en.html" lang="en" hreflang="en">EN</a><a href="#diagnostics">Демо</a><a class="pro-link" href="#report">Pro</a><button type="button" data-material-toggle>Graphite</button><button id="theme" aria-label="Сменить светлую или тёмную палитру">☼</button></nav>
 <main id="top">
@@ -53,8 +53,9 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
     <output class="share-note"></output>
 </section>
 <section id="report" aria-labelledby="reportTitle">
-  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WEB BETA</div>
-  <h2 id="reportTitle">Отчёт за минуту.</h2>
+  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WINDOWS + WEB</div>
+  <h2 id="reportTitle">30 дней в PDF.</h2>
+  <p>В приложении выбери Pro → PDF. Здесь можно открыть CSV за сеанс.</p>
   <button id="openMetrics">Открыть CSV ↗</button>
   <input type="file" id="metricsFile" accept=".csv" hidden>
   <details><summary>Где взять файл?</summary>В Pinglo нажми Ctrl + K → report → Замеры. Открой Pinglo-metrics.csv здесь. Файл остаётся в браузере.</details>
@@ -84,8 +85,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 <div class="miniTabs"><button aria-label="Лента"></button><button aria-label="Трафик"></button><button aria-label="Связь"></button><button aria-label="Стекло"></button><button aria-label="Сеть"></button></div>
 </div></div></div></section>
 <section id="inside-app"><div class="version">ГЛАВНОЕ ОКНО</div><h2>Выбери свой график</h2><p id="galleryHint" role="status">Нажми на показатель.</p>
-<div class="shots"><div id="gallery"><button data-img="ping">Главная</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
-<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2180" loading="lazy" alt="Окно Pinglo"></button>
+<div class="shots"><div id="gallery"><button data-img="ping">Главная</button><button data-img="week">Pro</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
+<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2190" loading="lazy" alt="Окно Pinglo"></button>
 <div id="chartChoice" role="group" aria-label="Показатель графика">
 <button data-plot="ping" aria-label="Пинг" aria-pressed="true"></button>
 <button data-plot="receive" aria-label="Загрузка"></button>
@@ -102,7 +103,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 <a class="proGuide" href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Инструкция и ограничения ↗</a>
 </section>
 <section id="faq"><h2>Запуск и вопросы</h2>
-    <details><summary>Сколько стоит?</summary>Приложение и веб-отчёт Pro пока бесплатны. Установка и аккаунт не нужны.</details>
+    <details><summary>Сколько стоит?</summary>Pinglo Pro бесплатен и в приложении, и на сайте. Установка и аккаунт не нужны.</details>
 <details><summary>Когда Windows попросит разрешение?</summary>При запуске замера в «Посмотреть трафик». Закрывать Pinglo не нужно. Если отказаться, окно останется открытым. Файл PCAP можно открыть без запроса. Для изменения правил брандмауэра нужен отдельный запуск от администратора.</details>
 <details><summary>Как запустить Pinglo?</summary>Скачай и открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. При обновлении закрой старую версию через значок у часов. Если значок скрыт, загляни в меню ↑.</details>
 <details id="smartscreen"><summary>Почему Windows показывает предупреждение?</summary>У Pinglo пока нет цифровой подписи. SmartScreen может предупредить, если Windows ещё мало знает о файле или издателе. Если сомневаешься в источнике файла, оставь его закрытым. <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">Как работает SmartScreen ↗</a></details>
