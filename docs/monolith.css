@@ -2,39 +2,90 @@ body {background:var(--bg)}
 body::before,body::after {display:none}
 nav {gap:clamp(7px,2vw,17px)}
 nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:14px}
-.graph-first {
- display:flex;flex-direction:column;align-items:center;gap:19px;
- max-width:760px;margin:0 auto 30px;padding:82px 0 16px;
-}
+.graph-first {display:flex;flex-direction:column;align-items:center;max-width:760px;margin:0 auto}
 .graph-first > :is(#console,.diagnosis-demo) {order:-1;width:min(100%,600px);margin:0}
 .graph-first header {max-width:none;text-align:center;padding:0 4px}
-.graph-first header .version {display:none}
-.graph-first header h1 {margin:4px 0;font-size:clamp(28px,4vw,47px);letter-spacing:-.043em;line-height:1.04}
 .graph-first h1 em {color:var(--acc);background:none;-webkit-text-fill-color:currentColor}
-.graph-first header p {margin:8px auto 13px;max-width:62ch;font-size:15px;line-height:1.45}
-.graph-first .primary {margin:0 auto;border-radius:22px;box-shadow:none;padding:10px 18px;background:#3167dd}
-.graph-first .primary:hover {transform:none;background:#2056c5}
-.graph-first header small {margin-top:8px;color:var(--dim)}
-#console {padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:none}
-#console .cap strong {font:600 12px/1.4 Consolas,monospace;color:var(--dim)}
-#console .tabs {margin-top:9px;background:transparent;padding:0;gap:4px}
-#console .tabs button {min-width:0;white-space:normal;padding:5px 3px;border-radius:12px}
 #console .tabs button[aria-pressed=true] {background:var(--tile);box-shadow:none;color:var(--acc)}
 #console #screen {min-height:0}
 #console .tools {padding:8px 0 2px}
-#console .tools h3 {margin:4px 0}
-#console .plot {height:112px}
 :root[data-material=graphite] #console .plot svg path:last-child {stroke:var(--acc)}
-#console .readout strong {font:600 clamp(26px,3vw,34px)/1.2 Consolas,monospace}
-#console .status {font-size:11px;min-height:0}
 #console .status i {box-shadow:none}
 #chartChoice:not([hidden]) {inset-block-start:26%;height:13%}
 @media (max-width:460px) {
  nav {gap:7px}
  nav [data-material-toggle] {padding-inline:5px;font-size:11px}
  nav #theme {width:27px;height:27px}
- .graph-first {padding-top:76px;gap:14px}
- #console {padding:12px}
- #console .plot {height:82px}
  #console .tabs span {font-size:11px}
+}
+/* One short signal on entry. Content is visible without JS. */
+.graph-first {min-height:96svh;justify-content:center;gap:clamp(24px,4vh,52px);padding:94px 0 32px;margin-bottom:clamp(58px,10vh,140px)}
+.graph-first::before {display:none}
+.graph-first header h1 {margin:4px 0;font-size:clamp(28px,4.6vw,58px);letter-spacing:-.05em;line-height:1.04}
+.graph-first header p {max-width:62ch;font-size:15px;line-height:1.45;margin:14px auto 22px;text-wrap:balance;color:var(--dim)}
+.graph-first .primary {margin:0 auto;box-shadow:none;background:var(--acc);color:#08121f;border-radius:13px;padding:13px 22px}
+.graph-first .primary:hover {transform:none;background:var(--ink);color:var(--bg)}
+:root[data-theme=light] .graph-first .primary {color:white}
+.graph-first header small {color:var(--dim);margin-top:12px}
+#console {border:1px solid var(--line);box-shadow:none;padding:18px 22px;background:color-mix(in srgb,var(--panel) 58%,var(--bg));border-radius:20px}
+#console .cap {float:right;height:34px;margin-left:12px}
+#console .cap span {font:12px Consolas,monospace;letter-spacing:.04em}
+#console .tabs {background:transparent;padding:0;gap:4px;margin:0;width:62%}
+#console .tabs button {min-width:0;white-space:normal;padding:5px 3px;min-height:34px;border-radius:9px}
+#console .tools h3 {margin:4px 0;font-size:15px;font-weight:500;color:var(--dim)}
+#console .readout strong {font:600 36px/1.2 Consolas,monospace;letter-spacing:-.04em}
+#console .plot {height:104px}
+#console .status {min-height:0;font:13px/1.45 "Segoe UI",sans-serif}
+#console .axis {font-size:11px}
+#console .demo-more {margin-top:0}
+#console .demo-more summary {width:fit-content;gap:10px}
+main > section:not(#mini) {max-width:940px;margin-inline:auto}
+main > section {scroll-margin-top:94px}
+main > section + section {margin-top:clamp(74px,12vh,150px)}
+h2 {letter-spacing:-.04em;text-wrap:balance}
+.share-case {color:var(--acc);font:inherit;font-size:13px;background:none;border:0;padding:10px 0;cursor:pointer}
+.share-case:hover {text-decoration:underline}
+.share-note {font-size:13px;overflow-wrap:anywhere;user-select:all}
+@media (max-width:520px) {
+ #console {padding:14px}
+ #console .cap {margin-left:4px}
+ #console .cap span {font-size:10px;letter-spacing:0}
+ #console .tabs {width:69%}
+ #console .readout strong {font-size:29px}
+ #console .plot {height:86px}
+ .graph-first header h1 {font-size:clamp(26px,7.8vw,38px)}
+}
+@media (max-height:790px) {
+ .graph-first {gap:19px;padding:84px 0 12px}
+ .graph-first header h1 {font-size:clamp(26px,6.8vw,46px)}
+ .graph-first header p {margin:8px auto 14px;font-size:14px}
+ #console .plot {height:86px}
+ #console {padding-block:12px}
+}
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-motion=reduce]) .signal-in {animation:arrive .54s cubic-bezier(.2,.8,.2,1) both}
+ html:not([data-motion=reduce]) .signal-in em {display:inline-block;animation:signal .32s .22s steps(1)}
+ html:not([data-motion=reduce]) .brand:hover img {animation:signal .25s steps(1)}
+ html:not([data-motion=reduce]) #console .plot svg {animation:trace .65s ease-out}
+}
+@keyframes arrive {from {opacity:0;transform:translateY(12px)}}
+@keyframes signal {
+ 22% {transform:translateX(-1px);text-shadow:3px 0 #8478ff,-2px 0 #32e5f7;clip-path:polygon(0 0,100% 0,100% 44%,96% 44%,96% 49%,100% 49%,100% 100%,0 100%)}
+ 38%,72% {transform:none;text-shadow:none;clip-path:none}
+ 61% {transform:translateX(1px);text-shadow:-2px 0 #8478ff,1px 0 #32e5f7}
+}
+@keyframes trace {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+.graph-first .diagnosis-demo {padding:18px 22px}
+.graph-first .diagnosis-demo h2 {margin-bottom:12px}
+.graph-first .diagnosis-bars {height:65px;margin-top:10px}
+.graph-first .diagnosis-result p {font-size:15px;line-height:1.4}
+.graph-first .share-case {padding-bottom:0}
+@media (max-width:520px), (max-height:790px) {
+ .graph-first .diagnosis-demo {padding:14px}
+ .graph-first .diagnosis-bars {height:48px}
+ .graph-first .diagnosis-metrics {margin-bottom:10px}
+ .graph-first .diagnosis-actions {gap:5px}
+ .graph-first .diagnosis-actions button {padding:8px;font-size:12px}
+ .graph-first .diagnosis-result p {font-size:14px}
+ .graph-first .diagnosis-example {font-size:12px}
 }

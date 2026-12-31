@@ -28,8 +28,32 @@
     result.querySelector('strong').textContent = sample.result;
     result.querySelector('p').textContent = sample.next;
   };
-  choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
-  show(0);
+  const keys = ['wifi', 'replies', 'stable'];
+  const selected = keys.indexOf(new URLSearchParams(location.search).get('case'));
+  show(Math.max(0,selected));
+  const note = get('.share-note');
+  choices.forEach((button, i) => button.addEventListener('click', () => {
+    note.textContent = '';
+    show(i);
+  }));
+  get('.share-case').addEventListener('click', async () => {
+    const link = new URL(location.pathname, location.href);
+    link.searchParams.set('case',keys[choices.indexOf(get('[data-case][aria-pressed=true]'))]);
+    link.hash = 'diagnostics';
+    try {
+      await navigator.clipboard.writeText(link.href);
+      note.textContent = en ? 'Copied' : 'Ссылка скопирована';
+    } catch { note.textContent = link.href; }
+  });
+  if ('IntersectionObserver' in window) {
+    const once = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('signal-in');
+        once.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll('h1,h2').forEach(title => once.observe(title));
+  }
 
   const material = document.querySelector('[data-material-toggle]');
   const appearance = document.querySelector('[data-light-toggle]');

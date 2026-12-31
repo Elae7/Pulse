@@ -4,14 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinglo — network diagnostics for Windows</title>
+<link rel="canonical" href="https://elae7.github.io/Pulse/en.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pinglo — Like Task Manager, but for your network.">
+<meta property="og:description" content="Find the moment Wi-Fi dipped or your router stopped responding.">
+<meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
+<meta property="og:image" content="https://elae7.github.io/Pulse/signal-en.png">
+<meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="See your router latency, Wi-Fi signal and network traffic. Pinglo explains what changed and what to check next.">
   <link rel="alternate" hreflang="ru" href="./">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="landing.css?v=2130b">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=2180"></script>
-  <link rel="stylesheet" href="monolith.css?v=2180">
+  <script defer src="diagnostics.js?v=signal1"></script>
+  <link rel="stylesheet" href="monolith.css?v=signal1">
 </head>
 <body>
   <nav aria-label="Main menu">
@@ -23,9 +30,9 @@
   <main id="top">
     <div class="hero graph-first">
       <header>
-        <div class="version"><i></i> PINGLO / 2.18.0</div>
+
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-        <p>Track latency, jitter and traffic. See what changed and what to check next.</p>
+        <p>Find the moment Wi-Fi dipped or your router stopped responding.</p>
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
         <small>Windows 10/11 · Free · No installation</small>
       </header>
@@ -33,16 +40,17 @@
         <h2 id="diagnosis-title">Smart Diagnostics</h2>
         <div class="diagnosis-actions" role="group" aria-label="Example readings">
           <button type="button" data-case>Weak signal</button>
-          <button type="button" data-case>Missed replies</button>
-          <button type="button" data-case>Normal readings</button>
+          <button type="button" data-case>No reply</button>
+          <button type="button" data-case>Stable</button>
         </div>
         <div class="diagnosis-bars" aria-hidden="true"></div>
         <code class="diagnosis-metrics"></code>
         <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
-        <small class="diagnosis-example">Example readings from a router. The demo does not check your connection.</small>
+        <small class="diagnosis-example">Sample data only. Your network stays private.</small>
+    <button class="share-case" type="button">Copy demo link</button>
+    <output class="share-note"></output>
       </section>
     </div>
-
     <div class="appearance" role="group" aria-label="Appearance">
       <button type="button" data-light-toggle>Light mode</button>
       <button type="button" data-motion-toggle>Reduce motion</button>
@@ -58,6 +66,7 @@
     </section>
     <section id="start">
       <h2>Get started</h2>
+    <details><summary>Is Pinglo free?</summary>Yes. The widget, diagnostics and seven-day summary are free. I’m considering longer history and reports for a one-time Pro purchase. Pro is not for sale yet.</details>
       <p>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</p>
       <details>
         <summary>Why might Windows show a warning?</summary>
