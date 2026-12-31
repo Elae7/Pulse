@@ -29,7 +29,7 @@ function inspect(n){
  $('stamp').textContent=stamp+' · Wi-Fi '+wifi+'%'
  chart.setAttribute('aria-valuetext',stamp+', '+samples[n]+' мс, Wi-Fi '+wifi+'%')
  $('jump').textContent=n===peak?'Сейчас →':'К пику ↑'
- $('hint').textContent=n>=37&&n<=44?'Сбой длился 8 секунд. Пик — 245 мс, Wi-Fi упал до 42%.':'До роутера меньше 50 мс. Пинг до игры может отличаться.'
+ $('hint').textContent=n>=37&&n<=44?'Сбой 8 с · Пик 245 мс · Wi-Fi 42%':'До роутера меньше 50 мс.'
 }
 function render(){
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
@@ -125,7 +125,7 @@ function previewPlot(name){
  plotChoices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plot===name)))
  $('shot').src=name+'.png?v=2180'
  $('shot').alt=metricHints[name]+' в Pinglo'
- $('galleryHint').textContent=metricHints[name]+' · переключай график нажатием на карточки.'
+ $('galleryHint').textContent=metricHints[name]+''
 }
 plotChoices.forEach((b,i)=>{
  b.onclick=()=>previewPlot(b.dataset.plot)

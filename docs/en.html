@@ -17,24 +17,24 @@
   <link rel="stylesheet" href="landing.css?v=2130b">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=signal1"></script>
-  <link rel="stylesheet" href="monolith.css?v=signal1">
-</head>
+  <script defer src="diagnostics.js?v=instrument2"></script>
+  <link rel="stylesheet" href="monolith.css?v=instrument2">
+<script defer src="report.js?v=2"></script></head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
     <a href="#diagnostics">Demo</a>
-    <button type="button" data-material-toggle>Graphite</button>
-    <a href="./" lang="ru" hreflang="ru">Русский</a>
+    <a class="pro-link" href="#report">Pro</a><button type="button" data-material-toggle>Graphite</button>
+    <a href="./" lang="ru" hreflang="ru">RU</a>
   </nav>
   <main id="top">
     <div class="hero graph-first">
-      <header>
+      <header><div class="word" aria-hidden="true">Pinglo<span></span></div>
 
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-        <p>Find the moment Wi-Fi dipped or your router stopped responding.</p>
+
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
-        <small>Windows 10/11 · Free · No installation</small>
+        <small>Windows 10/11 · Free</small>
       </header>
       <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
         <h2 id="diagnosis-title">Smart Diagnostics</h2>
@@ -46,35 +46,44 @@
         <div class="diagnosis-bars" aria-hidden="true"></div>
         <code class="diagnosis-metrics"></code>
         <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
-        <small class="diagnosis-example">Sample data only. Your network stays private.</small>
-    <button class="share-case" type="button">Copy demo link</button>
+        <small class="diagnosis-example">Demo · Router latency</small>
+    <button class="share-case" type="button">Share demo ↗</button>
     <output class="share-note"></output>
       </section>
     </div>
-    <div class="appearance" role="group" aria-label="Appearance">
-      <button type="button" data-light-toggle>Light mode</button>
-      <button type="button" data-motion-toggle>Reduce motion</button>
-    </div>
-    <section aria-labelledby="features">
-      <h2 id="features">From the tray to the details</h2>
-      <div class="english-features">
-        <article><h3>Router latency</h3><p>Hover over the tray icon for the mini widget. Click the chart to switch to traffic.</p></article>
-        <article><h3>Wi-Fi and traffic</h3><p>Watch signal strength and current traffic. View per-app data usage when Windows provides it.</p></article>
-        <article><h3>Recent disruptions</h3><p>Open a disruption on the chart and compare the readings. Seven days of aggregate history stay on this PC.</p></article>
-      </div>
-      <p>Choose English in the Windows app under Settings → Language. The <a href="./#mini" hreflang="ru">widget demo</a> is in Russian.</p>
-    </section>
+    <section id="report" aria-labelledby="reportTitle">
+  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WEB BETA</div>
+  <h2 id="reportTitle">Your network report.</h2>
+  <button id="openMetrics">Open CSV ↗</button>
+  <input type="file" id="metricsFile" accept=".csv" hidden>
+  <details><summary>Where is my file?</summary>In Pinglo press Ctrl + K → report → Замеры (readings). Open Pinglo-metrics.csv here. Your file stays in the browser.</details>
+  <output id="reportError" role="alert"></output></div>
+  <article class="paper">
+    <div class="receipt"><b>Pinglo</b><span id="source"></span></div>
+    <div id="period"></div>
+    <svg id="trend" viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="figures"><div>Peak to router<b id="maximum"></b></div><div>Min Wi-Fi<b id="minimum"></b></div><div>Samples<b id="count"></b></div></div>
+    <div id="coverage"></div>
+    <div class="ranges"><label>From<input id="fromPoint" type="range" min="0"></label><label>To<input id="toPoint" type="range" min="0"></label></div>
+    <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
+  </article>
+</section>
+    <section class="view"><h2>One tap. Two views.</h2><button id="switchView"><img src="ping-en.png" alt="Pinglo dashboard"><span>Show widget ↔</span></button></section>
     <section id="start">
       <h2>Get started</h2>
-    <details><summary>Is Pinglo free?</summary>Yes. The widget, diagnostics and seven-day summary are free. I’m considering longer history and reports for a one-time Pro purchase. Pro is not for sale yet.</details>
-      <p>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</p>
+    <details><summary>Is Pinglo free?</summary>Yes, including the Pro report preview. No account or installation needed.</details>
+      <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
       <details>
         <summary>Why might Windows show a warning?</summary>
         Pinglo is currently unsigned. SmartScreen may warn you when Windows has little information about the file or publisher. If you are unsure where the file came from, leave it closed.
         <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">How SmartScreen works</a>
       </details>
     </section>
-  </main>
+  <div class="appearance" role="group" aria-label="Appearance">
+      <button type="button" data-light-toggle>Light mode</button>
+      <button type="button" data-motion-toggle>Reduce motion</button>
+    </div>
+</main>
   <footer>
     <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
     <span>Created by Elae7 with AI assistance.</span>

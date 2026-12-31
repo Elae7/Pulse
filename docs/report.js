@@ -1,0 +1,103 @@
+(() => {
+  const el = id => document.getElementById(id);
+  const en = document.documentElement.lang === 'en';
+  const text = (ru, english) => en ? english : ru;
+  const demo = [9,11,9,8,7,8,12,8,10,9,14,9,12,16,24,55,172,245,156,194,88,48,20,12,10,9,12,8,9,7,8,9,10,7,9,8,10,9,9]
+    .map((ping,i) => ({time:i===38 ? '19:42:00' : '19:41:'+(i+22), ping, wifi:i>=15 && i<=22 ? 42 : 84}));
+  const from = el('fromPoint'), to = el('toPoint');
+  let readings, revision = 0;
+  function refresh() {
+    const first = Number(from.value), last = Number(to.value);
+    const rows = readings.slice(first,last+1);
+    const valid = rows.filter(r => r.ping !== null);
+    const signals = rows.filter(r => r.wifi !== null);
+    const peak = valid.reduce((v,r) => Math.max(v,r.ping),0);
+    const low = signals.reduce((v,r) => Math.min(v,r.wifi),100);
+    el('period').textContent = rows[0].time+' — '+rows[rows.length-1].time;
+    from.setAttribute('aria-valuetext',rows[0].time);
+    to.setAttribute('aria-valuetext',rows[rows.length-1].time);
+    el('maximum').textContent = valid.length ? peak + text(' мс',' ms') : '—';
+    el('minimum').textContent = signals.length ? low+'%' : '—';
+    el('count').textContent = rows.length;
+    const at = valid.find(r => r.ping === peak);
+    el('coverage').textContent = (at ? text('Пик в ','Peak at ')+at.time+' · ' : '') +
+      text('Без замера пинга — ','Missing readings — ')+(rows.length-valid.length);
+    // Keep the maximum in each column, including isolated spikes.
+    const bins = Array(Math.min(120,rows.length)).fill(null);
+    rows.forEach((r,i) => {
+      const col = Math.floor(i*bins.length/rows.length);
+      if (r.ping !== null) bins[col] = Math.max(bins[col] || 0,r.ping);
+    });
+    const width = 480/bins.length;
+    el('trend').replaceChildren(...bins.map((v,i) => {
+      const bar = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      const height = v === null ? 0 : 3 + v*88/Math.max(1,peak);
+      bar.setAttribute('x',width*i);
+      bar.setAttribute('y',94-height);
+      bar.setAttribute('width',width*.82);
+      bar.setAttribute('height',height);
+      bar.setAttribute('fill',v === peak ? '#414af1' : '#3180c3');
+      return bar;
+    }));
+  }
+  function display(rows) {
+    readings = rows;
+    el('reportError').textContent = '';
+    el('source').textContent = rows === demo ? text('ПРИМЕР','DEMO') : 'PINGLO / CSV';
+    from.max = to.max = rows.length-1;
+    from.value = 0;
+    to.value = rows.length-1;
+    refresh();
+  }
+  function parse(csv) {
+    const lines = csv.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+    if (lines.shift() !== '"Время";"Загрузка Мбит/с";"Отдача Мбит/с";"До шлюза мс";"Сигнал %"' || !lines.length || lines.length>50000) throw Error();
+    const number = s => {
+      if (s === '—') return null;
+      if (!/^\d{1,9}([,.]\d{1,2})?$/.test(s)) throw Error();
+      return Number(s.replace(',','.'));
+    };
+    return lines.map(line => {
+      const cells = line.split(';');
+      if (cells.length !== 5 || !cells.every(c => /^"[^"]*"$/.test(c))) throw Error();
+      const [stamp,down,up,delay,signal] = cells.map(c => c.slice(1,-1));
+      if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(stamp) || !Number.isFinite(Date.parse(stamp))) throw Error();
+      number(down); number(up);
+      const wifi = number(signal);
+      if (wifi > 100) throw Error();
+      return {time:stamp.replace('T',' '),ping:number(delay),wifi};
+    });
+  }
+  from.oninput = () => { if (+from.value > +to.value) to.value = from.value; refresh(); };
+  to.oninput = () => { if (+to.value < +from.value) from.value = to.value; refresh(); };
+  el('openMetrics').onclick = () => el('metricsFile').click();
+  el('metricsFile').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    const request = ++revision;
+    try {
+      if (file.size > 4000000) throw Error();
+      const data = await file.text();
+      if (revision === request) display(parse(data));
+    } catch {
+      if (revision !== request) return;
+      display(demo);
+      el('reportError').textContent = text('Нужен Pinglo-metrics.csv до 4 МБ и 50 000 строк.','Choose Pinglo-metrics.csv up to 4 MB and 50,000 rows.');
+    }
+  };
+  el('resetReport').onclick = () => { revision++; display(demo); };
+  el('printReport').onclick = () => window.print();
+  display(demo);
+  if (en) {
+    const toggle = el('switchView');
+    let mini = false;
+    toggle.onclick = () => {
+      mini = !mini;
+      const shot = toggle.querySelector('img');
+      shot.src = mini ? 'mini-feed-en.png' : 'ping-en.png';
+      shot.alt = mini ? 'Pinglo widget' : 'Pinglo dashboard';
+      toggle.querySelector('span').textContent = mini ? 'Show dashboard ↔' : 'Show widget ↔';
+    };
+  }
+})();
