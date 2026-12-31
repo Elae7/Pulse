@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -47,7 +47,7 @@ internal partial class MainWindow{
    if(IsVisible||exiting||configuringMini)return;
    if(Content!=null&&page==0){
     Content=null;body=null;view=null;signal=null;tiles.Clear();
-    liveDown=liveUp=null;currentPlot=null;
+    liveDown=liveUp=null;currentPlot=null;diagnosisHistory=null;
    }
    try{using(var proc=System.Diagnostics.Process.GetCurrentProcess())WinApiHelper.EmptyWorkingSet(proc.Handle);}catch(System.ComponentModel.Win32Exception){}
   };
@@ -57,7 +57,10 @@ internal partial class MainWindow{
   Closed+=delegate{exiting=true;SaveWeek();if(mini!=null)mini.Close();if(tray!=null){tray.Dispose();}};
  }
  void Restore(){
-  if(mini!=null&&(!widgetOptions.Pinned||DockVisible))Collapse(true);Show();WindowState=WindowState.Normal;Activate();Draw();
+  if(mini!=null&&(!widgetOptions.Pinned||DockVisible))Collapse(true);
+  bool wasHidden=!IsVisible;
+  Show();WindowState=WindowState.Normal;Activate();Draw();
+  if(wasHidden)FadeIn(body);
  }
  void SetNotifications(bool enabled){
   if(notify==enabled)return;
@@ -77,7 +80,7 @@ internal partial class MainWindow{
   loss=sample!=null&&sample.Probe&&double.IsNaN(sample.Ping)?loss+1:0;
   if((slow!=3&&loss!=3)||(at-lastWarning).TotalMinutes<5)return null;
   lastWarning=at;
-  return slow==3?"Пинг до роутера выше "+threshold+" мс три замера подряд.":"Роутер не ответил три раза подряд.";
+  return slow==3?"Пинг до роутера выше "+threshold+" мс три замера подряд.":"Роутер не ответил три раза подряд. Если сайты тоже недоступны, проверь Wi-Fi или кабель.";
  }
  string Firewall(){
   object policy=null;
@@ -91,18 +94,23 @@ internal partial class MainWindow{
   }catch{return "Нет данных";}finally{if(policy!=null)System.Runtime.InteropServices.Marshal.ReleaseComObject(policy);}
  }
  const string Releases="https://github.com/Elae7/Pulse/releases/latest";
+ static readonly string ReleaseVersion=typeof(MainWindow).Assembly.GetName().Version.ToString(3);
+ static bool IsNewerRelease(Version candidate){
+  var current=typeof(MainWindow).Assembly.GetName().Version;
+  return new Version(candidate.Major,candidate.Minor,Math.Max(0,candidate.Build))>
+    new Version(current.Major,current.Minor,current.Build);
+ }
  static string WebCheck(bool update){
   var sw=System.Diagnostics.Stopwatch.StartNew();
   try{
    var request=(HttpWebRequest)WebRequest.Create(update?Releases:"https://example.org/");
-   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/2.13.0";
+   request.AllowAutoRedirect=false;request.Method="HEAD";request.Timeout=6000;request.UserAgent="Pinglo/"+ReleaseVersion;
    using(var response=(HttpWebResponse)request.GetResponse()){
     if(!update)return response.StatusCode==HttpStatusCode.OK?"HTTPS  ·  Сайт ответил за "+sw.ElapsedMilliseconds+" мс":"HTTPS  ·  Ответ "+(int)response.StatusCode;
     var target=response.Headers["Location"];
     Version latest;
     if(target!=null&&Version.TryParse(target.Substring(target.LastIndexOf('/')+1).TrimStart('v'),out latest)){
-     var current=typeof(MainWindow).Assembly.GetName().Version;
-     return latest>current?"Доступна версия "+latest+"   ·   Открой релизы":"Новых версий нет   ·   GitHub "+latest;
+     return IsNewerRelease(latest)?"Доступна версия "+latest+"   ·   Открой релизы":"Новых версий нет   ·   GitHub "+latest;
     }
    }
   }catch(WebException){}catch(System.IO.IOException){}

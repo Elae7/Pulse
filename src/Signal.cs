@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -16,7 +16,7 @@ internal partial class MainWindow {
   pulseTimer.Tick+=delegate{
    var seconds=Math.Min(.12,pulseClock.Elapsed.TotalSeconds);
    pulseClock.Restart();
-   if(signal==null||!signal.IsVisible||!SystemParameters.ClientAreaAnimation){SyncSignal();return;}
+   if(signal==null||!signal.IsVisible||!MotionEnabled){SyncSignal();return;}
    phase=(phase+seconds/signal.Period)%1;
    signal.Move(phase);
   };
@@ -28,7 +28,7 @@ internal partial class MainWindow {
  }
  void SyncSignal(){
   bool run=signal!=null&&signal.IsVisible&&IsActive&&IsVisible&&WindowState!=WindowState.Minimized
-    &&!paused&&signal.Connected&&SystemParameters.ClientAreaAnimation;
+    &&!paused&&signal.Connected&&MotionEnabled;
   if(run==pulseTimer.IsEnabled)return;
   if(run){pulseClock.Restart();pulseTimer.Start();}
   else{pulseTimer.Stop();pulseClock.Stop();}

@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -16,8 +16,15 @@ internal partial class MainWindow {
   System.Windows.Automation.AutomationProperties.SetName(b,label);
   return b;
  }
+ void FadeIn(UIElement element){
+  if(!MotionEnabled||element==null||!IsVisible)return;
+  var animation=new DoubleAnimation(.68,1,TimeSpan.FromMilliseconds(155)){
+   EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop
+  };
+  element.BeginAnimation(OpacityProperty,animation);
+ }
  void AnimateButton(Button b){
-  if(SystemParameters.ClientAreaAnimation){
+  if(MotionEnabled){
    var scale=new ScaleTransform(1,1);b.RenderTransform=scale;b.RenderTransformOrigin=new Point(.5,.5);
    Action<double> animate=v=>{
     var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?90:260)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
@@ -33,7 +40,9 @@ internal partial class MainWindow {
   p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
-  p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{winter=!winter;Persist();w.Close();Draw();}));
+  p.Children.Add(Btn(graphite?"Оформление · включить Liquid Glass":"Оформление · включить Graphite",()=>{w.Close();graphite=!graphite;ApplyAppearance();}));
+  p.Children.Add(Btn(reduceMotion?"Анимация · по настройкам Windows":"Анимация · уменьшить движение",()=>{w.Close();reduceMotion=!reduceMotion;ApplyAppearance();}));
+  if(!graphite)p.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
   p.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Встроить в трей",()=>{w.Close();DockCommand();}));
   p.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));
   p.Children.Add(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}));
@@ -45,7 +54,7 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия 2.13.0   ·   Портативное приложение"));
+  p.Children.Add(Desc("Версия "+ReleaseVersion+"   ·   Портативное приложение"));
   p.Children.Add(Desc("Автор проекта · Elae7\nРазработано с помощью ИИ."));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.");
   p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));

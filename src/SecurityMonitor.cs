@@ -67,7 +67,7 @@ internal partial class MainWindow{
     var brush=new SolidColorBrush(((SolidColorBrush)B(edge)).Color);
     panel.BorderBrush=brush;
     var a=new ColorAnimation(Colors.Red,TimeSpan.FromMilliseconds(450)){AutoReverse=true,RepeatBehavior=new RepeatBehavior(4)};
-    if(SystemParameters.ClientAreaAnimation)brush.BeginAnimation(SolidColorBrush.ColorProperty,a);
+    if(MotionEnabled)brush.BeginAnimation(SolidColorBrush.ColorProperty,a);
    }
   }
   if(!exportAnomalies)return;

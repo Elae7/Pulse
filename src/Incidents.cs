@@ -22,8 +22,11 @@ internal struct IncidentPoint {
 
  internal bool IsBad {get{return Probe&&(double.IsNaN(Ping)||Ping>=100);}}
 
+ internal bool IsContinuousWith(IncidentPoint previous){
+  return Connection!=null&&Connection==previous.Connection&&At>previous.At&&(At-previous.At).TotalSeconds<=15;
+ }
  internal bool Follows(IncidentPoint previous){
-  return Probe&&previous.Probe&&Connection==previous.Connection&&At>previous.At&&(At-previous.At).TotalSeconds<=15;
+  return Probe&&previous.Probe&&IsContinuousWith(previous);
  }
 }
 
@@ -148,6 +151,11 @@ internal partial class MainWindow {
   incidentPlot=graph;
   panel.Children.Add(Between(T("До роутера · мс",12,sub),readout));
   panel.Children.Add(graph);
+  int first=Array.FindIndex(incident.Segment,x=>x.At==incident.Start);
+  int last=Array.FindLastIndex(incident.Segment,x=>x.IsBad);
+  var diagnosis=Diagnostics.Assess(incident.Segment,first,last);
+  panel.Children.Add(T(DiagnosisTitle(diagnosis),16,purple,true));
+  panel.Children.Add(Desc(DiagnosisAdvice(diagnosis)));
   panel.Children.Add(Desc("Цветом выделен сбой. Маркер можно двигать мышью или стрелками."));
  }
 }

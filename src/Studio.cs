@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,6 +8,9 @@ namespace Pulse {
 internal partial class MainWindow {
  bool winter=false;
  int mode=1;
+ bool graphite,reduceMotion;
+ bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
+ bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){
   bg=light?"#F4F5F7":winter?"#090E19":"#090C13";
   card=light?"#FFFFFF":winter?"#111B2B":"#121824";
@@ -16,8 +19,19 @@ internal partial class MainWindow {
   purple=light?"#036B9C":winter?"#72D9FF":"#8DC7FF";
   blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#68F2C4";
   amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#213358";
+  if(graphite){
+   bg=light?"#EEF0F3":"#15181D";
+   card=light?"#FFFFFF":"#20252D";
+   edge=light?"#C9D0DA":"#3B4654";
+   fg=light?"#20262E":"#F5F7FA";
+   sub=light?"#4E5967":"#B4BFCE";
+   purple=light?"#135FA6":"#8EC7FF";
+   blue=light?"#185180":"#B5DBFF";
+   tint=light?"#DCEBFC":"#2D4056";
+  }
  }
  Brush Glass(string accent){
+  if(!UseGlass)return B(card);
   var g=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,.8)};
   var col=(Color)ColorConverter.ConvertFromString(accent);
   g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(light?10:17),col.R,col.G,col.B),0));
@@ -25,6 +39,7 @@ internal partial class MainWindow {
   return g;
  }
  Border Frost(Border box,string accent){
+  if(!UseGlass)return box;
   var el=box.Child;box.Child=null;
   var layer=new Grid{Margin=new Thickness(-box.Padding.Left)};
   layer.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=Glass(accent)});
@@ -41,7 +56,7 @@ internal partial class MainWindow {
   face.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M7 21 H11 L14 24 L18 18 L21 21 H27"),Stroke=Brushes.White,StrokeThickness=2.7,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round});
   var logo=new Border{Width=34,Height=34,CornerRadius=new CornerRadius(10),Background=new LinearGradientBrush(Color.FromRgb(32,153,255),Color.FromRgb(74,49,232),65),Child=face};
   logo.MouseEnter+=delegate{
-   if(SystemParameters.ClientAreaAnimation)blink.BeginAnimation(ScaleTransform.ScaleYProperty,new System.Windows.Media.Animation.DoubleAnimation(1,.08,TimeSpan.FromMilliseconds(95)){AutoReverse=true});
+   if(MotionEnabled)blink.BeginAnimation(ScaleTransform.ScaleYProperty,new System.Windows.Media.Animation.DoubleAnimation(1,.08,TimeSpan.FromMilliseconds(95)){AutoReverse=true});
   };
   return logo;
  }
@@ -70,7 +85,7 @@ internal partial class MainWindow {
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
-  if((page==0||page==2||page==6||page==7)&&now!=null){
+  if(UseGlass&&(page==0||page==2||page==6||page==7)&&now!=null){
    signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
    signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
@@ -81,8 +96,8 @@ internal partial class MainWindow {
    left.ToolTip=status;
   }else{row=Between(T(status,13,now==null?amber:sub),clock);SyncSignal();}
   var outer=new Grid{Height=signal==null?34:39,Margin=M(0,9),ClipToBounds=true};
-  outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=light?Ramp("#FFFFFFFF","#DAE5F5FF","#F9F4F3FF",35):Ramp("#EA243854","#DD132136","#ED282648",45),BorderThickness=new Thickness(1),BorderBrush=LensEdge()});
-  outer.Children.Add(new Aurora{Stars=winter,Opacity=light?.16:winter?.36:.23});
+  outer.Children.Add(new Border{CornerRadius=new CornerRadius(20),Background=!UseGlass?B(card):light?Ramp("#FFFFFFFF","#DAE5F5FF","#F9F4F3FF",35):Ramp("#EA243854","#DD132136","#ED282648",45),BorderThickness=new Thickness(1),BorderBrush=LensEdge()});
+  if(UseGlass&&winter)outer.Children.Add(new Aurora{Stars=true,Opacity=light?.16:.23});
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }

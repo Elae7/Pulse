@@ -97,7 +97,7 @@ internal partial class MainWindow {
     path=file.FileName;
    }
    var session=new CancellationTokenSource();cts=session;busy=true;stop.IsEnabled=true;state();
-   progress.Visibility=Visibility.Visible;progress.IsIndeterminate=SystemParameters.ClientAreaAnimation;
+   progress.Visibility=Visibility.Visible;progress.IsIndeterminate=MotionEnabled;
    status.Foreground=B(purple);status.Text=capture?(admin?"Открываю адаптер…":"Ожидаю разрешения Windows…"):"Читаю PCAP…";
    note.Text=capture?"Адаптер "+address+"  ·  до 30 секунд. Предыдущая сводка сохранится до получения новой.":"Файл разбирается локально.";
    var owner=new WindowInteropHelper(w).Handle;

@@ -35,7 +35,10 @@ Set-ViewValue 'now' $sample
 # PowerShell enumerates empty lists, so retrieve the collection directly.
 $history=$t.GetField('history',$private).GetValue($w)
 foreach($i in 1..16){$history.Add($sample)}
-foreach($light in $false,$true){
+foreach($graphite in $false,$true){
+ Set-ViewValue 'graphite' $graphite
+ Set-ViewValue 'reduceMotion' $graphite
+ foreach($light in $false,$true){
  Set-ViewValue 'light' $light
  foreach($width in 704,960,1280){
   Set-ViewValue 'page' 0
@@ -66,5 +69,6 @@ foreach($light in $false,$true){
    if((Get-ViewValue 'miniPlot').ActualWidth -lt 55){throw 'Mini chart clipped'}
   }
  }
- Write-Output "Passed dark/light flag $light, 3 widths, 4 metrics, 5 tabs, pin + metric toggle, mini height $height"
+ Write-Output "Passed Graphite $graphite, light $light, 3 widths, 4 metrics, 5 tabs, pin + metric toggle, mini height $height"
+ }
 }

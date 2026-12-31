@@ -15,13 +15,14 @@ Set-DashboardState 'page' 0
 Set-DashboardState 'light' $false
 Set-DashboardState 'winter' $false
 Set-DashboardState 'minutes' 5
+Set-DashboardState 'graphite' $false
 # Restore the same readings as the overview before the incident examples.
 $history=$type.GetField('history',$internal).GetValue($w)
 foreach($j in 27,43,44){
  $history[$j].Ping=14+[Math]::Round(5*[Math]::Sin($j*.9))+$j%3
  $history[$j].Signal=81+$j%6
 }
-$size=[Windows.Size]::new(960,528)
+$size=[Windows.Size]::new(960,594)
 foreach($i in 2,3){
  Set-DashboardState 'mode' $i
  $type.GetMethod('Draw',$internal).Invoke($w,$null)
@@ -29,7 +30,7 @@ foreach($i in 2,3){
  $el.Measure($size)
  $el.Arrange([Windows.Rect]::new($size))
  $el.UpdateLayout()
- $bmp=[Windows.Media.Imaging.RenderTargetBitmap]::new(960,528,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+ $bmp=[Windows.Media.Imaging.RenderTargetBitmap]::new(960,594,96,96,[Windows.Media.PixelFormats]::Pbgra32)
  $layer=[Windows.Media.DrawingVisual]::new()
  $dc=$layer.RenderOpen()
  $dc.DrawRectangle($w.Background,$null,[Windows.Rect]::new($size))

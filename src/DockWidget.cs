@@ -145,13 +145,13 @@ internal partial class MainWindow {
   RefreshMini();PositionDock();mini.Show();
   mini.Opacity=1;
   if(!sticky)leaveDelay.Start();
-  if(SystemParameters.ClientAreaAnimation)AnimateDock(true);
+  if(MotionEnabled)AnimateDock(true);
   if(CurrentMode==1&&!previewOnly)LoadFlows();
  }
  void Collapse(bool instant){
   enterDelay.Stop();leaveDelay.Stop();sticky=false;
   if(mini==null||!mini.IsVisible)return;
-  if(!instant&&SystemParameters.ClientAreaAnimation){closingFold=true;AnimateDock(false);}
+  if(!instant&&MotionEnabled){closingFold=true;AnimateDock(false);}
   else{closingFold=false;mini.Hide();ResetTransition();}
  }
 }

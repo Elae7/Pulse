@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -9,7 +9,10 @@ using System.Windows.Media;
 namespace Pulse {
 internal partial class MainWindow {
  void SwitchTheme(){
-  light=!light;Persist();Draw();
+  light=!light;ApplyAppearance();
+ }
+ void ApplyAppearance(){
+  Persist();Draw();
   if(mini!=null)mini.Content=MiniBody();
 
   RefreshTray();

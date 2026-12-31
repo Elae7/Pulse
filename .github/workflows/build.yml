@@ -13,9 +13,9 @@ jobs:
       - name: Offline checks
         shell: pwsh
         run: .\test.ps1
-      - name: Check both themes, main window and mini widget
-        shell: powershell
-        run: .\tests\GlassLayout.ps1
+      - name: Check each theme, main window and mini widget
+        shell: pwsh
+        run: pwsh -STA -NoProfile -File .\tests\GlassLayout.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Pinglo-Windows
