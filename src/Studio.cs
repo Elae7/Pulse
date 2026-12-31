@@ -8,7 +8,7 @@ namespace Pulse {
 internal partial class MainWindow {
  bool winter=false;
  int mode=1;
- bool graphite=true,reduceMotion;
+ bool graphite,reduceMotion;
  bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
  bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){

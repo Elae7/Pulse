@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-material="graphite">
+<html lang="en" data-material="glass">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,29 +10,25 @@
   <link rel="stylesheet" href="landing.css?v=2130b">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=2170"></script>
-  <link rel="stylesheet" href="monolith.css?v=2170">
+  <script defer src="diagnostics.js?v=2180"></script>
+  <link rel="stylesheet" href="monolith.css?v=2180">
 </head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
     <a href="#diagnostics">Demo</a>
-    <button type="button" data-material-toggle>Liquid Glass</button>
+    <button type="button" data-material-toggle>Graphite</button>
     <a href="./" lang="ru" hreflang="ru">Русский</a>
   </nav>
   <main id="top">
     <div class="hero graph-first">
       <header>
-        <div class="version"><i></i> PINGLO / 2.17.0</div>
-        <h1>Network monitoring <em>&amp; diagnostics</em></h1>
+        <div class="version"><i></i> PINGLO / 2.18.0</div>
+        <h1>Like Task Manager,<br><em>but for your network.</em></h1>
         <p>Track latency, jitter and traffic. See what changed and what to check next.</p>
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
         <small>Windows 10/11 · Free · No installation</small>
       </header>
-      <figure class="product-frame">
-        <img data-product-shot src="graphite-en.png?v=2170" data-graphite="graphite-en.png?v=2170" data-graphite-light="graphite-light-en.png?v=2170" data-glass="ping-en.png?v=2170" data-glass-light="light-en.png?v=2170" alt="Pinglo dashboard with diagnostics, four metrics and a router latency chart" width="740" height="458" fetchpriority="high">
-      </figure>
-    </div>
       <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
         <h2 id="diagnosis-title">Smart Diagnostics</h2>
         <div class="diagnosis-actions" role="group" aria-label="Example readings">
@@ -45,6 +41,8 @@
         <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
         <small class="diagnosis-example">Example readings from a router. The demo does not check your connection.</small>
       </section>
+    </div>
+
     <div class="appearance" role="group" aria-label="Appearance">
       <button type="button" data-light-toggle>Light mode</button>
       <button type="button" data-motion-toggle>Reduce motion</button>

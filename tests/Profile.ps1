@@ -12,7 +12,7 @@ function New-TestWindow {
  $constructor.Invoke([object[]]@([string]$settingsPath))
 }
 $first=New-TestWindow
-if(!$window.GetField('graphite',$flags).GetValue($first)){throw 'Graphite must be the default'}
+if($window.GetField('graphite',$flags).GetValue($first)){throw 'Liquid Glass must be the default'}
 $window.GetField('graphite',$flags).SetValue($first,$false)
 $window.GetField('light',$flags).SetValue($first,$true)
 $window.GetField('reduceMotion',$flags).SetValue($first,$true)

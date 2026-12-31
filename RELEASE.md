@@ -1,11 +1,11 @@
-Graphite теперь основное оформление Pinglo. Диагностика, четыре показателя и один график помещаются в компактное окно. Под графиком пинга видны джиттер и доля пропущенных ответов от роутера за выбранный период. Настройки оформления позволяют перейти на Liquid Glass.
+Выбранный показатель стал крупнее и расположен по центру. Под ним четыре показателя, один график и управление справа. Диагностика остаётся внизу панели. Начальная тема — Liquid Glass, Graphite переключается в шапке. Ранее сохранённая тема остаётся выбранной.
 
-Сайт показывает реальные снимки окна в Graphite и Liquid Glass. Интерактивные примеры доступны ниже. Виджет у часов сохранил пять вкладок.
-
-Скачай **Pinglo.exe** для Windows 10/11 c .NET Framework 4.8. При обновлении сначала закрой старую версию. Файл пока без подписи. [Про SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+Первый экран сайта снова показывает интерактивный график по центру, короткий слоган и одну кнопку скачивания.
 
 **English**
 
-Graphite is the default material. The compact dashboard shows diagnostics, four metrics and one chart. Below the latency chart, Pinglo shows jitter and the share of missed router replies for the selected period. The website preview follows the chosen theme.
+The selected metric is larger and centered. Four metrics sit above one chart, with controls on the right. Diagnostics stays at the bottom of the panel. New profiles start with Liquid Glass. Saved appearance preferences are preserved.
 
-[Сайт](https://elae7.github.io/Pulse/) · [English](https://elae7.github.io/Pulse/en.html) · [История версий](https://github.com/Elae7/Pulse/blob/main/CHANGELOG.md)
+Download **Pinglo.exe** for Windows 10/11 with .NET Framework 4.8. Quit the previous version from the tray before updating. This build is currently unsigned.
+
+[Демо](https://elae7.github.io/Pulse/) · [English](https://elae7.github.io/Pulse/en.html)

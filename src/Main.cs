@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.17.0.0")]
+[assembly:AssemblyVersion("2.18.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -55,7 +55,7 @@ internal partial class MainWindow:Window {
   config=settingsPath;
   SetupSignal();
   Title="Pinglo";FontFamily=new FontFamily("Segoe UI");FontSize=14;
-  Width=Math.Min(740,SystemParameters.WorkArea.Width*.94);Height=Math.Min(483,SystemParameters.WorkArea.Height*.94);MinWidth=650;MinHeight=400;
+  Width=Math.Min(700,SystemParameters.WorkArea.Width*.94);Height=Math.Min(525,SystemParameters.WorkArea.Height*.94);MinWidth=650;MinHeight=400;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{firstRun=!File.Exists(config);}catch{}
@@ -212,12 +212,12 @@ internal partial class MainWindow:Window {
    int i=j;bool active=mode==i+1;
    var accent=colors[i];
    var value=F(values[i](now));
-   var title=T(names[i],12,active?fg:sub,true);
-   var liveCounter=T(value,25,fg,true);liveCounter.FontFamily=new FontFamily("Consolas");if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
-   var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=31,Child=Line(liveCounter,T("  "+units[i],12,sub))};
+   var title=T(names[i],11,active?fg:sub,true);
+   var liveCounter=T(value,18,fg,true);liveCounter.FontFamily=new FontFamily("Consolas");if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
+   var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=23,Child=Line(liveCounter,T("  "+units[i],12,sub))};
    number.Margin=M(1,0);
-   var shell=PanelBox(Stack(title,number),8);
-   shell.CornerRadius=new CornerRadius(10);
+   var shell=PanelBox(Stack(title,number),7);
+   shell.CornerRadius=new CornerRadius(14);
    var button=Btn("",()=>ChooseMetric(i),false,L("Открыть график · ")+L(names[i]),true);
    button.Tag="metric-"+i;button.Content=shell;button.Padding=new Thickness(0);button.Margin=new Thickness(3,0,3,0);
    button.FocusVisualStyle=null;
@@ -225,7 +225,7 @@ internal partial class MainWindow:Window {
    Action paint=()=>{
     bool hot=button.IsKeyboardFocused||button.IsMouseOver;
     shell.BorderBrush=B(hot?fg:active?accent:edge);
-    shell.Background=B(active||hot?tint:card);
+    shell.Background=UseGlass?Refract(active||hot):B(active||hot?tint:card);
     button.Background=Brushes.Transparent;button.BorderBrush=Brushes.Transparent;
    };
    paint();button.MouseEnter+=delegate{paint();};button.MouseLeave+=delegate{paint();};
@@ -238,7 +238,11 @@ internal partial class MainWindow:Window {
   }
   int index=mode==0?1:mode-1;
   var get=values[index];var unit=units[index];var color=colors[index];
-  var range=Line();foreach(int n in new[]{1,5,15}){int k=n;range.Children.Add(Btn(k+" "+L("мин"),()=>{minutes=k;Draw();},k==minutes));}
+  var range=Stack();
+  foreach(int n in new[]{1,5,15}){
+   int k=n;var key=Btn(k+" "+L("мин"),()=>{minutes=k;Draw();},k==minutes);
+   key.Margin=new Thickness(0,0,0,6);key.MinHeight=32;range.Children.Add(key);
+  }
   var readout=T("",12,sub);
   var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
    Height=132,Times=data.Select(z=>z.At).ToArray(),PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
@@ -265,9 +269,18 @@ internal partial class MainWindow:Window {
    L("Без ответа")+": "+(quality.Attempts==0?"—":quality.Missed+" "+L("из")+" "+quality.Attempts)+". "+
    L("Роутер может фильтровать пинг."):
    L("Замеров")+": "+valid.Count;
-  var footer=Between(summary,Line(find,Btn("Детали",Info)));
-  footer.Margin=M(5,0);
-  var surface=Lens(Stack(DiagnosisPanel(),metrics,info,graph,Between(tabs,range),footer));
+  var chosen=T(F(get(now)),43,fg,true);
+  chosen.FontFamily=new FontFamily("Consolas");
+  var primary=Line(chosen,T("  "+unit,13,sub));
+  primary.HorizontalAlignment=HorizontalAlignment.Center;
+  primary.Margin=M(1,0);
+  var primaryName=T(mode==0?L("Трафик"):L(names[index]),12,sub);
+  primaryName.HorizontalAlignment=HorizontalAlignment.Center;
+  var rail=Stack(range,find,Btn("Детали",Info));
+  rail.Width=88;rail.Margin=new Thickness(12,0,0,0);
+  find.Margin=new Thickness(0,0,0,6);
+  var plotArea=Columns(new[]{1.0,-1},Stack(info,graph,tabs),rail);
+  var surface=Lens(Stack(primary,primaryName,metrics,plotArea,summary,DiagnosisPanel()));
   body.Children.Add(surface);
  }
  Grid Pair(string name,string value){var g=Between(T(name,13,sub),T(value,13,fg,true));g.Margin=M(7,7);return g;}

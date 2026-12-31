@@ -47,7 +47,7 @@ internal partial class MainWindow{
     }
    }
    FrameworkElement el=(FrameworkElement)Content;
-   var size=new Size(page==0?(screen=="compact"?650:740):960,page==0?458:page==5?570:690);
+   var size=new Size(page==0?(screen=="compact"?650:700):960,page==0?500:page==5?570:690);
    if(screen=="capture"){
     var demo=new PacketSummary{Packets=182,Bytes=147456};
     demo.Flows.Add("TCP  192.0.2.18:54120 → 198.51.100.8:443",new long[]{120,131072});
@@ -147,7 +147,7 @@ internal partial class MainWindow{
    new Sample{At=qualityAt.AddSeconds(16),Id="A",Probe=false}});
   if(quality.Attempts!=4||quality.MissedPercent!=25||quality.Jitter!=6||
    !double.IsNaN(LinkQuality.Measure(new Sample[0]).Jitter))return 30;
-  if(!IsNewerRelease(new Version("2.17.1"))||IsNewerRelease(new Version("2.17.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.18.1"))||IsNewerRelease(new Version("2.18.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});

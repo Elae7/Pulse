@@ -4,7 +4,7 @@ Network monitoring and diagnostics for Windows. See how your router responds and
 
 [Download Pinglo.exe](https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe) · [Website](https://elae7.github.io/Pulse/en.html) · [Русский](README.md)
 
-![Pinglo dashboard in Graphite](docs/graphite-en.png)
+![Pinglo dashboard in Liquid Glass](docs/ping-en.png)
 
 - Router latency, jitter, missed replies, traffic and Wi-Fi signal.
 - Smart Diagnostics, on-demand DNS and HTTPS checks, recent disruptions and weekly history.

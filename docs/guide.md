@@ -1,4 +1,4 @@
-# Pinglo 2.17.0
+# Pinglo 2.18.0
 
 [English guide](guide.en.md) · [Дизайн](../DESIGN.md) · [Архитектура](../ARCHITECTURE.md)
 

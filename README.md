@@ -4,7 +4,7 @@
 
 [Скачать Pinglo.exe](https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe) · [Сайт](https://elae7.github.io/Pulse/) · [English](README.en.md)
 
-![Главное окно Pinglo в Graphite](docs/graphite.png)
+![Главное окно Pinglo в Liquid Glass](docs/ping.png)
 
 - Пинг, джиттер, пропущенные ответы, трафик и сигнал Wi-Fi.
 - Диагностика, проверка DNS и HTTPS по кнопке, история сбоев и недельная сводка.

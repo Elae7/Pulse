@@ -86,7 +86,7 @@ internal partial class MainWindow {
  FrameworkElement DiagnosisPanel() {
   var diagnosis=CurrentDiagnosis();
   bool recovered=!paused&&now!=null&&now.At-recoveredAt<TimeSpan.FromSeconds(45);
-  var title=T(paused?"Замеры на паузе":recovered?"Связь с роутером восстановилась":DiagnosisTitle(diagnosis),19,(diagnosis==Diagnosis.RouterSteady||recovered)&&!paused?green:fg,true);
+  var title=T(paused?"Замеры на паузе":recovered?"Связь с роутером восстановилась":DiagnosisTitle(diagnosis),14,(diagnosis==Diagnosis.RouterSteady||recovered)&&!paused?green:fg,true);
   title.TextWrapping=TextWrapping.Wrap;
   var action=Btn("Сбои",()=>OpenHistory(0),false,"Открыть карточки сбоев");
   action.Padding=new Thickness(9,4,9,4);
@@ -95,6 +95,7 @@ internal partial class MainWindow {
   var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":
    recovered?"Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.":DiagnosisAdvice(diagnosis));
   advice.Margin=M(2,1);
+  advice.FontSize=12;
   var content=Stack(Between(title,actions),advice);
   if(now!=null&&!paused){
    var check=Btn(externalRunning?"Проверяю сайт…":"Проверить интернет",CheckExternal,false,"Запрашивает адрес и HTTPS-ответ example.org");
@@ -120,7 +121,7 @@ internal partial class MainWindow {
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
    content.Children.Add(PanelBox(Between(guide,close),8));
   }
-  content.Margin=M(1,9);
+  content.Margin=M(7,1);
   return content;
  }
  Button externalButton;

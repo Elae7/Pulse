@@ -34,7 +34,7 @@
   const material = document.querySelector('[data-material-toggle]');
   const appearance = document.querySelector('[data-light-toggle]');
   const root = document.documentElement;
-  try { root.dataset.material = localStorage.getItem('pinglo-material') || 'graphite'; } catch {}
+  try { root.dataset.material = localStorage.getItem('pinglo-material') || 'glass'; } catch {}
   const photo = document.querySelector('[data-product-shot]');
   const sync = () => {
     const graphite = root.dataset.material !== 'glass';

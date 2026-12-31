@@ -1,81 +1,24 @@
-:root {
-  --surface: #17212f;
-  --surface-edge: #384659;
-  --key-shadow: #0c111a;
-  --button-face: #2857b0;
-  --button-edge: #6597ed;
-}
-:root[data-theme=light] {
-  --surface: #f7f9fd;
-  --surface-edge: #c9d4e4;
-  --key-shadow: #b6c4d9;
-}
-:root[data-material=graphite] {
-  --surface: #20252d;
-  --surface-edge: #424e5b;
-  --key-shadow: #101318;
-}
-:root[data-material=graphite][data-theme=light] {
-  --surface: #fff;
-  --surface-edge: #c9d0da;
-  --key-shadow: #bec7d1;
-}
 body {background:var(--bg)}
-body::before, body::after {display:none}
+body::before,body::after {display:none}
 nav {gap:clamp(7px,2vw,17px)}
-nav [data-material-toggle] {
-  padding: 5px 8px;
-  min-height: 28px;
-  font-size: 12px;
-}
-nav [data-material-toggle], .graph-first .primary {
-  border:1px solid var(--surface-edge);
-  border-radius:8px;
-  background:var(--surface);
-  box-shadow:0 2px 0 var(--key-shadow);
-  transition:transform .12s,background-color .12s;
-}
-:is(nav [data-material-toggle],.graph-first .primary):active {transform:translateY(2px);box-shadow:none}
+nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:14px}
 .graph-first {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:20px;
-  max-width:min(100%,800px);
-  margin:0 auto 30px;
-  padding:85px 0 16px;
+ display:flex;flex-direction:column;align-items:center;gap:19px;
+ max-width:760px;margin:0 auto 30px;padding:82px 0 16px;
 }
-.product-frame {
-  order:-1;
-  width:min(100%,740px);
-  margin:0;
-  padding:5px;
-  border:1px solid var(--surface-edge);
-  border-radius:11px;
-  background:var(--surface);
-  box-shadow:0 4px 0 var(--key-shadow);
-}
-.product-frame img {display:block;width:100%;height:auto;border-radius:6px}
-:root[data-material=glass] .product-frame {box-shadow:inset 0 1px 0 #ffffff26,0 10px 24px #0002}
+.graph-first > :is(#console,.diagnosis-demo) {order:-1;width:min(100%,600px);margin:0}
 .graph-first header {max-width:none;text-align:center;padding:0 4px}
-.graph-first header .version {display:block;color:var(--acc);font-size:11px;letter-spacing:.08em}
-.graph-first header h1 {margin:6px 0;font-size:clamp(27px,4vw,47px);letter-spacing:-.043em;line-height:1.04}
+.graph-first header .version {display:none}
+.graph-first header h1 {margin:4px 0;font-size:clamp(28px,4vw,47px);letter-spacing:-.043em;line-height:1.04}
 .graph-first h1 em {color:var(--acc);background:none;-webkit-text-fill-color:currentColor}
 .graph-first header p {margin:8px auto 13px;max-width:62ch;font-size:15px;line-height:1.45}
-.graph-first .primary {
-  margin:0 auto;
-  border-color:var(--button-edge);
-  background:var(--button-face);
-  padding:9px 14px;
-}
+.graph-first .primary {margin:0 auto;border-radius:22px;box-shadow:none;padding:10px 18px;background:#3167dd}
 .graph-first .primary:hover {transform:none;background:#2056c5}
-.graph-first .primary:active {transform:translateY(2px);box-shadow:none}
 .graph-first header small {margin-top:8px;color:var(--dim)}
-#console, #diagnostics {max-width:740px;margin:22px auto}
-#console {padding:16px;border:1px solid var(--surface-edge);border-radius:11px;background:var(--surface);box-shadow:none}
+#console {padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:none}
 #console .cap strong {font:600 12px/1.4 Consolas,monospace;color:var(--dim)}
 #console .tabs {margin-top:9px;background:transparent;padding:0;gap:4px}
-#console .tabs button {min-width:0;white-space:normal;padding:5px 3px;border-radius:7px}
+#console .tabs button {min-width:0;white-space:normal;padding:5px 3px;border-radius:12px}
 #console .tabs button[aria-pressed=true] {background:var(--tile);box-shadow:none;color:var(--acc)}
 #console #screen {min-height:0}
 #console .tools {padding:8px 0 2px}
@@ -85,14 +28,13 @@ nav [data-material-toggle], .graph-first .primary {
 #console .readout strong {font:600 clamp(26px,3vw,34px)/1.2 Consolas,monospace}
 #console .status {font-size:11px;min-height:0}
 #console .status i {box-shadow:none}
-#chartChoice:not([hidden]) {inset-block-start:27%;height:14.5%}
+#chartChoice:not([hidden]) {inset-block-start:26%;height:13%}
 @media (max-width:460px) {
-  nav {gap:7px}
-  nav [data-material-toggle] {padding-inline:5px;font-size:11px}
-  nav #theme {width:27px;height:27px}
-  .graph-first {padding-top:76px;gap:14px}
-  .product-frame {padding:3px}
-  #console {padding:12px}
-  #console .plot {height:82px}
-  #console .tabs span {font-size:11px}
+ nav {gap:7px}
+ nav [data-material-toggle] {padding-inline:5px;font-size:11px}
+ nav #theme {width:27px;height:27px}
+ .graph-first {padding-top:76px;gap:14px}
+ #console {padding:12px}
+ #console .plot {height:82px}
+ #console .tabs span {font-size:11px}
 }
