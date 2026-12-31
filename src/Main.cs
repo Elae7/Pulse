@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.20.0.0")]
+[assembly:AssemblyVersion("2.21.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -131,6 +131,7 @@ internal partial class MainWindow:Window {
    CountWeek(s,false);now=s;history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
   }
   if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
+  TrackSelectedDevice();
   RefreshTray();if(!IsVisible)return;
   if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
@@ -189,11 +190,11 @@ internal partial class MainWindow:Window {
   body=new StackPanel();box=null;
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
   root.Children.Add(view);Content=root;
-  if(page==0){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
+  if(page==0||page==8||page==9){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
   diagnosisHistory=null;externalButton=null;
   if(page==0){if(now!=null)Overview();else body.Children.Add(Lens(DiagnosisPanel()));}
-  if(page==5)Lab(incidentCardTime);else if(page==4)HistoryView(incidentCardTime);else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
+  if(page==8)HealthView();else if(page==9)MyNetwork();else if(page==5)Lab(incidentCardTime);else if(page==4)HistoryView(incidentCardTime);else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
   else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Виджет",ToggleMini)));
 
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
@@ -265,7 +266,7 @@ internal partial class MainWindow:Window {
 
   var quality=LinkQuality.Measure(data);
   var summary=T(mode==1?L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":" "+Locale.Ms)
-   +"  ·  "+L("Без ответа")+" "+F(quality.MissedPercent)+(quality.Attempts==0?"":"%"):
+   +"  ·  "+Bi("Потери","Loss")+" "+F(quality.MissedPercent)+(quality.Attempts==0?"":"%"):
    L(low?"Минимум":"Максимум")+" "+(peak==null?"—":F(get(peak))+" "+unit)
    +"  ·  "+L("В среднем")+" "+(peak==null?"—":F(valid.Average(get))+" "+unit),12,sub);
   summary.ToolTip=mode==1?L("Джиттер — средняя разница между соседними ответами роутера.")+"\n"+
@@ -297,7 +298,7 @@ internal partial class MainWindow:Window {
    add(L("Детали сети"),Info);
    menu.PlacementTarget=more;menu.IsOpen=true;
   };
-  var options=Line(find,more);
+  var options=Line(Btn("История",()=>OpenHistory(2)),find,more);
   foreach(Button b in options.Children)b.Padding=new Thickness(10,4,10,4);
   primaryName.ToolTip=L(tips[index])+"\n"+summary.Text+"\n"+summary.ToolTip;
   var strip=new Border{Background=B(bg),Padding=new Thickness(3),CornerRadius=new CornerRadius(12),Child=metrics};

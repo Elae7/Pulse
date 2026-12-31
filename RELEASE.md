@@ -1,11 +1,13 @@
-Пинг, загрузка и отдача видны одновременно. Наведи на график и сравни показатели в выбранный момент. На главной замеры идут примерно раз в секунду. В фоне роутер проверяется раз в четыре секунды.
+**Монитор** объединяет график и историю. В разделе «История» доступны бесплатные отчёты Pro за 7 и 30 дней.
 
-Новое окно 614 × 392. Выбери период над графиком, чтобы увидеть обе скорости вместе. Свернуть — в трей, крестик — выход.
+**Диагностика** проверяет роутер, DNS и ответ example.org по HTTPS. Подробности раскрываются по запросу. Результат можно скопировать.
 
-Закрой предыдущую версию через значок у часов и открой Pinglo.exe. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
+**Моя сеть** показывает записи из кэша Windows. Можно закрепить одно устройство текущей подсети до смены сети или выхода. Отсутствие ответа не доказывает отключение.
+
+Закрой предыдущую версию у часов и открой Pinglo.exe. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
 
 ---
 
-See latency, download and upload together. Hover to compare readings at the same time. Home samples about once a second. Router checks run every four seconds in the background.
+**Monitor** combines charts and history with free 7 and 30 day PDF reports. **Diagnostics** checks the router, name lookup and HTTPS access to example.org. Expand details or copy the summary. **My Network** lists Windows cache entries and can monitor one selected device during the session.
 
-Minimize to the tray or close to quit. Quit the old version before opening Pinglo.exe. Windows 10/11, .NET Framework 4.8. Unsigned.
+Quit the previous version before launching Pinglo.exe. Windows 10/11, .NET Framework 4.8. Unsigned.

@@ -93,11 +93,11 @@
     const toggle = el('switchView');
     let view = 0;
     toggle.onclick = () => {
-      view = (view+1)%3;
+      view = (view+1)%5;
       const shot = toggle.querySelector('img');
-      shot.src = ['ping-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2200';
-      shot.alt = ['Pinglo dashboard','Pinglo widget','Pinglo Pro history'][view];
-      toggle.querySelector('span').textContent = ['Show widget ↔','Show Pro ↔','Show dashboard ↔'][view];
+      shot.src = ['ping-en.png','health-en.png','network-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2210';
+      shot.alt = ['Monitor','Smart Diagnostics','My Network','Pinglo widget','Pinglo Pro history'][view];
+      toggle.querySelector('span').textContent = ['Smart Diagnostics ↔','My Network ↔','Widget ↔','Pro ↔','Monitor ↔'][view];
     };
   }
 })();

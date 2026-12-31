@@ -32,9 +32,11 @@ internal partial class MainWindow {
  async void CheckExternal(){
   if(externalRunning||now==null||paused)return;
   int startedEpoch=externalEpoch;
-  externalRunning=true;Draw();
+  externalRunning=true;externalCheck=null;Draw();
+  SampleNow();
   try{
    var result=await ExternalCheck.Run();
+   while(running&&!exiting&&startedEpoch==externalEpoch)await System.Threading.Tasks.Task.Delay(50);
    if(!exiting&&now!=null&&startedEpoch==externalEpoch){
     externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
    }
@@ -45,7 +47,7 @@ internal partial class MainWindow {
    }
   }finally{
    externalRunning=false;
-   if(!exiting&&IsVisible&&page==0)Draw();
+   if(!exiting&&IsVisible&&(page==0||page==8))Draw();
   }
  }
 
@@ -99,7 +101,7 @@ internal partial class MainWindow {
   advice.FontSize=12;
   var content=Stack(Between(action,actions),advice);
   if(now!=null&&!paused){
-   var check=Btn(externalRunning?"Проверяю сайт…":"Проверить интернет",CheckExternal,false,"Запрашивает адрес и HTTPS-ответ example.org");
+   var check=Btn(externalRunning?"Проверяю сайт…":Bi("Проверить","Run check"),()=>{Navigate(8);CheckExternal();},false,"Запрашивает адрес и HTTPS-ответ example.org");
    check.Tag="check-internet";check.IsEnabled=!externalRunning;
    externalButton=check;
    check.Padding=new Thickness(9,4,9,4);

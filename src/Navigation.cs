@@ -13,13 +13,13 @@ internal partial class MainWindow {
   Navigate(4);
  }
  void HistoryView(DateTime? incidentCardTime){
-  if(historyTab==2){Week();return;}
-  var tabs=Between(T("История",19,fg,true),Line(
+
+  var tabs=Between(Btn(Bi("‹ График","‹ Chart"),()=>Navigate(0)),Line(
    Btn("Сбои",()=>OpenHistory(0),historyTab==0),
-   Btn("События",()=>OpenHistory(1),historyTab==1)));
+   Btn("События",()=>OpenHistory(1),historyTab==1),Btn("Pro · PDF",()=>OpenHistory(2),historyTab==2)));
   tabs.Margin=M(5,14);body.Children.Add(tabs);
   if(historyTab==0){labTab=0;Lab(incidentCardTime);}
-  else Journal();
+  else if(historyTab==1)Journal();else Week();
  }
  void AddLanguagePicker(Window settings,StackPanel content){
   var label=T("Язык",14,fg,true);

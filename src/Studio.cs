@@ -72,31 +72,27 @@ internal partial class MainWindow {
  }
  UIElement Header(){
   var logo=Mark();
-  var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
   logo.ToolTip=L("Быстрые действия · Ctrl + K");logo.Cursor=Cursors.Hand;logo.MouseLeftButtonUp+=delegate{Commands();};
-  var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("История",()=>OpenHistory(0),page==4&&historyTab!=2||page==2));
-  var appearance=Btn("Pro",()=>OpenHistory(2),page==4&&historyTab==2,"30 "+L("дней")+" · PDF");
-  appearance.BorderThickness=new Thickness(1);
+  var left=Line(logo,Btn(Bi("Монитор","Monitor"),()=>Navigate(0),page==0||page==4||page==2),
+   Btn(Bi("Диагностика","Diagnostics"),()=>Navigate(8),page==8||page==5),
+   Btn(Bi("Моя сеть","My Network"),()=>Navigate(9),page==9||page==1||page==3));
   var menu=Btn("•••",()=>{},false,L("Дополнительно"));
   menu.Click+=delegate{
    var items=new ContextMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
-   add("Инструменты",()=>{labTab=4;Navigate(5);});
+   add("Pro · PDF",()=>OpenHistory(2));add("Инструменты",()=>{labTab=4;Navigate(5);});
    add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
    items.PlacementTarget=menu;items.IsOpen=true;
   };
   bool max=WindowState==WindowState.Maximized;
-  var controls=Line(appearance,menu,
+  var controls=Line(menu,
    FrameKey("\uE921",Locale.English?"Minimize":"Свернуть",()=>WindowState=WindowState.Minimized),
    FrameKey(max?"\uE923":"\uE922",Locale.English?(max?"Restore":"Maximize"):(max?"Восстановить":"Развернуть"),()=>WindowState=max?WindowState.Normal:WindowState.Maximized),
    FrameKey("\uE8BB",Locale.English?"Exit Pinglo":"Закрыть Pinglo",Close,true));
-  foreach(UIElement item in left.Children)if(item!=name)System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(item,true);
+  foreach(UIElement item in left.Children)System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(item,true);
   System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
   var top=Between(left,controls);
-  Action fit=()=>{
-   name.Visibility=top.ActualWidth<540?Visibility.Collapsed:Visibility.Visible;
-  };
-  top.SizeChanged+=delegate{fit();};top.Margin=M(0,6);DockPanel.SetDock(top,Dock.Top);return top;
+  top.Margin=M(0,6);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
   paused=!paused;Draw();
