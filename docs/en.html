@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinglo — network diagnostics for Windows</title>
+  <meta name="description" content="See your router latency, Wi-Fi signal and network traffic. Pinglo explains what changed and what to check next.">
+  <link rel="alternate" hreflang="ru" href="./">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="landing.css?v=2130b">
+  <link rel="stylesheet" href="design.css?v=2140">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
+  <script defer src="diagnostics.js?v=2140"></script>
+</head>
+<body>
+  <nav aria-label="Main menu">
+    <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
+    <a href="#diagnostics">Demo</a>
+    <a href="#start">Get started</a>
+    <a href="./" lang="ru" hreflang="ru">Русский</a>
+  </nav>
+  <main id="top">
+    <div class="hero">
+      <header>
+        <div class="version"><i></i> PINGLO / 2.14.0</div>
+        <h1>Like Task Manager,<br><em>but for your network.</em></h1>
+        <p>Keep an eye on your connection from the Windows tray. When it drops, see what changed and what to check next.</p>
+        <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true">↓</span></a>
+        <small>Windows 10/11 · Free · No installation</small>
+      </header>
+      <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
+        <h2 id="diagnosis-title">Smart Diagnostics</h2>
+        <div class="diagnosis-actions" role="group" aria-label="Example readings">
+          <button type="button" data-case>Weak signal</button>
+          <button type="button" data-case>Missed replies</button>
+          <button type="button" data-case>Normal readings</button>
+        </div>
+        <div class="diagnosis-bars" aria-hidden="true"></div>
+        <code class="diagnosis-metrics"></code>
+        <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
+        <small class="diagnosis-example">Example readings from a router. The demo does not check your connection.</small>
+      </section>
+    </div>
+    <div class="appearance" role="group" aria-label="Appearance">
+      <button type="button" data-material-toggle>Graphite</button>
+      <button type="button" data-light-toggle>Light mode</button>
+    </div>
+    <section aria-labelledby="features">
+      <h2 id="features">From the tray to the details</h2>
+      <div class="english-features">
+        <article><h3>Router latency</h3><p>Hover over the tray icon for the mini widget. Click the chart to switch to traffic.</p></article>
+        <article><h3>Wi-Fi and traffic</h3><p>Watch signal strength and current traffic. View per-app data usage when Windows provides it.</p></article>
+        <article><h3>Recent disruptions</h3><p>Open a disruption on the chart and compare the readings. Seven days of aggregate history stay on this PC.</p></article>
+      </div>
+      <img class="product-shot" src="ping.png?v=2140" alt="Pinglo Windows dashboard in Russian, showing diagnostic advice and a router latency chart" loading="lazy" width="960" height="594">
+      <p>The Windows app and the <a href="./#mini" hreflang="ru">full widget demo</a> are currently in Russian.</p>
+    </section>
+    <section id="start">
+      <h2>Get started</h2>
+      <p>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</p>
+      <details>
+        <summary>Why might Windows show a warning?</summary>
+        Pinglo is currently unsigned. SmartScreen may warn you when Windows has little information about the file or publisher. If you are unsure where the file came from, leave it closed.
+        <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">How SmartScreen works</a>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#top"><img src="mark.svg" alt="">Pinglo</a>
+    <span>Created by Elae7 with AI assistance.</span>
+    <a href="https://github.com/Elae7/Pulse/blob/main/README.en.md">GitHub</a>
+    <a href="https://github.com/Elae7/Pulse/releases/latest">Latest release</a>
+  </footer>
+</body>
+</html>
