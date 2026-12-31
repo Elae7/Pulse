@@ -9,20 +9,21 @@
 <meta property="og:url" content="https://elae7.github.io/Pulse/">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-ru.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Мониторинг пинга до роутера, джиттера, Wi-Fi и трафика. Диагностика сети для Windows, без установки.">
+<meta name="description" content="Показывает, когда тормозит Wi-Fi. Следит за связью и сохраняет понятный отчёт. Бесплатно для Windows.">
 <link rel="icon" href="mark.svg?v=2130"><link rel="stylesheet" href="landing.css?v=2130b">
 <script>
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=instrument3"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
-<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument3"></script><link rel="stylesheet" href="monolith.css?v=instrument3"><script defer src="report.js?v=2"></script></head>
+<script defer src="landing.js?v=instrument4"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
+<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument4"></script><link rel="stylesheet" href="monolith.css?v=instrument4"><script defer src="report.js?v=2"></script></head>
 <body>
 <nav aria-label="Главное меню"><a class="brand" href="#top"><img src="mark.svg?v=2130" alt="">Pinglo</a><a href="en.html" lang="en" hreflang="en">EN</a><a href="#diagnostics">Демо</a><a class="pro-link" href="#report">Pro</a><button type="button" data-material-toggle>Graphite</button><button id="theme" aria-label="Сменить светлую или тёмную палитру">☼</button></nav>
 <main id="top">
 <div class="hero graph-first">
 <header><div class="word" aria-hidden="true">Pinglo<span></span></div>
 <h1>Как диспетчер задач,<br><em>только для сети.</em></h1>
+<p>Показывает, когда тормозит Wi-Fi. Сохраняет историю.</p>
 
 <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать для Windows <span>↓</span></a>
 <small>Windows 10/11 · Бесплатно</small>
@@ -55,7 +56,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 <section id="report" aria-labelledby="reportTitle">
   <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WINDOWS + WEB</div>
   <h2 id="reportTitle">30 дней в PDF.</h2>
-  <p>В приложении выбери Pro → PDF. Здесь можно открыть CSV за сеанс.</p>
+  <p>Сохрани отчёт. Покажи поддержке.</p>
   <button id="openMetrics">Открыть CSV ↗</button>
   <input type="file" id="metricsFile" accept=".csv" hidden>
   <details><summary>Где взять файл?</summary>В Pinglo нажми Ctrl + K → report → Замеры. Открой Pinglo-metrics.csv здесь. Файл остаётся в браузере.</details>
@@ -86,7 +87,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 </div></div></div></section>
 <section id="inside-app"><div class="version">ГЛАВНОЕ ОКНО</div><h2>Выбери свой график</h2><p id="galleryHint" role="status">Нажми на показатель.</p>
 <div class="shots"><div id="gallery"><button data-img="ping">Главная</button><button data-img="week">Pro</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="flow">Трафик</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></div>
-<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2190" loading="lazy" alt="Окно Pinglo"></button>
+<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2191" loading="lazy" alt="Окно Pinglo"></button>
 <div id="chartChoice" role="group" aria-label="Показатель графика">
 <button data-plot="ping" aria-label="Пинг" aria-pressed="true"></button>
 <button data-plot="receive" aria-label="Загрузка"></button>

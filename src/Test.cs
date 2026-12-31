@@ -148,7 +148,7 @@ internal partial class MainWindow{
    new Sample{At=qualityAt.AddSeconds(16),Id="A",Probe=false}});
   if(quality.Attempts!=4||quality.MissedPercent!=25||quality.Jitter!=6||
    !double.IsNaN(LinkQuality.Measure(new Sample[0]).Jitter))return 30;
-  if(!IsNewerRelease(new Version("2.19.1"))||IsNewerRelease(new Version("2.19.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.19.2"))||IsNewerRelease(new Version("2.19.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});

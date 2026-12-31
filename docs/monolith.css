@@ -11,7 +11,7 @@ nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(
 #console .tools {padding:8px 0 2px}
 :root[data-material=graphite] #console .plot svg path:last-child {stroke:var(--acc)}
 #console .status i {box-shadow:none}
-#chartChoice:not([hidden]) {inset-block-start:15%;height:12%}
+#chartChoice:not([hidden]) {inset-block-start:15%;height:7%}
 @media (max-width:460px) {
  nav {gap:7px}
  nav [data-material-toggle] {padding-inline:5px;font-size:11px}
@@ -189,3 +189,6 @@ main > #report {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:ce
  .paper {background:white;box-shadow:none}
 }
 .reportHead p {color:var(--dim);margin:0 0 18px;max-width:34ch}
+
+.graph-first header p {font-size:15px;line-height:1.45;color:var(--dim);margin:-12px 0 24px;max-width:31ch}
+@media(max-width:965px){.graph-first header p {font-size:13px;margin:0 auto 15px}}

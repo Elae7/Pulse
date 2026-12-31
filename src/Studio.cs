@@ -67,10 +67,15 @@ internal partial class MainWindow {
   var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("История",()=>OpenHistory(0),page==4&&historyTab!=2||page==2));
   var appearance=Btn("Pro",()=>OpenHistory(2),page==4&&historyTab==2,"30 "+L("дней")+" · PDF");
   appearance.BorderThickness=new Thickness(1);
-  var controls=Line(
-   IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),
-   appearance,IconBtn("settings","Настройки",More));
+  var menu=Btn("•••",()=>{},false,L("Дополнительно"));
+  menu.Click+=delegate{
+   var items=new ContextMenu();
+   Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
+   add("Инструменты",()=>{labTab=4;Navigate(5);});
+   add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
+   items.PlacementTarget=menu;items.IsOpen=true;
+  };
+  var controls=Line(appearance,menu);
   var top=Between(left,controls);
   Action fit=()=>{
    name.Visibility=top.ActualWidth<575?Visibility.Collapsed:Visibility.Visible;

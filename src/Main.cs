@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.19.0.0")]
+[assembly:AssemblyVersion("2.19.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -208,7 +208,7 @@ internal partial class MainWindow:Window {
   string[] colors={now.Ping>=100?amber:purple,light?"#006DA4":"#58DDFD",blue,now.Wifi&&now.Signal<45?amber:green};
   Func<Sample,double>[] values={x=>x.Ping,x=>x.Down,x=>x.Up,x=>now.Wifi?x.Signal:(x.Link>0?x.Link:double.NaN)};
   tiles.Clear();
-  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-5,2,-5,8)};
+  var metrics=new UniformGrid{Columns=4,Margin=new Thickness(-5,2,-5,15)};
   for(int j=0;j<4;j++){
    int i=j;bool active=mode==i+1;
    var accent=colors[i];
@@ -217,7 +217,7 @@ internal partial class MainWindow:Window {
    var liveCounter=T(value,16,fg,true);liveCounter.FontFamily=new FontFamily("Consolas");if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
    var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=23,Child=Line(liveCounter,T("  "+units[i],12,sub))};
    number.Margin=M(1,0);
-   var shell=PanelBox(Stack(title,number),5);
+   var shell=PanelBox(title,7);
    shell.CornerRadius=new CornerRadius(10);
    var button=Btn("",()=>ChooseMetric(i),false,L("Открыть график · ")+L(names[i]),true);
    button.Tag="metric-"+i;button.Content=shell;button.Padding=new Thickness(0);button.Margin=new Thickness(3,0,3,0);
@@ -239,7 +239,6 @@ internal partial class MainWindow:Window {
   }
   int index=mode==0?1:mode-1;
   var get=values[index];var unit=units[index];var color=colors[index];
-  var range=Btn(minutes+" "+L("мин")+"  ↻",()=>{minutes=minutes==1?5:minutes==5?15:1;Draw();},false,"1 / 5 / 15 "+L("мин"));
   var readout=T("",12,purple,true);readout.FontFamily=new FontFamily("Consolas");
   var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
    Height=140,Times=data.Select(z=>z.At).ToArray(),UseSpectrum=UseGlass&&!light&&mode==1,PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
@@ -272,10 +271,19 @@ internal partial class MainWindow:Window {
   };
   var primaryName=T(mode==0?L("↓ Загрузка   "):mode==1?L("До роутера"):L(names[index]),13,sub,true);
   primaryName.ToolTip=L(tips[index]);
-  var pair=Btn("↓↑",()=>SelectPlot(0),mode==0,"Загрузка и отдача на одном графике");
-  var options=Line(pair,range,find,IconBtn("info","Детали сети",Info));
+  var more=Btn("•••",()=>{},false,L("Дополнительно"));
+  more.Click+=delegate{
+   var menu=new ContextMenu();
+   Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=label};item.Click+=delegate{action();};menu.Items.Add(item);};
+   add("1 / 5 / 15 "+L("мин"),()=>{minutes=minutes==1?5:minutes==5?15:1;Draw();});
+   add(L("Загрузка и отдача на одном графике"),()=>SelectPlot(0));
+   add(L("Детали сети"),Info);
+   menu.PlacementTarget=more;menu.IsOpen=true;
+  };
+  var options=Line(find,more);
   foreach(Button b in options.Children)b.Padding=new Thickness(10,4,10,4);
-  var surface=Lens(Stack(metrics,Between(primaryName,options),Between(primary,readout),graph,summary,DiagnosisPanel()));
+  primaryName.ToolTip=L(tips[index])+"\n"+summary.Text+"\n"+summary.ToolTip;
+  var surface=Lens(Stack(metrics,Between(primaryName,options),Between(primary,readout),graph,DiagnosisPanel()));
   body.Children.Add(surface);
  }
  Grid Pair(string name,string value){var g=Between(T(name,13,sub),T(value,13,fg,true));g.Margin=M(7,7);return g;}
