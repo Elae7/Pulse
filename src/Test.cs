@@ -161,7 +161,7 @@ internal partial class MainWindow{
   if(!HealthConclusion(reached,Diagnosis.RouterSteady,stable,10).Contains("адрес"))return 105;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.21.1"))||IsNewerRelease(new Version("2.21.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.21.2"))||IsNewerRelease(new Version("2.21.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});

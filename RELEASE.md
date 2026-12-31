@@ -1,13 +1,11 @@
-**Монитор** объединяет график и историю. В разделе «История» доступны бесплатные отчёты Pro за 7 и 30 дней.
+В «Мониторе» видно главное — задержку, трафик и состояние связи. В «Диагностике» одна кнопка запуска. Открой «Подробности», чтобы увидеть и скопировать технические результаты.
 
-**Диагностика** проверяет роутер, DNS и ответ example.org по HTTPS. Подробности раскрываются по запросу. Результат можно скопировать.
+В «Моей сети» выбери устройство и нажми «Проверить» или «Следить». IP, MAC и задержка раскрываются в сведениях об устройстве.
 
-**Моя сеть** показывает записи из кэша Windows. Можно закрепить одно устройство текущей подсети до смены сети или выхода. Отсутствие ответа не доказывает отключение.
-
-Закрой предыдущую версию у часов и открой Pinglo.exe. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
+Закрой предыдущую версию через значок у часов и открой Pinglo.exe. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
 
 ---
 
-**Monitor** combines charts and history with free 7 and 30 day PDF reports. **Diagnostics** checks the router, name lookup and HTTPS access to example.org. Expand details or copy the summary. **My Network** lists Windows cache entries and can monitor one selected device during the session.
+Monitor shows latency, traffic and a connection status. Diagnostics starts with one button. Expand Details to include the technical readings when you copy the result. Select a device in My Network to check it, monitor it or see its addresses.
 
 Quit the previous version before launching Pinglo.exe. Windows 10/11, .NET Framework 4.8. Unsigned.

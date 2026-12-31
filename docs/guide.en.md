@@ -14,9 +14,11 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 
 **My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change, loss of the cache entry or exit. A timeout alone does not establish that the device is offline.
 
+Expand **Device details** for IP, MAC and the latest measured latency. Open **Details** in Diagnostics to see and copy the full readings.
+
 ## Free Pro
 
-Select **Monitor → History → 7 or 30 days** for hourly summaries across all connections. Hover over an hour for details. The report flags weak Wi-Fi (below 45%) coinciding with router latency of at least 100 ms or a missed reply. Try comparing closer to the router. Earlier totals carry over. New measurements start after the update.
+Select **Monitor → History → Pro · PDF** for hourly summaries across all connections. Hover over an hour for details. The report flags weak Wi-Fi (below 45%) coinciding with router latency of at least 100 ms or a missed reply. Try comparing closer to the router. Earlier totals carry over. New measurements start after the update.
 
 **↓ PDF** saves a one-page image-based report to **Documents → Pinglo** without IP, MAC or network names. Your Documents folder may sync with your cloud provider. CSV covers the current session only. Clearing history removes all 30 days of local summaries and leaves exported PDFs intact.
 

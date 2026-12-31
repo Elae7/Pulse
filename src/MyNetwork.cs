@@ -14,7 +14,7 @@ internal partial class MainWindow {
  int watchRevision;
  void ClearWatch(){
   watchRevision++;watchNetwork=watchIp=watchMac=null;watchPinned=false;
-  watchAt=watchNext=DateTime.MinValue;watchDelay=null;
+  watchAt=watchNext=DateTime.MinValue;watchDelay=null;deviceDetailsExpanded=false;
  }
  bool CanWatch(Device d){
   return now!=null&&d.Ip!=now.Ip&&SameLan(now.Ip,now.Mask,d.Ip);
@@ -43,43 +43,71 @@ internal partial class MainWindow {
    }
   }
  }
+ string DeviceName(Device device){
+  string name=Label(device);
+  if(name!=device.Name)return name;
+  if(device.Ip==now.Ip)return Bi("Этот ПК","This PC");
+  if(device.Ip==now.Gateway)return Bi("Роутер","Router");
+  return name=="Без имени"?Bi("Устройство ","Device ")+(now.Devices.IndexOf(device)+1):name;
+ }
+ string DeviceState(Device device){
+  if(device.Ip==now.Ip)return Bi("Подключён","Connected");
+  if(device.Ip==watchIp&&device.Mac==watchMac){
+   if(watchBusy)return Bi("Проверяю…","Checking…");
+   if(watchAt!=DateTime.MinValue)return watchDelay.HasValue?Bi("Отвечает","Responding"):Bi("Нет ответа","No reply");
+  }
+  if(device.Ip==now.Gateway&&now.Probe)return double.IsNaN(now.Ping)?Bi("Нет ответа","No reply"):Bi("Отвечает","Responding");
+  return Bi("Известное устройство","Known device");
+ }
+ bool deviceDetailsExpanded,networkToolsExpanded;
  void MyNetwork(){
-  var refresh=Btn(Bi("Обновить","Refresh"),()=>{
+  var refresh=Btn(Bi("Обновить список","Refresh list"),()=>{
    if(running||paused||DateTime.UtcNow<manualNext)return;
    manualNext=DateTime.UtcNow.AddSeconds(2);SampleNow();Draw();
   });
   refresh.IsEnabled=!paused&&!running&&DateTime.UtcNow>=manualNext;
-  var panel=Stack(Between(T(Bi("Моя сеть","My Network"),18,fg,true),Line(Btn(Bi("Карта","Map"),()=>Navigate(3)),refresh)));
-  panel.Children.Add(Desc(watchPinned?Bi("Проверяю один адрес до смены сети. Открепи, чтобы выбрать другой.","Checking one address until the network changes. Unpin to select another."):paused?L("Замеры на паузе"):Bi("Данные Windows. Выбери устройство для проверки. Оно может не отвечать на пинг.","Windows cache. Select a device to check it. Some devices ignore ping.")));
-  if(now==null){panel.Children.Add(Desc(L(DiagnosisTitle(CurrentDiagnosis()))));body.Children.Add(Lens(panel));return;}
+  var panel=Stack(Between(T(Bi("Моя сеть","My Network"),18,fg,true),refresh));
+  if(now==null){
+   panel.Children.Add(Desc(L(DiagnosisTitle(CurrentDiagnosis()))));body.Children.Add(Lens(panel));return;
+  }
   var selected=now.Devices.FirstOrDefault(d=>d.Ip==watchIp&&d.Mac==watchMac);
+  string prompt=watchPinned?Bi("Устройство закреплено. Открепи, чтобы выбрать другое.","Device pinned. Unpin it to choose another."):
+   Bi("Выбери устройство, чтобы узнать, отвечает ли оно.","Choose a device to see if it responds.");
+  if(paused)prompt=L("Замеры на паузе");
+  panel.Children.Add(Desc(prompt));
   if(selected!=null){
-   string result=watchBusy?Bi("Проверяю…","Checking…"):watchAt==DateTime.MinValue?"—":(watchDelay.HasValue?watchDelay.Value+" "+Locale.Ms:Bi("Нет ответа","No reply"))+"  ·  "+watchAt.ToString("HH:mm:ss");
-   var pin=Btn(watchPinned?Bi("Открепить","Unpin"):Bi("Закрепить","Pin"),()=>{
+   var check=Btn(Bi("Проверить","Check"),()=>{CheckDevice();Draw();},true);
+   check.IsEnabled=CanWatch(selected)&&!paused&&!watchBusy&&DateTime.UtcNow>=watchNext;
+   var pin=Btn(watchPinned?Bi("Открепить","Unpin"):Bi("Следить","Monitor"),()=>{
     watchPinned=!watchPinned;if(watchPinned)CheckDevice();Draw();
-   },watchPinned,Bi("Один адрес до смены сети или выхода","One address until network change or exit"));
-   var check=Btn("Ping",()=>{CheckDevice();Draw();});
-   check.IsEnabled=!paused&&!watchBusy&&DateTime.UtcNow>=watchNext;
-   var focus=Between(T(selected.Ip+"   "+result,13,purple,true),Line(check,pin));focus.Margin=M(6,5);panel.Children.Add(focus);
+   },watchPinned,Bi("До смены сети или выхода","Until the network changes or Pinglo exits"));
+   pin.IsEnabled=CanWatch(selected)&&(!paused||watchPinned);
+   var identity=T(DeviceName(selected)+" · "+DeviceState(selected),13,purple,true);
+   var actions=Between(identity,Line(check,pin));actions.Margin=M(5,2);
+   var facts=Stack(Desc("IP  "+selected.Ip+"    ·    MAC  "+selected.Mac));
+   if(watchAt!=DateTime.MinValue)facts.Children.Add(Desc(watchAt.ToString("HH:mm:ss")+"   "+(watchDelay.HasValue?watchDelay.Value+" "+Locale.Ms:Bi("Устройство может не отвечать на запросы.","The device may ignore checks."))));
+   var details=new Expander{Header=Bi("Сведения об устройстве","Device details"),Foreground=B(fg),IsExpanded=deviceDetailsExpanded,Content=facts};
+   details.Expanded+=delegate{deviceDetailsExpanded=true;};details.Collapsed+=delegate{deviceDetailsExpanded=false;};
+   panel.Children.Add(PanelBox(Stack(actions,details),7));
   }
   foreach(var entry in now.Devices.OrderByDescending(d=>d==selected).Take(100)){
    var d=entry;
-   bool self=d.Ip==now.Ip,eligible=CanWatch(d);
-   string state=self?Bi("Этот ПК","This PC"):d==selected&&watchAt!=DateTime.MinValue?(watchDelay.HasValue?watchDelay.Value+" "+Locale.Ms:Bi("Нет ответа","No reply")):d.Ip==now.Gateway&&now.Probe?(!double.IsNaN(now.Ping)?F(now.Ping)+" "+Locale.Ms:Bi("Нет ответа","No reply")):Bi("В кэше","Cached");
-   string name=Label(d);
-   if(name==d.Name)name=self?Bi("Этот ПК","This PC"):d.Ip==now.Gateway?Bi("Роутер","Router"):name=="Без имени"?Bi("Устройство","Device"):name;
    var row=Btn("",()=>{
-    if(!eligible||paused||watchBusy||watchPinned&&d!=selected)return;
-    if(d==selected){CheckDevice();Draw();return;}
-    ClearWatch();watchNetwork=now.Id;watchIp=d.Ip;watchMac=d.Mac;CheckDevice();Draw();
-   },d==selected,name+" · "+d.Ip+" · "+d.Mac,true);
-   row.Content=Columns(new[]{1.15,1.15,1.5,1.0},T((watchPinned&&d==selected?"★ ":"")+name,13,fg,true),T(d.Ip,12,fg),T(d.Mac,12,sub),T(state,12,purple));
-   row.IsEnabled=eligible&&!paused&&!watchBusy&&(!watchPinned||d==selected);row.Padding=new Thickness(7,8,7,8);row.Margin=M(2,1);
-   System.Windows.Automation.AutomationProperties.SetName(row,name+" "+d.Ip+" "+state);
+    if(d==selected||watchPinned||watchBusy)return;
+    ClearWatch();watchNetwork=now.Id;watchIp=d.Ip;watchMac=d.Mac;Draw();
+   },d==selected,null,true);
+   var name=DeviceName(d);
+   var state=DeviceState(d);
+   row.Content=Columns(new[]{1.3,1.0},T((watchPinned&&d==selected?"★ ":"")+name,13,fg,true),T(state,12,sub));
+   row.IsEnabled=!watchBusy&&(!watchPinned||d==selected);
+   row.Padding=new Thickness(7,7,7,7);row.Margin=M(2,1);
+   System.Windows.Automation.AutomationProperties.SetName(row,name+" "+state);
    panel.Children.Add(row);
   }
-  panel.Children.Add(Btn(Bi("Все записи · поиск","All entries · search"),()=>Navigate(1)));
-  body.Children.Add(Lens(panel));
+  var tools=new Expander{Header=Bi("Другие действия","More actions"),Foreground=B(fg),Margin=M(9,2),IsExpanded=networkToolsExpanded,
+   Content=Line(Btn(Bi("Карта","Map"),()=>Navigate(3)),Btn(Bi("Все записи · поиск","All entries · search"),()=>Navigate(1)))};
+  tools.Expanded+=delegate{networkToolsExpanded=true;};tools.Collapsed+=delegate{networkToolsExpanded=false;};
+  panel.Children.Add(tools);body.Children.Add(Lens(panel));
  }
 }
 }

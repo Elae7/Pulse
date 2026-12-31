@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.21.0.0")]
+[assembly:AssemblyVersion("2.21.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -215,7 +215,7 @@ internal partial class MainWindow:Window {
  }
  void Overview(){
   var data=history.Where(x=>x.Id==now.Id&&(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
-  string[] names={"Пинг","Загрузка","Отдача",now.Wifi?"Сигнал Wi-Fi":"Линия Ethernet"};
+  string[] names={Bi("Задержка","Latency"),"Загрузка","Отдача",now.Wifi?"Сигнал Wi-Fi":"Линия Ethernet"};
   string[] units={Locale.Ms,Locale.Mbps,Locale.Mbps,now.Wifi?"%":Locale.Mbps};
   string[] colors={now.Ping>=100?amber:purple,light?"#006DA4":"#58DDFD",blue,now.Wifi&&now.Signal<45?amber:green};
   Func<Sample,double>[] values={x=>x.Ping,x=>x.Down,x=>x.Up,x=>now.Wifi?x.Signal:(x.Link>0?x.Link:double.NaN)};
@@ -280,7 +280,7 @@ internal partial class MainWindow:Window {
    chosen.Text=F(get(data[i]));
    var point=data[i];
    if(!graph.IsMouseOver&&!graph.SelectedTime.HasValue&&mode!=0){
-    readout.Text=point.At.ToString("HH:mm:ss")+"   ·   "+summary.Text;
+    readout.Text=Bi("Замер в ","Measured at ")+point.At.ToString("HH:mm:ss");
     return;
    }
    readout.Text=point.At.ToString("HH:mm:ss")+"   "+F(point.Ping)+" "+Locale.Ms+
@@ -288,7 +288,6 @@ internal partial class MainWindow:Window {
     (point.Wifi&&!double.IsNaN(point.Signal)?"   Wi-Fi "+F(point.Signal)+"%":"");
   };
   var primaryName=T(mode==0?L("↓ Загрузка   "):mode==1?L("До роутера"):L(names[index]),13,sub,true);
-  primaryName.ToolTip=L(tips[index]);
   var more=Btn(minutes+" "+L("мин")+"  ▾",()=>{},false,L("Дополнительно"));
   more.Click+=delegate{
    var menu=new ContextMenu();
@@ -298,7 +297,7 @@ internal partial class MainWindow:Window {
    add(L("Детали сети"),Info);
    menu.PlacementTarget=more;menu.IsOpen=true;
   };
-  var options=Line(Btn("История",()=>OpenHistory(2)),find,more);
+  var options=Line(Btn("История",()=>OpenHistory(0)),find,more);
   foreach(Button b in options.Children)b.Padding=new Thickness(10,4,10,4);
   primaryName.ToolTip=L(tips[index])+"\n"+summary.Text+"\n"+summary.ToolTip;
   var strip=new Border{Background=B(bg),Padding=new Thickness(3),CornerRadius=new CornerRadius(12),Child=metrics};

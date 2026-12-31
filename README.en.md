@@ -6,9 +6,9 @@ Network monitoring and diagnostics for Windows. See how your router responds and
 
 ![Pinglo dashboard in Liquid Glass](docs/ping-en.png)
 
-- **Monitor** tracks router latency, jitter, unanswered probes and traffic. History includes free 7 or 30 day PDF reports.
-- [**Smart Diagnostics**](docs/health-en.png) checks your router, DNS and access to example.org. Copy the result or expand the details.
-- [**My Network**](docs/network-en.png) lists Windows cache entries. Pin one device for this session. A missed reply does not mean the device is offline.
+- **Monitor** shows router latency, traffic and a plain-language status. History includes free 7 or 30 day PDF reports.
+- [**Smart Diagnostics**](docs/health-en.png) checks the connection in one click. Copy the summary or expand the technical details.
+- [**My Network**](docs/network-en.png) lists known devices. Select one to check it, view its addresses or monitor it for this session.
 
 Open **•••** for the widget, tools and settings.
 
