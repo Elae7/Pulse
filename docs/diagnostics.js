@@ -34,9 +34,18 @@
   const material = document.querySelector('[data-material-toggle]');
   const appearance = document.querySelector('[data-light-toggle]');
   const root = document.documentElement;
-  try { root.dataset.material = localStorage.getItem('pinglo-material') || 'glass'; } catch {}
+  try { root.dataset.material = localStorage.getItem('pinglo-material') || 'graphite'; } catch {}
+  const photo = document.querySelector('[data-product-shot]');
   const sync = () => {
-    material.setAttribute('aria-pressed', String(root.dataset.material === 'graphite'));
+    const graphite = root.dataset.material !== 'glass';
+    material.textContent = graphite ? 'Liquid Glass' : 'Graphite';
+    material.setAttribute('aria-label', (en ? 'Switch to ' : 'Включить ') + material.textContent);
+    material.title = en ? 'Change appearance' : 'Сменить оформление';
+    if (photo) {
+      const key = (graphite ? 'graphite' : 'glass') + (root.dataset.theme === 'light' ? 'Light' : '');
+      const source = photo.dataset[key];
+      if (source && photo.getAttribute('src') !== source) photo.setAttribute('src', source);
+    }
     if (appearance) appearance.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
   };
   material.addEventListener('click', () => {
@@ -60,5 +69,6 @@
     });
     updateMotion();
   }
+  new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['data-theme']});
   sync();
 })();
