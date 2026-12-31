@@ -91,17 +91,17 @@ internal partial class MainWindow {
   var action=Btn("Сбои",()=>OpenHistory(0),false,"Открыть карточки сбоев");
   action.Padding=new Thickness(9,4,9,4);
   action.Tag="diagnosis-history";diagnosisHistory=action;
-  var label=T("Диагностика сети",12,purple,true);
+  var actions=Line(action);
   var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":
    recovered?"Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.":DiagnosisAdvice(diagnosis));
   advice.Margin=M(2,1);
-  var content=Stack(Between(label,action),title,advice);
+  var content=Stack(Between(title,actions),advice);
   if(now!=null&&!paused){
    var check=Btn(externalRunning?"Проверяю сайт…":"Проверить интернет",CheckExternal,false,"Запрашивает адрес и HTTPS-ответ example.org");
    check.Tag="check-internet";check.IsEnabled=!externalRunning;
    externalButton=check;
-   var row=Line(check);
-   row.Margin=M(5,0);content.Children.Add(row);
+   check.Padding=new Thickness(9,4,9,4);
+   actions.Children.Insert(0,check);
   }
   bool hasExternal=!paused&&externalCheck!=null&&externalCheckedEpoch==externalEpoch&&DateTime.UtcNow-externalAt<TimeSpan.FromMinutes(2);
   if(hasExternal){
@@ -120,9 +120,8 @@ internal partial class MainWindow {
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
    content.Children.Add(PanelBox(Between(guide,close),8));
   }
-  var panel=Lens(content);
-  panel.Margin=M(1,10);
-  return panel;
+  content.Margin=M(1,9);
+  return content;
  }
  Button externalButton;
 }

@@ -72,7 +72,7 @@ internal sealed class WidgetOptions {
 }
 
 internal partial class MainWindow {
- const double WidgetWidth=336;
+ const double WidgetWidth=304;
  readonly WidgetOptions widgetOptions=new WidgetOptions();
  Window mini;
  Button miniPinButton;
@@ -171,7 +171,7 @@ internal partial class MainWindow {
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
   var title=Between(Line(symbol,dragLabel),Line(miniPinButton,settings,close));
 
-  foreach(var b in new[]{settings,miniPinButton,close}){b.Padding=new Thickness(9,4,9,4);ToolTipService.SetInitialShowDelay(b,250);}
+  foreach(var b in new[]{settings,miniPinButton,close}){b.Padding=new Thickness(7,3,7,3);ToolTipService.SetInitialShowDelay(b,250);}
   var content=ConsoleBody();
   RefreshMini();
   return Lens(Stack(title,content));

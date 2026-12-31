@@ -64,10 +64,10 @@ internal partial class MainWindow {
  }
  UIElement ConsoleBody(){
   miniFirst=Mono("",17,green);miniSecond=Mono("",12,purple);
-  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=30,Margin=new Thickness(10,0,10,0)};
+  miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=25,Margin=new Thickness(6,0,6,0)};
   pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();Persist();},false,"Переключить пинг и трафик",true);
   pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
-  pulseKey.Content=Columns(new[]{-1.0,1,-1},new Viewbox{Child=miniFirst,StretchDirection=StretchDirection.DownOnly,MaxWidth=118},miniPlot,new Viewbox{Child=miniSecond,StretchDirection=StretchDirection.DownOnly,MaxWidth=106});
+  pulseKey.Content=Columns(new[]{-1.0,1,-1},new Viewbox{Child=miniFirst,StretchDirection=StretchDirection.DownOnly,MaxWidth=98},miniPlot,new Viewbox{Child=miniSecond,StretchDirection=StretchDirection.DownOnly,MaxWidth=84});
   ToolTipService.SetInitialShowDelay(pulseKey,200);
   miniNav=ModeBar(true);miniNav.Margin=M(0,5);
   miniTitle=Mono("",12,sub);
@@ -75,7 +75,7 @@ internal partial class MainWindow {
   miniUpdate=SmallAction("↻",LoadFlows,"Обновить данные Windows");
   miniExpand=SmallAction("Все ↗",()=>{int k=CurrentMode;Restore();OpenPanel(k);},"Открыть раздел в Pinglo");
   var header=Between(miniTitle,Line(miniSort,miniUpdate,miniExpand));
-  header.Height=26;
+  header.Height=24;
   miniRows=Stack();renderedCount=-1;
   miniAlpha=Mono("",15,purple);
   opacityControl=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Margin=M(5,6)};
@@ -91,8 +91,8 @@ internal partial class MainWindow {
   var presets=Line(SmallAction("35 %",()=>opacityControl.Value=35,"Минимум"),SmallAction("65 %",()=>opacityControl.Value=65,"Среднее"),SmallAction("100 %",()=>opacityControl.Value=100,"Отключить прозрачность"));
   stealthBody=Stack(Between(miniAlpha,presets),opacityControl,T("Уведи курсор, чтобы увидеть эффект.",12,sub));
   stealthBody.Margin=M(5);
-  miniContent=Stack(header,miniRows,stealthBody);miniContent.Height=116;
-  lanPanel=LanBody();lanPanel.Height=116;
+  miniContent=Stack(header,miniRows,stealthBody);miniContent.Height=103;
+  lanPanel=LanBody();lanPanel.Height=103;
   compactBar=MiniButton("",()=>FoldLan(false),"Развернуть LAN");
   compactBar.Margin=M(6);compactBar.Padding=new Thickness(4);
   return Stack(pulseKey,miniNav,miniContent,lanPanel,compactBar);
@@ -102,7 +102,7 @@ internal partial class MainWindow {
   var end=Mono(right,12,purple);end.TextAlignment=TextAlignment.Right;
   var row=Columns(new[]{.89,1.55,1.66},Mono(left,12,sub),T(middle,12,fg,true),end);
   row.ToolTip=left+"  "+middle+"  "+right;
-  miniRows.Children.Add(new Border{Child=row,Height=29,BorderThickness=M(1),BorderBrush=light?B("#226986B9"):B("#21FFFFFF")});
+  miniRows.Children.Add(new Border{Child=row,Height=25,BorderThickness=M(1),BorderBrush=light?B("#226986B9"):B("#21FFFFFF")});
  }
  Tuple<DateTime,string,string> renderedEvent;
  bool renderedPause;
@@ -143,7 +143,7 @@ internal partial class MainWindow {
    string[] names={"DNS","Роутер","VPN"};
    for(int i=0;i<3;i++){
     var val=Mono(string.IsNullOrEmpty(vals[i])?"—":vals[i],12,purple);val.TextAlignment=TextAlignment.Right;
-    var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=29;
+    var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=25;
     row.ToolTip=names[i]+"  "+val.Text;miniRows.Children.Add(row);
    }
   }else{

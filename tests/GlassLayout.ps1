@@ -42,15 +42,15 @@ foreach($locale in "ru","en"){
  Set-ViewValue 'reduceMotion' $graphite
  foreach($light in $false,$true){
  Set-ViewValue 'light' $light
- foreach($width in 704,960,1280){
+ foreach($width in 650,740,960){
   Set-ViewValue 'page' 0
   Invoke-ViewAction 'Draw'
   foreach($index in 0..3){
-   Measure-View $w.Content $width 540
+   Measure-View $w.Content $width 458
    $cards=@(Get-ViewValue 'tiles')
-   if($cards.Count -ne 4 -or $cards[$index].ActualWidth -lt 135){throw 'Metric card clipped'}
+   if($cards.Count -ne 4 -or $cards[$index].ActualWidth -lt 120){throw 'Metric card clipped'}
    Invoke-ViewButton $cards[$index]
-   Measure-View $w.Content $width 540
+   Measure-View $w.Content $width 458
    if((Get-ViewValue 'mode') -ne $index+1){throw 'Unexpected active metric'}
    $chart=Get-ViewValue 'currentPlot'
    if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}
@@ -64,10 +64,10 @@ foreach($locale in "ru","en"){
   foreach($pin in 1..2){
    Invoke-ViewButton (Get-ViewValue 'miniPinButton')
    Invoke-ViewButton (Get-ViewValue 'pulseKey')
-   $mini.Measure([Windows.Size]::new(336,[double]::PositiveInfinity))
-   Measure-View $mini 336 $mini.DesiredSize.Height
+   $mini.Measure([Windows.Size]::new(304,[double]::PositiveInfinity))
+   Measure-View  $mini 304 $mini.DesiredSize.Height
    if($height -eq 0){$height=$mini.ActualHeight}
-   if($height -ne $mini.ActualHeight -or $height -gt 250){throw 'Inconsistent mini height'}
+   if($height -ne $mini.ActualHeight -or $height -gt 230){throw 'Inconsistent mini height'}
    if((Get-ViewValue 'miniPlot').ActualWidth -lt 55){throw 'Mini chart clipped'}
   }
  }

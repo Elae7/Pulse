@@ -66,11 +66,10 @@ internal partial class MainWindow {
   var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("История",()=>OpenHistory(0),page==4||page==2));
   var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),
    IconBtn("widget","Мини-виджет",ToggleMini),
-   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),IconBtn("settings","Настройки",More));
+   Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),
+   Btn(graphite?"Graphite":"Glass",()=>{graphite=!graphite;ApplyAppearance();},graphite,"Liquid Glass / Graphite"),IconBtn("settings","Настройки",More));
   var top=Between(left,controls);
   Action fit=()=>{
-   bool compact=top.ActualWidth<805;
-
    name.Visibility=top.ActualWidth<685?Visibility.Collapsed:Visibility.Visible;
   };
   top.SizeChanged+=delegate{fit();};top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;

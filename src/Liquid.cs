@@ -25,15 +25,15 @@ internal partial class MainWindow {
  Border Lens(UIElement content){
   var shell=PanelBox(content,11);
   if(!UseGlass)return shell;
-  shell.CornerRadius=new CornerRadius(26);
+  shell.CornerRadius=new CornerRadius(18);
   shell.BorderBrush=LensEdge();
-  shell.Background=light?Ramp("#F5FFFFFF","#E1E3EEFC","#F4F4F1FF",65):Ramp("#EF30445C","#E4111B30","#F02B2949",65);
+  shell.Background=light?Ramp("#FFFFFFFF","#F5F2F7FC","#FFF7F8FC",65):Ramp("#EF233247","#EF192432","#F018202E",65);
   shell.Child=null;
   var layers=new Grid{Margin=new Thickness(-11)};
-  var shine=new RadialGradientBrush(Tone(light?"#E8FFFFFF":"#4253DDF9"),Colors.Transparent);
+  var shine=new RadialGradientBrush(Tone(light?"#E8FFFFFF":"#1653DDF9"),Colors.Transparent);
   shine.Center=shine.GradientOrigin=new Point(.25,.02);shine.RadiusX=.8;shine.RadiusY=.53;
-  layers.Children.Add(new Border{Background=shine,CornerRadius=new CornerRadius(25),IsHitTestVisible=false});
-  layers.Children.Add(new Border{CornerRadius=new CornerRadius(25),BorderThickness=new Thickness(1.5,1.5,1.5,1),BorderBrush=Ramp("#54FFFFFF","#01FFFFFF","#29DDFEFF",82),IsHitTestVisible=false});
+  layers.Children.Add(new Border{Background=shine,CornerRadius=new CornerRadius(17),IsHitTestVisible=false});
+  layers.Children.Add(new Border{CornerRadius=new CornerRadius(17),BorderThickness=new Thickness(1.5,1.5,1.5,1),BorderBrush=Ramp("#54FFFFFF","#01FFFFFF","#29DDFEFF",82),IsHitTestVisible=false});
   layers.Children.Add(new Border{Child=content,Padding=new Thickness(11)});
   shell.Child=layers;
   if(MotionEnabled){
