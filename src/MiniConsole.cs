@@ -57,7 +57,7 @@ internal partial class MainWindow {
   var key=modeKeys[k];bool active=CurrentMode==k;
   key.Background=active||key.IsMouseOver?Refract(true):Brushes.Transparent;
   key.Foreground=B(active?fg:sub);
-  System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?"Выбрано":"");
+  System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?L("Выбрано"):"");
  }
  Button SmallAction(string title,Action click,string hint){
   var button=MiniButton(title,click,hint);button.FontSize=12;button.Padding=new Thickness(7,3,7,3);return button;
@@ -79,7 +79,7 @@ internal partial class MainWindow {
   miniRows=Stack();renderedCount=-1;
   miniAlpha=Mono("",15,purple);
   opacityControl=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Margin=M(5,6)};
-  System.Windows.Automation.AutomationProperties.SetName(opacityControl,"Непрозрачность");
+  System.Windows.Automation.AutomationProperties.SetName(opacityControl,L("Непрозрачность"));
   opacityControl.ValueChanged+=delegate{
    if(syncAlpha)return;
    widgetOptions.OpacityPercent=(int)opacityControl.Value;
@@ -126,19 +126,19 @@ internal partial class MainWindow {
   miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;
   stealthBody.Visibility=k==3?Visibility.Visible:Visibility.Collapsed;
   if(k==0){
-   miniTitle.Text=DateTime.Now<warningUntil?warningText:paused?"ЛЕНТА / ПАУЗА":"ЛЕНТА / "+log.Count;
+   miniTitle.Text=DateTime.Now<warningUntil?L(warningText):paused?L("ЛЕНТА / ПАУЗА"):L("ЛЕНТА / ")+log.Count;
    foreach(var e in log.Take(3))MiniLine(e.Item1.ToString("HH:mm:ss"),e.Item2,PrivacyEvent(e.Item2)&&e.Item3.Contains(" → ")?e.Item3.Substring(e.Item3.LastIndexOf(" → ",StringComparison.Ordinal)+3):e.Item3);
    if(log.Count==0)miniRows.Children.Add(T("Пока нет событий",13,sub));
   }else if(k==1){
-   miniTitle.Text=flowBusy?"ЗАГРУЗКА…":"ТОП / 24 Ч";miniTitle.ToolTip=flowTime;
-   miniSort.Content=miniUpload?"↑ Отдача":"↓ Загрузка";miniUpdate.IsEnabled=!flowBusy;
+   miniTitle.Text=L(flowBusy?"ЗАГРУЗКА…":"ТОП / 24 Ч");miniTitle.ToolTip=flowTime;
+   miniSort.Content=L(miniUpload?"↑ Отдача":"↓ Загрузка");miniUpdate.IsEnabled=!flowBusy;
    int n=0;
    foreach(var app in flows.OrderByDescending(x=>miniUpload?x.Up:x.Down).Take(3)){
     MiniLine("#0"+(++n),app.App,Volume(miniUpload?app.Up:app.Down));
    }
    if(n==0){var msg=T(flowTime==""?"Нажми ↻ для загрузки":flowTime,12,sub);msg.TextWrapping=TextWrapping.Wrap;miniRows.Children.Add(msg);}
   }else if(k==2){
-   miniTitle.Text="СВЯЗЬ";
+   miniTitle.Text=L("СВЯЗЬ");
    string[] vals={now==null?"":now.PrivacyDns,now==null?"":now.Gateway,now==null?"":now.Tunnel};
    string[] names={"DNS","Роутер","VPN"};
    for(int i=0;i<3;i++){
@@ -147,7 +147,7 @@ internal partial class MainWindow {
     row.ToolTip=names[i]+"  "+val.Text;miniRows.Children.Add(row);
    }
   }else{
-   miniTitle.Text="ВИДИМОСТЬ";
+   miniTitle.Text=L("ВИДИМОСТЬ");
    syncAlpha=true;opacityControl.Value=widgetOptions.OpacityPercent;syncAlpha=false;
    miniAlpha.Text=widgetOptions.OpacityPercent+" %";
   }

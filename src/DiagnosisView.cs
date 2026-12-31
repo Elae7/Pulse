@@ -1,11 +1,53 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 
 namespace Pulse {
 internal partial class MainWindow {
  bool firstRun,readUnavailable;
  Button diagnosisHistory;
+ int externalEpoch,externalCheckedEpoch=-1,goodReplies;
+ bool lostRouter,externalRunning;
+ DateTime recoveredAt,externalAt;
+ ExternalCheck externalCheck;
+
+ void RecordRecovery(Sample sample){
+  if(sample==null||!sample.Probe||(now!=null&&sample.Id!=now.Id)){
+   lostRouter=false;goodReplies=0;recoveredAt=DateTime.MinValue;
+   if(sample==null&&!readUnavailable)lostRouter=true;
+   return;
+  }
+  if(now!=null&&(sample.At-now.At).TotalSeconds>15){
+   lostRouter=false;goodReplies=0;recoveredAt=DateTime.MinValue;
+  }
+  if(double.IsNaN(sample.Ping)||sample.Ping>=100){
+   lostRouter=true;goodReplies=0;recoveredAt=DateTime.MinValue;
+  }else if(lostRouter&&++goodReplies>=3){
+   lostRouter=false;recoveredAt=sample.At;
+   Note("Связь с роутером восстановилась","");
+  }
+ }
+
+ async void CheckExternal(){
+  if(externalRunning||now==null||paused)return;
+  int startedEpoch=externalEpoch;
+  externalRunning=true;Draw();
+  try{
+   var result=await ExternalCheck.Run();
+   if(!exiting&&now!=null&&startedEpoch==externalEpoch){
+    externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
+   }
+  }catch(Exception){
+   if(!exiting&&now!=null&&startedEpoch==externalEpoch){
+    externalCheck=new ExternalCheck{Result=ExternalResult.Unavailable};
+    externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
+   }
+  }finally{
+   externalRunning=false;
+   if(!exiting&&IsVisible&&page==0)Draw();
+  }
+ }
 
  static string DiagnosisTitle(Diagnosis diagnosis) {
   switch(diagnosis) {
@@ -43,15 +85,36 @@ internal partial class MainWindow {
 
  FrameworkElement DiagnosisPanel() {
   var diagnosis=CurrentDiagnosis();
-  var title=T(paused?"Замеры на паузе":DiagnosisTitle(diagnosis),19,diagnosis==Diagnosis.RouterSteady&&!paused?green:fg,true);
+  bool recovered=!paused&&now!=null&&now.At-recoveredAt<TimeSpan.FromSeconds(45);
+  var title=T(paused?"Замеры на паузе":recovered?"Связь с роутером восстановилась":DiagnosisTitle(diagnosis),19,(diagnosis==Diagnosis.RouterSteady||recovered)&&!paused?green:fg,true);
   title.TextWrapping=TextWrapping.Wrap;
-  var action=Btn("Сбои",()=>OpenLab(0),false,"Открыть карточки сбоев");
+  var action=Btn("Сбои",()=>OpenHistory(0),false,"Открыть карточки сбоев");
   action.Padding=new Thickness(9,4,9,4);
   action.Tag="diagnosis-history";diagnosisHistory=action;
   var label=T("Диагностика сети",12,purple,true);
-  var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":DiagnosisAdvice(diagnosis));
+  var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":
+   recovered?"Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.":DiagnosisAdvice(diagnosis));
   advice.Margin=M(2,1);
   var content=Stack(Between(label,action),title,advice);
+  if(now!=null&&!paused){
+   var check=Btn(externalRunning?"Проверяю сайт…":"Проверить интернет",CheckExternal,false,"Запрашивает адрес и HTTPS-ответ example.org");
+   check.Tag="check-internet";check.IsEnabled=!externalRunning;
+   externalButton=check;
+   var row=Line(check);
+   row.Margin=M(5,0);content.Children.Add(row);
+  }
+  bool hasExternal=!paused&&externalCheck!=null&&externalCheckedEpoch==externalEpoch&&DateTime.UtcNow-externalAt<TimeSpan.FromMinutes(2);
+  if(hasExternal){
+   string text=externalCheck.Result==ExternalResult.DnsUnavailable
+    ?L("DNS не вернул адрес example.org. Возможна проблема с DNS или доступом к нему.")
+    :externalCheck.Result==ExternalResult.SiteUnavailable
+    ?L("DNS нашёл адрес, но HTTPS не ответил. Возможна проблема на пути к сайту.")
+    :externalCheck.Result==ExternalResult.SiteReached
+    ?L("Сайт example.org ответил по HTTPS за ")+externalCheck.Milliseconds+" "+Locale.Ms+"."
+    :L("Проверка сайта недоступна. Попробуй ещё раз.");
+   var external=Desc(text);AutomationProperties.SetLiveSetting(external,AutomationLiveSetting.Polite);
+   content.Children.Add(external);
+  }
   if(firstRun) {
    var guide=Desc("Нажми на показатель, чтобы открыть его график. Значок у часов показывает пинг, даже когда окно свёрнуто.");
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
@@ -61,5 +124,6 @@ internal partial class MainWindow {
   panel.Margin=M(1,10);
   return panel;
  }
+ Button externalButton;
 }
 }

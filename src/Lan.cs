@@ -76,17 +76,17 @@ internal partial class MainWindow {
  void RefreshLan(){
   var list=now==null?new List<Device>():Neighbours(now).OrderByDescending(d=>firstSeen.ContainsKey(d.Mac)?firstSeen[d.Mac]:DateTime.MinValue).ThenBy(d=>d.Ip).ToList();
   int added=list.Count(IsFresh);
-  lanCount.Text=now==null?"НЕТ СЕТИ":(paused?"ПАУЗА":"КЭШ")+" / "+list.Count.ToString("D2");
-  lanCount.ToolTip="Записи Windows без ПК и шлюза. Наличие записи не означает, что устройство онлайн.";
+  lanCount.Text=now==null?L("НЕТ СЕТИ"):L(paused?"ПАУЗА":"КЭШ")+" / "+list.Count.ToString("D2");
+  lanCount.ToolTip=L("Записи Windows без ПК и шлюза. Наличие записи не означает, что устройство онлайн.");
   string neon=light?"#006944":"#5EFFBB";
   string latest=list.Count==0?"—":list[0].Ip;
   compactBar.Content=Line(Mono(paused?"Ⅱ ": "LAN ",13,neon),Mono(list.Count.ToString("D2")+"   ",13,fg),Mono("+"+added+"   ",13,neon),Mono(latest,12,purple),Mono("   ▾",13,sub));
-  lanFilter.Content=onlyNew?"Все записи":"Новые  +"+added;
+  lanFilter.Content=onlyNew?L("Все записи"):L("Новые  +")+added;
   lanFilter.IsEnabled=onlyNew||added>0;
   if(onlyNew)list=list.Where(IsFresh).ToList();
   if(lanOffset>=list.Count)lanOffset=Math.Max(0,(list.Count-1)/3*3);
   lanEmpty.Visibility=list.Count==0?Visibility.Visible:Visibility.Collapsed;
-  lanEmpty.Text=now==null?"Жду подключения…":onlyNew?"Новых записей в кэше нет.":"В кэше Windows пока нет других записей.";
+  lanEmpty.Text=L(now==null?"Жду подключения…":onlyNew?"Новых записей в кэше нет.":"В кэше Windows пока нет других записей.");
   for(int n=0;n<3;n++){
    var row=lanRows[n];var d=list.ElementAtOrDefault(n+lanOffset);
    row.Visibility=d==null?Visibility.Hidden:Visibility.Visible;
@@ -97,7 +97,7 @@ internal partial class MainWindow {
    var fresh=IsFresh(d);
    var host=T(name,12,fg,true);host.Margin=new Thickness(0,0,5,0);
    row.Content=Columns(new[]{.17,1.04,1.76,1.03},Mono(fresh?"+":"·",14,fresh?neon:sub),host,Mono(d.Ip,11,purple),Mono(time,11,sub));
-   row.ToolTip=Label(d)+"  ·  "+d.Mac+"\nВпервые в этом сеансе: "+time;
+   row.ToolTip=Label(d)+"  ·  "+d.Mac+"\n"+L("Впервые в этом сеансе: ")+time;
    System.Windows.Automation.AutomationProperties.SetName(row,Label(d)+" "+d.Ip+" "+time);
   }
   lanBack.IsEnabled=lanOffset>0;lanNext.IsEnabled=lanOffset+3<list.Count;

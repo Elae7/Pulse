@@ -8,6 +8,7 @@ $w=[Activator]::CreateInstance($type,$true)
 $internal=[Reflection.BindingFlags]'Instance,NonPublic'
 function Set-DashboardState($field,$value){$type.GetField($field,$internal).SetValue($w,$value)}
 Set-DashboardState 'previewOnly' $true
+$assembly.GetType("Pulse.Locale").GetField("Choice",[Reflection.BindingFlags]"NonPublic,Static").SetValue($null,"ru")
 $preview=Join-Path $PWD 'dist/screens'
 $result=$type.GetMethod('Preview',$internal).Invoke($w,@([string]$preview))
 if($result -ne 0){throw 'Preview failed'}

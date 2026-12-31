@@ -28,7 +28,10 @@ internal partial class MainWindow{
    menu.Items.Add("Pro · Инструменты",null,(s,e)=>{Restore();OpenLab(4);});
    menu.Items.Add("Устройства в сети",null,(s,e)=>OpenLan());
    var dockItem=menu.Items.Add("Виджет",null,(s,e)=>DockCommand());
-   menu.Opening+=delegate{dockItem.Text=DockVisible?"Отделить виджет":"Встроить в трей";enterDelay.Stop();CollapseIfHover();};
+   menu.Opening+=delegate{
+    foreach(Forms.ToolStripItem item in menu.Items)if(item.Tag is string)item.Text=L((string)item.Tag);
+    dockItem.Text=L(DockVisible?"Отделить виджет":"Встроить в трей");enterDelay.Stop();CollapseIfHover();
+   };
    menu.Items.Add("Мини-виджет",null,(s,e)=>ToggleMini());
    notificationMenu=new Forms.ToolStripMenuItem("Уведомления"){CheckOnClick=true,Checked=notify};
    notificationMenu.CheckedChanged+=delegate{
@@ -37,6 +40,7 @@ internal partial class MainWindow{
    };
    menu.Items.Add(notificationMenu);
    menu.Items.Add("Выйти",null,(s,e)=>Close());
+   foreach(Forms.ToolStripItem item in menu.Items)item.Tag=item.Text;
    tray.Menu=menu;
    SetupDock();
   }catch{if(tray!=null)tray.Dispose();tray=null;}
@@ -47,7 +51,7 @@ internal partial class MainWindow{
    if(IsVisible||exiting||configuringMini)return;
    if(Content!=null&&page==0){
     Content=null;body=null;view=null;signal=null;tiles.Clear();
-    liveDown=liveUp=null;currentPlot=null;diagnosisHistory=null;
+    liveDown=liveUp=null;currentPlot=null;diagnosisHistory=null;externalButton=null;
    }
    try{using(var proc=System.Diagnostics.Process.GetCurrentProcess())WinApiHelper.EmptyWorkingSet(proc.Handle);}catch(System.ComponentModel.Win32Exception){}
   };
@@ -68,7 +72,7 @@ internal partial class MainWindow{
   if(notificationMenu!=null&&notificationMenu.Checked!=enabled)notificationMenu.Checked=enabled;
  }
  void Alert(string msg){
-  if(notify&&tray!=null){try{tray.Notify(msg);}catch(System.ComponentModel.Win32Exception){}}
+  if(notify&&tray!=null){try{tray.Notify(L(msg));}catch(System.ComponentModel.Win32Exception){}}
  }
  void RefreshTray(){
   RefreshMeter();
@@ -80,7 +84,7 @@ internal partial class MainWindow{
   loss=sample!=null&&sample.Probe&&double.IsNaN(sample.Ping)?loss+1:0;
   if((slow!=3&&loss!=3)||(at-lastWarning).TotalMinutes<5)return null;
   lastWarning=at;
-  return slow==3?"Пинг до роутера выше "+threshold+" мс три замера подряд.":"Роутер не ответил три раза подряд. Если сайты тоже недоступны, проверь Wi-Fi или кабель.";
+  return slow==3?L("Пинг до роутера выше ")+threshold+L(" мс три замера подряд."):"Роутер не ответил три раза подряд. Если сайты тоже недоступны, проверь Wi-Fi или кабель.";
  }
  string Firewall(){
   object policy=null;
@@ -110,11 +114,11 @@ internal partial class MainWindow{
     var target=response.Headers["Location"];
     Version latest;
     if(target!=null&&Version.TryParse(target.Substring(target.LastIndexOf('/')+1).TrimStart('v'),out latest)){
-     return IsNewerRelease(latest)?"Доступна версия "+latest+"   ·   Открой релизы":"Новых версий нет   ·   GitHub "+latest;
+     return IsNewerRelease(latest)?L("Доступна версия ")+latest+L("   ·   Открой релизы"):L("Новых версий нет   ·   GitHub ")+latest;
     }
    }
   }catch(WebException){}catch(System.IO.IOException){}
-  return update?"Версию проверить не удалось. Открой релизы.":"HTTPS  ·  Нет ответа от example.org. Попробуй позже.";
+  return update?L("Версию проверить не удалось. Открой релизы."):"HTTPS  ·  Нет ответа от example.org. Попробуй позже.";
  }
  void Tools(){
   StackPanel p;var w=Popup("Проверить доступ к сайту",out p);

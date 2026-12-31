@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -65,7 +65,7 @@ internal partial class MainWindow {
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
     Btn("Подключение",()=>{labTab=3;Draw();},labTab==3)));
-  bar.Margin=M(5,14);body.Children.Add(bar);
+  if(page!=4){bar.Margin=M(5,14);body.Children.Add(bar);}
   if(labTab==4){ProTools();return;}
   if(labTab==3){Guard();return;}
   var p=Stack();
@@ -94,7 +94,7 @@ internal partial class MainWindow {
    string report="Pinglo / Последние 5 минут или меньше"+Environment.NewLine+Result(values)+Environment.NewLine+Detail(values);
    if(labTab==0){
     var incidents=ConnectionIncident.Find(incidentPoints);
-    p.Children.Add(Between(T("Сбои за последние 5 минут",18,fg,true),T("Сбоев: "+incidents.Count,13,sub)));
+    p.Children.Add(Between(T("Сбои за последние 5 минут",18,fg,true),T(L("Сбоев: ")+incidents.Count,13,sub)));
     bool hasRecentProbes=incidentPoints.Count>0&&incidentPoints.Any(point=>point.Probe&&point.At>=incidentPoints.Last().At.AddMinutes(-5));
     if(incidents.Count==0)p.Children.Add(Desc(hasRecentProbes?
      "Сбоев не было. Здесь появятся скачки пинга и пропуски ответов роутера.":"Жду замеров. Сбои появятся здесь."));

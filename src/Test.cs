@@ -83,6 +83,10 @@ internal partial class MainWindow{
   }return 0;
  }
  int SelfTest(){
+  if(Locale.Resolve("system","ru")!="ru"||Locale.Resolve("system","fr")!="en"||Locale.Resolve("en","ru")!="en")return 27;
+  Locale.Choice="en";
+  if(L("Главная")!="Home"||L("Закрепить")!="Pin")return 28;
+  Locale.Choice="ru";
   previewOnly=true;
   if(!MatchesFlow("TCP  192.0.2.18:123 → 192.0.2.4:443","192.0.2.18 443","TCP")||MatchesFlow("UDP  192.0.2.1","192","TCP"))return 97;
   if(!CaptureSession.Failure(new System.ComponentModel.Win32Exception(1223)).Contains("отменён"))return 98;
@@ -133,7 +137,8 @@ internal partial class MainWindow{
   slowWave.Move(1);
   if(marker.X>0)return 19;
   if(!TestIncidents())return 24;
-  if(!IsNewerRelease(new Version("2.14.1"))||IsNewerRelease(new Version("2.14.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!TestRecovery())return 29;
+  if(!IsNewerRelease(new Version("2.15.1"))||IsNewerRelease(new Version("2.15.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
@@ -252,6 +257,23 @@ internal partial class MainWindow{
      SampleWarning(missed,at.AddSeconds(364))!=null||SampleWarning(missed,at.AddSeconds(368))!=null)return false;
   warning=SampleWarning(missed,at.AddSeconds(372));
   return warning!=null&&warning.Contains("не ответил");
+ }
+ bool TestRecovery(){
+  var prior=now;
+  var at=new DateTime(2026,1,1,10,0,0);
+  now=null;
+  var bad=new Sample{Id="test-recovery",At=at,Probe=true,Ping=double.NaN};
+  RecordRecovery(bad);now=bad;
+  for(int i=1;i<=3;i++){
+   var good=new Sample{Id=bad.Id,At=at.AddSeconds(i*4),Probe=true,Ping=9};
+   RecordRecovery(good);now=good;
+   if(i<3&&recoveredAt!=DateTime.MinValue)return false;
+  }
+  bool result=recoveredAt==now.At&&log[0].Item2=="Связь с роутером восстановилась";
+  RecordRecovery(new Sample{Id="other",At=at.AddSeconds(16),Probe=true,Ping=8});
+  result=result&&recoveredAt==DateTime.MinValue;
+  now=prior;
+  return result;
  }
  bool TestIncidents(){
   var at=new DateTime(2026,1,1,15,37,0);

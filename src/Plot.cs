@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
@@ -24,7 +24,7 @@ internal class Plot:FrameworkElement {
   this.a=a;this.b=b;first=BrushOf(one);second=BrushOf(two);muted=BrushOf(sub);grid=BrushOf(edge);
   if(b!=null){
    Focusable=true;
-   System.Windows.Automation.AutomationProperties.SetName(this,"График. Стрелки перемещают маркер, Escape сбрасывает.");
+   System.Windows.Automation.AutomationProperties.SetName(this,Locale.Get("График. Стрелки перемещают маркер, Escape сбрасывает."));
    MouseLeftButtonDown+=(o,e)=>{Focus();e.Handled=true;};
    KeyDown+=(o,e)=>{
     if(a.Length==0)return;
@@ -68,7 +68,7 @@ internal class Plot:FrameworkElement {
    int count=Math.Min(a.Length-1,4);
    for(int j=0;j<=count&&count>0;j++){int k=(int)Math.Round(j*(a.Length-1.0)/count);Text(dc,Times[k].ToString("HH:mm:ss"),left-36+width*k/(a.Length-1),top+h+9);}
    if(count==0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
-   if(vals.Count==0)Text(dc,PingMode?"Роутер не ответил":"Пока нет данных",left+12,top+h*.35);
+   if(vals.Count==0)Text(dc,Locale.Get(PingMode?"Роутер не ответил":"Пока нет данных"),left+12,top+h*.35);
   }
   foreach(var series in full?new[]{a,b}:new[]{a}){
    var ink=(SolidColorBrush)(series==a?first:second);
@@ -98,7 +98,7 @@ internal class Plot:FrameworkElement {
    dc.DrawLine(new Pen(first,1),new Point(x,0),new Point(x,top+h));
    dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
    if(!double.IsNaN(a[i]))dc.DrawEllipse(first,new Pen(Brushes.White,1),new Point(x,top+h*(1-a[i]/max)),3.6,3.6);
-   if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?"нет ответа":F(a[i])+" мс"):"↓"+F(a[i])+"  ↑"+F(b[i]));
+   if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?Locale.Get("нет ответа"):F(a[i])+" "+Locale.Ms):"↓"+F(a[i])+"  ↑"+F(b[i]));
   }
  }
 }

@@ -63,7 +63,7 @@ internal partial class MainWindow {
  UIElement Header(){
   var logo=Mark();
   var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
-  var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("Карта",()=>Navigate(3),page==3||page==1),Btn("История",()=>Navigate(4),page==4||page==2));
+  var left=Line(logo,name,Btn("Главная",()=>Navigate(0),page==0),Btn("История",()=>OpenHistory(0),page==4||page==2));
   var controls=Line(IconBtn("search","Быстрые действия · Ctrl + K",Commands),
    IconBtn("widget","Мини-виджет",ToggleMini),
    Btn("Инструменты",()=>{labTab=4;Navigate(5);},page==5,"Проверить устройство, трафик и защиту"),IconBtn("settings","Настройки",More));
@@ -81,14 +81,14 @@ internal partial class MainWindow {
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(page==5&&(labTab==2||labTab==3)?"СНИМОК":now==null?"":(paused?"Ⅱ   ПАУЗА    ":"●   СЕЙЧАС    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  var clock=T(page==5&&(labTab==2||labTab==3)?L("СНИМОК"):now==null?"":(paused?"Ⅱ   "+L("ПАУЗА")+"    ":"●   "+L("СЕЙЧАС")+"    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
   if(UseGlass&&(page==0||page==2||page==6||page==7)&&now!=null){
    signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
-   signal.ToolTip="ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.";
+   signal.ToolTip=L("ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.");
    var left=Line(T(now.Wifi?"Wi-Fi":"Ethernet",14,purple,true),T("   ПК",12,sub));
    var right=Line(T("Роутер     ",12,sub),clock);
    signal.Margin=new Thickness(16,3,16,3);

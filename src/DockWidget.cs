@@ -69,7 +69,7 @@ internal partial class MainWindow {
   var warn=DateTime.Now<warningUntil;
   var unavailable=s==null||double.IsNaN(s.Ping);
   var label=warn?"!":paused?"Ⅱ":unavailable?"–":s.Ping>=100?"99+":s.Ping.ToString("0");
-  var tip=warn?warningText:paused?"Пауза":s==null?"Нет сети":F(s.Ping)+" мс · ↓ "+F(s.Down)+" ↑ "+F(s.Up)+" Мбит/с";
+  var tip=warn?L(warningText):paused?L("Пауза"):s==null?L("Нет сети"):F(s.Ping)+" "+Locale.Ms+" · ↓ "+F(s.Down)+" ↑ "+F(s.Up)+" "+Locale.Mbps;
   tray.Update(label,warn||(!paused&&!unavailable&&s.Ping>widgetOptions.AlertThreshold),"Pinglo · "+tip);
  }
  void DockCommand(){

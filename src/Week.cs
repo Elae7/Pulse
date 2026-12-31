@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ internal partial class MainWindow{
  class Hour{
   public int Tests,Replies,Peak,Changes;
   public long Sum;
-  public string Delay{get{return Replies==0?"—":Math.Round(Sum/(double)Replies)+" мс";}}
+  public string Delay{get{return Replies==0?"—":Math.Round(Sum/(double)Replies)+" "+Locale.Ms;}}
  }
  readonly Dictionary<long,Hour> hours=new Dictionary<long,Hour>();
  string weekPath{get{return Path.Combine(Path.GetDirectoryName(config),"week-v2.dat");}}
@@ -53,7 +53,7 @@ internal partial class MainWindow{
   if(Math.Abs((DateTime.UtcNow-flushed).TotalSeconds)>=60)SaveWeek();
  }
  void Week(){
-  var p=Stack(Between(T("Последние 7 дней",18,fg,true),Btn("События сеанса  →",()=>Navigate(2))));
+  var p=Stack(Between(T("Последние 7 дней",18,fg,true),Btn("События сеанса  →",()=>OpenHistory(1))));
   p.Children.Add(Desc("Ответы шлюза на этом ПК по часам, для всех подключений. Наведите мышь на час для подробностей."));
   var legend=Line(T("■  До 100 мс      ",12,green),T("■  Пик > 100 мс      ",12,amber),T("■  Пропуск ответа или разрыв     ",12,"#F16C82"),T("□  Нет замеров",12,sub));legend.Margin=M(0,16);p.Children.Add(legend);
   var axis=new UniformGrid{Columns=24};
@@ -63,19 +63,19 @@ internal partial class MainWindow{
    var day=DateTime.Today.AddDays(-i);var tiles=new UniformGrid{Columns=24};long sum=0;int replies=0;
    for(int j=0;j<24;j++){
     Hour h;hours.TryGetValue(HourKey(day.AddHours(j)),out h);
-    string color=edge,tip="Нет данных";
+    string color=edge,tip=L("Нет данных");
     if(h!=null&&(h.Tests>0||h.Changes>0)){
      sum+=h.Sum;replies+=h.Replies;
      color=h.Tests>h.Replies||h.Changes>0?"#F16C82":h.Peak>100?amber:green;
-     tip="Среднее: "+h.Delay+"\nБез ответа: "+(h.Tests-h.Replies)+" из "+h.Tests+"\nРазрывы: "+h.Changes;
+     tip=L("Среднее: ")+h.Delay+"\n"+L("Без ответа: ")+(h.Tests-h.Replies)+" "+L("из")+" "+h.Tests+"\n"+L("Разрывы: ")+h.Changes;
     }
     tiles.Children.Add(new Border{Margin=new Thickness(2),Height=29,CornerRadius=new CornerRadius(5),Background=B(color),ToolTip=day.ToString("dd.MM")+"   "+j.ToString("00")+":00\n"+tip});
    }
-   var g=Columns(new[]{1.0,7,1},T(i==0?"Сегодня":day.ToString("dd.MM"),13,fg,true),tiles,T(replies>0?"  "+Math.Round(sum/(double)replies)+" мс":"  —",13,sub));g.Margin=M(3,3);p.Children.Add(g);
+   var g=Columns(new[]{1.0,7,1},T(i==0?"Сегодня":day.ToString("dd.MM"),13,fg,true),tiles,T(replies>0?"  "+Math.Round(sum/(double)replies)+" "+Locale.Ms:"  —",13,sub));g.Margin=M(3,3);p.Children.Add(g);
   }
   p.Children.Add(Desc(weekError?"Не удалось сохранить историю на диске.":"Пустые часы означают отсутствие данных. Пропущенный ответ ICMP сам по себе не доказывает сбой интернета."));
   p.Children.Add(Between(T("Только локальные итоги без IP и MAC",12,sub),Btn("Очистить историю",()=>{
-   if(MessageBox.Show(this,"Удалить сводку за семь дней?","Pinglo",MessageBoxButton.YesNo)==MessageBoxResult.Yes){hours.Clear();SaveWeek();Draw();}
+   if(MessageBox.Show(this,L("Удалить сводку за семь дней?"),"Pinglo",MessageBoxButton.YesNo)==MessageBoxResult.Yes){hours.Clear();SaveWeek();Draw();}
   })));
   body.Children.Add(PanelBox(p,23));
  }

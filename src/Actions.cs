@@ -56,7 +56,7 @@ internal partial class MainWindow {
  }
  Window Popup(string title,out StackPanel p){
   p=Stack(T(title,21,fg,true));p.Margin=new Thickness(23);
-  var w=new Window{Title="Pinglo",Owner=this,Width=480,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Content=p,Background=B(card),FontFamily=FontFamily,ShowInTaskbar=false};
+  var w=new Window{Title="Pinglo",Owner=this,Width=480,MaxHeight=SystemParameters.WorkArea.Height*.88,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Content=new ScrollViewer{Content=p,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=B(card),FontFamily=FontFamily,ShowInTaskbar=false};
   w.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)w.Close();};return w;
  }
  TextBlock Desc(string value){

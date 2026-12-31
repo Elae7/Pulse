@@ -91,11 +91,11 @@ internal partial class MainWindow {
  static string IncidentDuration(ConnectionIncident incident){
   int seconds=(int)Math.Round((incident.End-incident.Start).TotalSeconds);
   if(seconds==0)return "1 замер";
-  return seconds<60?seconds+" с":seconds/60+" мин "+seconds%60+" с";
+  return seconds<60?seconds+" "+(Locale.English?"s":"с"):seconds/60+" "+L("мин")+" "+seconds%60+" "+(Locale.English?"s":"с");
  }
 
  static string IncidentPeak(ConnectionIncident incident){
-  return double.IsNaN(incident.Peak)?"Нет ответа":F(incident.Peak)+" мс";
+  return double.IsNaN(incident.Peak)?"Нет ответа":F(incident.Peak)+" "+Locale.Ms;
  }
 
  static string IncidentWifi(ConnectionIncident incident){

@@ -13,7 +13,7 @@ internal partial class MainWindow {
   b.Padding=new Thickness(9,7,9,7);
   var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Stroke=B(kind=="search"?purple:kind=="theme"?blue:kind=="report"?green:fg),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=18,Height=18,Stretch=Stretch.Uniform};
   b.Content=path;
-  System.Windows.Automation.AutomationProperties.SetName(b,label);
+  System.Windows.Automation.AutomationProperties.SetName(b,L(label));
   return b;
  }
  void FadeIn(UIElement element){
@@ -37,6 +37,8 @@ internal partial class MainWindow {
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
+  AddLanguagePicker(w,p);
+  p.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
   p.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
   p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
@@ -54,14 +56,14 @@ internal partial class MainWindow {
  }
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
-  p.Children.Add(Desc("Версия "+ReleaseVersion+"   ·   Портативное приложение"));
-  p.Children.Add(Desc("Автор проекта · Elae7\nРазработано с помощью ИИ."));
+  p.Children.Add(Desc(L("Версия ")+ReleaseVersion+L("   ·   Портативное приложение")));
+  p.Children.Add(Desc(Locale.English?"Created by Elae7\nDeveloped with AI assistance.":"Автор проекта · Elae7\nРазработано с помощью ИИ."));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.");
   p.Children.Add(Desc("История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");
   Button check=null;
   check=Btn("Проверить обновления",async ()=>{
-   check.IsEnabled=false;status.Text="Проверяю GitHub…";
+   check.IsEnabled=false;status.Text=L("Проверяю GitHub…");
    status.Text=await System.Threading.Tasks.Task.Run(()=>WebCheck(true));check.IsEnabled=true;
   },true);
   p.Children.Add(Line(check,Btn("Релизы ↗",()=>{

@@ -1,0 +1,301 @@
+Главная	Home
+История	History
+Инструменты	Tools
+Настройки	Settings
+Карта	Map
+Системный	System
+Язык	Language
+Сбои	Disruptions
+События	Events
+За неделю	This week
+Пинг	Latency
+Загрузка	Download
+Отдача	Upload
+Сигнал Wi-Fi	Wi-Fi signal
+Линия Ethernet	Ethernet link
+мин	min
+из	of
+Роутер	Router
+ПК	PC
+ПАУЗА	PAUSED
+СЕЙЧАС	LIVE
+СНИМОК	SNAPSHOT
+Максимум	Maximum
+Минимум	Minimum
+В среднем	Average
+Без ответа	No reply
+Замеров	Readings
+К минимуму	Show minimum
+К пику	Show peak
+Детали	Details
+Программы	Apps
+Подключение	Connection
+Проверить связь  ↗	Connection checks ↗
+Проверить доступ к сайту	Check a website
+↓↑ Трафик	↓↑ Traffic
+↑ Отдача	↑ Upload
+↓ Загрузка	↓ Download
+Выбрано	Selected
+Диагностика сети	Smart Diagnostics
+Высокая задержка	High latency
+Задержка снизилась	Latency fell
+Роутер снова отвечает	Router is responding again
+Шлюз снова отвечает	Router is responding again
+Нет ответа от шлюза	No router reply
+Сигнал ослаб	Wi-Fi signal weakened
+Новая запись	New device entry
+Сеть подключена	Network connected
+Подключение восстановлено	Connection restored
+Связь потеряна	Connection lost
+Нет данных сетевого адаптера	No adapter data
+Сетевое подключение восстановлено.	Network connection restored.
+Нет активного сетевого подключения.	No active network connection.
+Ещё не проверяли	Waiting for a check
+Собираю замеры…	Collecting readings…
+Подключение не найдено	No connection found
+Замеры недоступны	Readings unavailable
+Пинг до роутера недоступен	Router latency unavailable
+Слабый сигнал Wi-Fi	Weak Wi-Fi signal
+Wi-Fi мог замедлить связь	Weak Wi-Fi may be slowing the connection
+Роутер пропускал ответы	The router missed replies
+Роутер отвечал медленно	The router responded slowly
+До роутера без сбоев	Connection to the router looks stable
+Связь с роутером восстановилась	Router connection recovered
+Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.	Three router replies are back in range. Open the disruption to see the chart.
+Проверить интернет	Check internet access
+Проверяю сайт…	Checking website…
+Запрашивает адрес и HTTPS-ответ example.org	Checks DNS and HTTPS for example.org
+DNS не вернул адрес example.org. Возможна проблема с DNS или доступом к нему.	DNS did not resolve example.org. DNS or the path to the resolver may be unavailable.
+DNS нашёл адрес, но HTTPS не ответил. Возможна проблема на пути к сайту.	DNS resolved the address, but HTTPS did not respond. There may be a problem reaching the site.
+Сайт example.org ответил по HTTPS за	example.org responded over HTTPS in
+Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.	Windows found no suitable connection. Check your Wi-Fi or cable.
+Windows не вернула данные адаптера. Pinglo повторит замер.	Windows could not read the adapter. Pinglo will try again.
+Pinglo проверяет ответ частного IPv4-шлюза. Можно отдельно проверить ответ сайта.	Pinglo measures replies from a private IPv4 gateway. You can check a website separately.
+Сигнал за последние замеры был слабым. Сравни его ближе к роутеру.	Recent Wi-Fi readings were weak. Compare the signal closer to the router.
+Слабый сигнал совпал со скачком или пропуском ответа. Повтори замер ближе к роутеру.	Weak Wi-Fi coincided with a spike or missed reply. Take another reading closer to the router.
+Роутер мог пропустить или фильтровать пинг. Если сайты тоже не открываются, проверь Wi-Fi или кабель.	The router may have missed or filtered ping replies. If websites also fail, check Wi-Fi or the cable.
+Задержка выросла уже на пути до роутера. При повторении сравни с подключением по кабелю.	Latency rose on the way to the router. If it happens again, compare it with a wired connection.
+Недавние ответы роутера в норме. Если тормозит конкретный сайт или игра, задержка может быть дальше.	Recent router replies look normal. If one site or game is slow, the delay may be farther away.
+Для оценки нужны несколько замеров. Они появятся автоматически.	Pinglo will collect a few readings automatically.
+Замеры на паузе	Readings paused
+Возобнови замеры через настройки, чтобы увидеть текущее состояние.	Resume readings in Settings to see the current connection.
+Открыть карточки сбоев	Open disruption history
+Нажми на показатель, чтобы открыть его график. Значок у часов показывает пинг, даже когда окно свёрнуто.	Choose a metric to see its chart. The tray icon shows latency while the window is minimized.
+Понятно	Got it
+Нажми ↻ для загрузки	Click ↻ to load usage
+Чем меньше задержка, тем быстрее отвечает роутер.	Lower latency means a quicker reply from the router.
+Сколько данных получает ПК.	How much data your PC receives.
+Сколько данных отправляет ПК.	How much data your PC sends.
+Чем выше процент, тем сильнее сигнал.	A higher percentage means a stronger signal.
+Скорость соединения по кабелю.	The speed of the wired link.
+Лента	Feed
+Трафик	Traffic
+Связь	Link
+Стекло	Glass
+Сеть	LAN
+Виджет Pinglo	Pinglo widget
+Мини-виджет	Mini widget
+Прозрачность, положение и уведомления	Opacity, position and notifications
+Закрыть виджет	Close widget
+Закрепить	Pin
+●  Закреплён	● Pinned
+Открепить	Unpin
+Сворачивать после ухода мыши	Collapse when the pointer leaves
+Оставить окно раскрытым	Keep the widget open
+Снять закрепление поверх окон	Stop keeping the widget on top
+Держать виджет поверх окон	Keep the widget on top
+Открепи виджет в меню •••, чтобы переместить	Detach the widget from the menu to move it
+Перетащи, чтобы переместить виджет	Drag to move the widget
+Переключить пинг и трафик	Switch between latency and traffic
+Нажми для смены графика · Порог:	Switch chart · Alert threshold:
+. Переключить график	. Switch chart
+Пауза	Paused
+Нет сети	Offline
+Нет данных	No data
+Непрозрачность	Opacity
+Непрозрачность виджета	Widget opacity
+Видимость  ·	Opacity  ·
+Показывать уведомления Windows	Show Windows notifications
+Порог уведомлений о пинге	Latency alert threshold
+мс	ms
+Пинг до роутера выше	Router latency above
+мс три замера подряд.	ms for three consecutive readings.
+Роутер не ответил три раза подряд. Если сайты тоже недоступны, проверь Wi-Fi или кабель.	The router missed three replies. If websites also fail, check Wi-Fi or the cable.
+Настройки виджета	Widget settings
+Порог уведомлений	Alert threshold
+Введи целое число от 1 до 1000 мс.	Enter a whole number between 1 and 1000 ms.
+Pinglo предупредит, если пинг до роутера выше порога три замера подряд. Порог действует и в режиме «Трафик».	Pinglo alerts you after three readings above the threshold, even in Traffic view.
+При наведении виджет становится непрозрачным. 100 % отключает эффект.	The widget becomes opaque on hover. Set it to 100% to keep it opaque.
+Вернуть к часам	Return to the tray
+Встроить в трей	Dock to the tray
+Отделить виджет	Detach widget
+Отделить от панели задач	Detach from the tray
+Переключить между панелью задач и свободным положением	Switch between the tray and a floating widget
+Сохранить	Save
+Отмена	Cancel
+Все ↗	All ↗
+Открыть раздел в Pinglo	Open in Pinglo
+Сортировка по загрузке или отдаче	Sort by download or upload
+Обновить данные Windows	Refresh Windows usage
+ЛЕНТА / ПАУЗА	FEED / PAUSED
+ЛЕНТА /	FEED /
+ЗАГРУЗКА…	LOADING…
+ТОП / 24 Ч	TOP / 24 H
+СВЯЗЬ	LINK
+ВИДИМОСТЬ	OPACITY
+Пока нет событий	No events yet
+Среднее	Average
+Отключить прозрачность	Make opaque
+Уведи курсор, чтобы увидеть эффект.	Move the pointer away to see the effect.
+Развернуть LAN	Expand devices
+Быстрые действия · Ctrl + K	Quick actions · Ctrl + K
+Быстрые действия   ·   Ctrl + K	Quick actions   ·   Ctrl + K
+Продолжить замеры	Resume readings
+Пауза замеров	Pause readings
+Тёмная тема	Dark mode
+Светлая тема	Light mode
+Оформление · включить Liquid Glass	Appearance · switch to Liquid Glass
+Оформление · включить Graphite	Appearance · switch to Graphite
+Анимация · по настройкам Windows	Motion · follow Windows
+Анимация · уменьшить движение	Motion · reduce motion
+Выключить зимнее оформление	Turn off winter styling
+Включить зимнее оформление	Turn on winter styling
+Контроль сети	Network changes
+Виджет и уведомления	Widget and notifications
+Сохранить отчёт	Save report
+Моё подключение	My connection
+О приложении	About Pinglo
+О Pinglo	About Pinglo
+Проверить обновления	Check for updates
+Проверяю GitHub…	Checking GitHub…
+Релизы ↗	Releases ↗
+Доступна версия	Update available:
+·   Открой релизы	·   Open releases
+Новых версий нет   ·   GitHub	Up to date   ·   GitHub
+Версию проверить не удалось. Открой релизы.	Could not check the version. Open Releases.
+Открыть Pinglo	Open Pinglo
+Pro · Инструменты	Tools
+Устройства в сети	Network devices
+Виджет	Widget
+Уведомления	Notifications
+Выйти	Quit
+Сбои за последние 5 минут	Disruptions in the last five minutes
+Сбоев:	Disruptions:
+Сбоев не было. Здесь появятся скачки пинга и пропуски ответов роутера.	No disruptions recorded. Latency spikes and missed router replies will appear here.
+Жду замеров. Сбои появятся здесь.	Waiting for readings. Disruptions will appear here.
+Нажми на карточку, чтобы увидеть этот момент на графике.	Open an entry to see that moment on the chart.
+Длительность примерная: Pinglo проверяет связь каждые 4 секунды.	Duration is approximate. Pinglo takes a reading every four seconds.
+Сбой связи	Connection disruption
+Сбой продолжается	Disruption ongoing
+На последнем замере	At the last reading
+Начало	Started
+Длительность	Duration
+Пик пинга	Peak latency
+Мин. Wi-Fi	Lowest Wi-Fi
+Открыть на графике ↗	Open chart ↗
+График сбоя	Disruption chart
+← К карточкам	← Back to disruptions
+До роутера · мс	To router · ms
+Цветом выделен сбой. Маркер можно двигать мышью или стрелками.	The shaded area shows the disruption. Move the marker with the pointer or arrow keys.
+Кабель	Ethernet
+Нет ответа	No reply
+нет ответа	no reply
+1 замер	1 reading
+События сеанса	Session events
+Событий пока нет.	No events yet.
+Последние 7 дней	Last seven days
+События сеанса  →	Session events →
+День	Day
+Сегодня	Today
+Разрывы:	Disconnects:
+Очистить историю	Clear history
+Только локальные итоги без IP и MAC	Local totals only, without IP or MAC addresses
+Не удалось сохранить историю на диске.	Unable to save history.
+Открыть график ·	Open chart ·
+Показать на графике	Show on chart
+Проверить устройство, трафик и защиту	Device, traffic and protection tools
+Версия	Version
+·   Портативное приложение	·   Portable app
+Проверка версии на GitHub запускается вручную.	Check GitHub manually for updates.
+Pinglo для Windows	Pinglo for Windows
+История за семь дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке.	Seven days of history stay on this PC. External IP, DNS, HTTPS and update checks run when requested.
+Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.	See network events, traffic use and connection changes.
+Проверить устройство	Check a device
+Разобрать трафик	Inspect traffic
+Посмотреть трафик	Inspect traffic
+Защита	Protection
+До и после	Before and after
+Порты ПК	Local ports
+Радар, подключения и защита ПК	Devices, connections and protection
+Порты своего устройства	Ports on your device
+Сеть из кэша Windows	Devices remembered by Windows
+Обновить	Refresh
+Устройства	Devices
+Новые	New
+Без имени	Unnamed
+В кэше	Cached
+Адаптер	Adapter
+Отвечает	Responding
+Этот компьютер	This PC
+Быстрые действия	Quick actions
+Найти действие	Find an action
+Проверяю…	Checking…
+Брандмауэр Windows	Windows Firewall
+Включён	On
+Ответы шлюза на этом ПК по часам, для всех подключений. Наведите мышь на час для подробностей.	Hourly router replies from this PC, across all connections. Hover over an hour for details.
+Пустые часы означают отсутствие данных. Пропущенный ответ ICMP сам по себе не доказывает сбой интернета.	Blank hours have no readings. A missed ping reply alone does not establish that the internet was down.
+■  До 100 мс	■  Up to 100 ms
+■  Пик > 100 мс	■  Peak > 100 ms
+■  Пропуск ответа или разрыв	■  Missed reply or disconnect
+□  Нет замеров	□  No readings
+Pinglo уже запущен. Нажмите правой кнопкой на значок у часов и выберите «Открыть Pinglo».	Pinglo is already running. Right-click its tray icon and choose Open Pinglo.
+Наведи на число у часов. Если значок скрыт, перетащи его из меню ↑.	Hover over the number by the clock. If the icon is hidden, drag it out of the ↑ menu.
+ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.	PC ↔ router. Higher latency widens and slows the pulse.
+Показать только новые записи с начала сеанса	Show only new entries from this session
+Свернуть в одну строку	Collapse to one line
+Предыдущие записи	Previous entries
+Следующие записи	Next entries
+Открыть список устройств	Open the device list
+Впервые ↓	First seen ↓
+НЕТ СЕТИ	OFFLINE
+КЭШ	CACHE
+Все записи	All entries
+Новые  +	New  +
+Записи Windows без ПК и шлюза. Наличие записи не означает, что устройство онлайн.	Devices remembered by Windows, excluding this PC and its router. An entry can outlive the connection.
+Жду подключения…	Waiting for a connection…
+Новых записей в кэше нет.	No new entries in the cache.
+В кэше Windows пока нет других записей.	Windows has no other remembered devices yet.
+Впервые в этом сеансе:	First seen this session:
+Последние события	Recent events
+Трафик программ за сутки	App usage over 24 hours
+Изменения подключения и VPN	Connection and VPN changes
+Устройства из памяти Windows	Devices remembered by Windows
+Читаю данные Windows…	Reading Windows data…
+Windows не вернула данные адаптера. Повторю автоматически.	Windows could not read the adapter. Retrying automatically.
+Изменения доступны только в текущем сеансе.	Changes only apply to this session.
+Загрузка и отдача на одном графике	Show download and upload on one chart
+↑ Отдача · Мбит/с	↑ Upload · Mbps
+до роутера	to the router
+Контроль	Monitor
+График. Стрелки перемещают маркер, Escape сбрасывает.	Chart. Use arrow keys to move the marker. Press Escape to reset.
+Роутер не ответил	No reply from the router
+Пока нет данных	Waiting for data
+Удалить сводку за семь дней?	Delete the seven-day history?
+Среднее:	Average:
+Без ответа:	No reply:
+Скриншот примера	Example readings
+Скачок отдачи	Upload spike
+Смена MAC шлюза	Router MAC changed
+Проверь роутер. Это может быть штатная замена.	Check your router. A legitimate change is possible.
+DNS изменён	DNS changed
+Проверь настройки подключения	Check your connection settings
+Другая точка Wi-Fi	Wi-Fi access point changed
+Изменились BSSID или защита. Возможен роуминг.	The access point or security changed. Your device may have roamed.
+Canary завершён	Canary stopped
+Новая запись LAN	New device cache entry
+Кэш Windows обновлён	Windows device cache updated
+Уведомления включены	Notifications on
+Уведомления выключены	Notifications off
+DNS не вернул адрес example.org.	DNS did not resolve example.org.
+Значок Windows недоступен. Попробуй перезапустить Pinglo.	The Windows tray icon is unavailable. Try restarting Pinglo.
+Проверка сайта недоступна. Попробуй ещё раз.	Website check unavailable. Try again.

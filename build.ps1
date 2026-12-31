@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $fw=Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319'
 if(!(Test-Path "$fw\csc.exe")){$fw=Join-Path $env:windir 'Microsoft.NET\Framework\v4.0.30319'}
@@ -34,6 +34,6 @@ $icon.Dispose()
 $g.Dispose()
 $b.Dispose()
 $refs=@('WindowsBase','PresentationCore','PresentationFramework')|ForEach-Object {"/r:$fw\WPF\$_.dll"}
-& "$fw\csc.exe" /nologo /resource:src/vendors.gz,vendors.gz /target:winexe /platform:anycpu /optimize+ /win32icon:dist\Pulse.ico /win32manifest:src\app.manifest /out:dist\Pinglo.exe /r:System.Xaml.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:Microsoft.CSharp.dll @refs src\*.cs
+& "$fw\csc.exe" /nologo /resource:src/vendors.gz,vendors.gz /resource:src/english.tsv,pinglo.en /target:winexe /platform:anycpu /optimize+ /win32icon:dist\Pulse.ico /win32manifest:src\app.manifest /out:dist\Pinglo.exe /r:System.Xaml.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:Microsoft.CSharp.dll @refs src\*.cs
 if($LASTEXITCODE){throw 'Compilation failed'}
 Get-FileHash dist\Pinglo.exe|Format-List Hash,Path
