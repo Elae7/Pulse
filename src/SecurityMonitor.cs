@@ -35,7 +35,7 @@ internal partial class MainWindow{
  async void FastMeter(){
   CanaryTick();CheckTunnel();
   var captured=now;
-  if(measuring||paused||captured==null||captured.Nic==null)return;
+  if(measuring||paused||captured==null||captured.Nic==null){quick=null;return;}
   measuring=true;
   try{
    var sample=await Task.Run(()=>{var st=captured.Nic.GetIPStatistics();return new Sample{Id=captured.Id,Rx=st.BytesReceived,Tx=st.BytesSent};});
@@ -43,6 +43,7 @@ internal partial class MainWindow{
    sample.Rates(quick);
    if(quick!=null&&sample.Up>=10&&sample.Up>3*Math.Max(1,quick.Up)&&quick.Id==sample.Id){Chirp();Anomaly("Скачок отдачи",F(sample.Up)+" Мбит/с",false);}
    quick=sample;
+   if(IsVisible&&page==0)return;
    if(!double.IsNaN(sample.Down)&&!double.IsNaN(sample.Up)){
     now.Down=sample.Down;now.Up=sample.Up;
     RefreshMeter();

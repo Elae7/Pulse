@@ -92,7 +92,7 @@ internal partial class MainWindow {
   action.Padding=new Thickness(9,4,9,4);
   action.Tag="diagnosis-history";diagnosisHistory=action;
   var actions=Line();
-  action.Content=title;action.Padding=new Thickness(0);action.Margin=new Thickness(0);action.Background=System.Windows.Media.Brushes.Transparent;
+  action.HorizontalAlignment=HorizontalAlignment.Left;action.Content=title;action.Padding=new Thickness(0);action.Margin=new Thickness(0);action.Background=System.Windows.Media.Brushes.Transparent;
   var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":
    recovered?"Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.":DiagnosisAdvice(diagnosis));
   advice.Margin=M(2,1);
@@ -122,7 +122,7 @@ internal partial class MainWindow {
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
    content.Children.Add(PanelBox(Between(guide,close),8));
   }
-  content.Margin=M(14,3);
+  content.Margin=M(5,1);
   return content;
  }
  Button externalButton;

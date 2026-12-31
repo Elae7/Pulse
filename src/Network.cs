@@ -14,6 +14,7 @@ internal class Device {
  public Device(string ip,string mac,string name,string status,bool cached=false){Ip=ip;Mac=mac;Name=name;Status=status;Cached=cached;}
 }
 internal class Sample {
+ public long CounterTick;
  public DateTime At=DateTime.Now;
  public NetworkInterface Nic;
  public string AdapterId,Ssid,Bssid;
@@ -30,7 +31,7 @@ internal class Sample {
  }
  public void Rates(Sample old){
   if(old==null||old.Id!=Id)return;
-  double dt=(At-old.At).TotalSeconds;
+  double dt=CounterTick>0&&old.CounterTick>0?(CounterTick-old.CounterTick)/(double)System.Diagnostics.Stopwatch.Frequency:(At-old.At).TotalSeconds;
   if(dt<=0||dt>15)return;
   if(Rx>=old.Rx)Down=(Rx-old.Rx)*8e-6/dt;
   if(Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
@@ -100,7 +101,7 @@ internal static partial class Network {
   var chosen=candidates.OrderByDescending(c=>c.Item1.Id==preferred).ThenByDescending(c=>c.Item2==best).ThenByDescending(c=>c.Item1.NetworkInterfaceType==NetworkInterfaceType.Wireless80211).First();
   var a=chosen.Item1;var gateway=chosen.Item4;
   var s=new Sample{Nic=a,AdapterId=a.Id,Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
-  var stats=a.GetIPStatistics();s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
+  var stats=a.GetIPStatistics();s.CounterTick=System.Diagnostics.Stopwatch.GetTimestamp();s.At=DateTime.Now;s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
   s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
   s.PrivacyDns=string.Join(", ",a.GetIPProperties().DnsAddresses.Select(ip=>ip.ToString()));
   try{

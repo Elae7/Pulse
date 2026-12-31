@@ -11,7 +11,7 @@ nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(
 #console .tools {padding:8px 0 2px}
 :root[data-material=graphite] #console .plot svg path:last-child {stroke:var(--acc)}
 #console .status i {box-shadow:none}
-#chartChoice:not([hidden]) {inset-block-start:15%;height:7%}
+#chartChoice:not([hidden]) {inset-block-start:16%;height:12%}
 @media (max-width:460px) {
  nav {gap:7px}
  nav [data-material-toggle] {padding-inline:5px;font-size:11px}

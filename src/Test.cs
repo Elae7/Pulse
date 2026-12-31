@@ -48,7 +48,7 @@ internal partial class MainWindow{
     }
    }
    FrameworkElement el=(FrameworkElement)Content;
-   var size=new Size(page==0?(screen=="compact"?650:658):screen=="week"?658:960,page==0||screen=="week"?440:page==5?570:690);
+   var size=new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
    if(screen=="capture"){
     var demo=new PacketSummary{Packets=182,Bytes=147456};
     demo.Flows.Add("TCP  192.0.2.18:54120 → 198.51.100.8:443",new long[]{120,131072});
@@ -104,6 +104,9 @@ internal partial class MainWindow{
   }finally{System.Runtime.InteropServices.Marshal.FreeHGlobal(row);}
   var start=new Sample{At=DateTime.Now,Id="A",Rx=200,Tx=500};
   var next=new Sample{At=start.At.AddSeconds(4),Id="A",Rx=500200,Tx=10};
+  var timed=new Sample{Id="A",CounterTick=3*System.Diagnostics.Stopwatch.Frequency,Rx=500000,Tx=250000};
+  timed.Rates(new Sample{Id="A",CounterTick=System.Diagnostics.Stopwatch.Frequency});
+  if(timed.Down!=2||timed.Up!=1)return 101;
   next.Rates(start);
   if(next.Down!=1||!double.IsNaN(next.Up))return 11;
   var changed=new Sample{At=next.At.AddSeconds(4),Id="B",Rx=700200};
@@ -148,7 +151,7 @@ internal partial class MainWindow{
    new Sample{At=qualityAt.AddSeconds(16),Id="A",Probe=false}});
   if(quality.Attempts!=4||quality.MissedPercent!=25||quality.Jitter!=6||
    !double.IsNaN(LinkQuality.Measure(new Sample[0]).Jitter))return 30;
-  if(!IsNewerRelease(new Version("2.19.2"))||IsNewerRelease(new Version("2.19.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.20.1"))||IsNewerRelease(new Version("2.20.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});

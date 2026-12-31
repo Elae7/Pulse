@@ -60,6 +60,16 @@ internal partial class MainWindow {
   };
   return logo;
  }
+ Button FrameKey(string glyph,string label,Action action,bool close=false){
+  var key=Btn(glyph,action,false,label);
+  key.FontFamily=new FontFamily("Segoe MDL2 Assets");key.FontSize=12;
+  key.Width=32;key.Height=30;key.Padding=new Thickness(0);key.Margin=new Thickness(2,0,0,0);
+  key.Background=B(card);key.Foreground=B(sub);
+  key.MouseEnter+=delegate{key.Background=B(close?"#C33F50":tint);key.Foreground=B(close?"#FFFFFF":fg);};
+  key.MouseLeave+=delegate{key.Background=Brushes.Transparent;key.Foreground=B(sub);};
+  System.Windows.Automation.AutomationProperties.SetName(key,label);
+  return key;
+ }
  UIElement Header(){
   var logo=Mark();
   var name=T("Pinglo",22,fg,true);name.FontWeight=FontWeights.ExtraBold;name.Margin=new Thickness(9,0,16,0);
@@ -75,12 +85,18 @@ internal partial class MainWindow {
    add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
    items.PlacementTarget=menu;items.IsOpen=true;
   };
-  var controls=Line(appearance,menu);
+  bool max=WindowState==WindowState.Maximized;
+  var controls=Line(appearance,menu,
+   FrameKey("\uE921",Locale.English?"Minimize":"Свернуть",()=>WindowState=WindowState.Minimized),
+   FrameKey(max?"\uE923":"\uE922",Locale.English?(max?"Restore":"Maximize"):(max?"Восстановить":"Развернуть"),()=>WindowState=max?WindowState.Normal:WindowState.Maximized),
+   FrameKey("\uE8BB",Locale.English?"Exit Pinglo":"Закрыть Pinglo",Close,true));
+  foreach(UIElement item in left.Children)if(item!=name)System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(item,true);
+  System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
   var top=Between(left,controls);
   Action fit=()=>{
-   name.Visibility=top.ActualWidth<575?Visibility.Collapsed:Visibility.Visible;
+   name.Visibility=top.ActualWidth<540?Visibility.Collapsed:Visibility.Visible;
   };
-  top.SizeChanged+=delegate{fit();};top.Margin=M(0,10);DockPanel.SetDock(top,Dock.Top);return top;
+  top.SizeChanged+=delegate{fit();};top.Margin=M(0,6);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
   paused=!paused;Draw();

@@ -7,7 +7,7 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 ## Understand your connection
 
 - **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
-- **Latency chart.** Below the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
+- **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
 - **Smart Diagnostics.** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
 - **Check internet access.** Click to check DNS and HTTPS for example.org. A reply is evidence that this one site was reachable at the time. The button reports HTTPS response time separately from the router chart. Automatic readings stay local.
 - **History.** Disruptions shows recent episodes from the current session. Events shows connection changes.
@@ -18,7 +18,9 @@ Select **Pro → 7 or 30 days** for hourly summaries across all connections. Hov
 
 **↓ PDF** saves a one-page image-based report to **Documents → Pinglo** without IP, MAC or network names. Your Documents folder may sync with your cloud provider. CSV covers the current session only. Clearing history removes all 30 days of local summaries and leaves exported PDFs intact.
 
-The menu above the chart contains the time range, combined traffic view and connection details. Click the result below the chart to open recent disruptions.
+Home samples about once per second. Background router checks run about every four seconds. Hover to compare readings at the same time. Minimize to the tray or close to quit.
+
+The period menu above the chart contains the time range, combined traffic view and connection details. Click the result below the chart to open recent disruptions.
 
 ## Make it yours
 

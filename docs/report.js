@@ -95,7 +95,7 @@
     toggle.onclick = () => {
       view = (view+1)%3;
       const shot = toggle.querySelector('img');
-      shot.src = ['ping-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2190';
+      shot.src = ['ping-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2200';
       shot.alt = ['Pinglo dashboard','Pinglo widget','Pinglo Pro history'][view];
       toggle.querySelector('span').textContent = ['Show widget ↔','Show Pro ↔','Show dashboard ↔'][view];
     };

@@ -184,7 +184,7 @@ Pro · Инструменты	Tools
 Сбоев не было. Здесь появятся скачки пинга и пропуски ответов роутера.	No disruptions recorded. Latency spikes and missed router replies will appear here.
 Жду замеров. Сбои появятся здесь.	Waiting for readings. Disruptions will appear here.
 Нажми на карточку, чтобы увидеть этот момент на графике.	Open an entry to see that moment on the chart.
-Длительность примерная: Pinglo проверяет связь каждые 4 секунды.	Duration is approximate. Pinglo takes a reading every four seconds.
+Длительность зависит от интервала замеров.	Duration depends on the sampling interval.
 Сбой связи	Connection disruption
 Сбой продолжается	Disruption ongoing
 На последнем замере	At the last reading

@@ -8,6 +8,19 @@ namespace Pulse {
 internal class Plot:FrameworkElement {
  double[] a,b;Brush first,second,muted,grid;
  public DateTime[] Times;
+ double Fraction(int i){
+  if(Times!=null&&Times.Length>1&&Times[Times.Length-1]>Times[0])
+   return Math.Max(0,Math.Min(1,(Times[i]-Times[0]).TotalSeconds/(Times[Times.Length-1]-Times[0]).TotalSeconds));
+  return i/(double)Math.Max(1,a.Length-1);
+ }
+ int Nearest(double fraction){
+  int best=0;double distance=double.MaxValue;
+  for(int j=0;j<a.Length;j++){
+   double delta=Math.Abs(Fraction(j)-fraction);
+   if(delta<distance){best=j;distance=delta;}
+  }
+  return best;
+ }
  public DateTime? HighlightedStart,HighlightedEnd;
  public bool PingMode,UseSpectrum;
  public string Unit;
@@ -36,10 +49,10 @@ internal class Plot:FrameworkElement {
     InvalidateVisual();e.Handled=true;
    };
   }
-  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseLeave+=delegate{if(!IsKeyboardFocused){cursor=-1;InvalidateVisual();}};}
+  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseEnter+=delegate{InvalidateVisual();};MouseLeave+=delegate{if(!IsKeyboardFocused){cursor=-1;InvalidateVisual();}};}
   if(b!=null)MouseMove+=(o,e)=>{
    if(a.Length==0)return;
-   int i=Math.Max(0,Math.Min(a.Length-1,(int)Math.Round((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-53)*(a.Length-1))));
+   int i=Nearest((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-54));
    if(cursor!=i){cursor=i;InvalidateVisual();}
   };
  }
@@ -59,7 +72,7 @@ internal class Plot:FrameworkElement {
    if(HighlightedStart.HasValue&&HighlightedEnd.HasValue){
     int start=Array.IndexOf(Times,HighlightedStart.Value),end=Array.IndexOf(Times,HighlightedEnd.Value);
     if(start>=0&&end>=start){
-     double span=width/Math.Max(1,a.Length-1),x1=left+start*span,x2=left+end*span;
+     double x1=left+width*Fraction(start),x2=left+width*Fraction(end);
      if(x2-x1<8){x1=Math.Max(left,x1-4);x2=Math.Min(left+width,x2+8);}
      var ink=((SolidColorBrush)first).Color;
      dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(32,ink.R,ink.G,ink.B)),null,new Rect(x1,top,x2-x1,h));
@@ -67,7 +80,7 @@ internal class Plot:FrameworkElement {
    }
    for(int j=0;j<=4;j++){double y=top+h*(1-j/4.0);dc.DrawLine(new Pen(grid,1){DashStyle=DashStyles.Dash},new Point(left,y),new Point(left+width,y));Text(dc,F(max*j/4),0,y-7);}
    int count=Math.Min(a.Length-1,4);
-   for(int j=0;j<=count&&count>0;j++){int k=(int)Math.Round(j*(a.Length-1.0)/count);Text(dc,Times[k].ToString("HH:mm:ss"),left-36+width*k/(a.Length-1),top+h+9);}
+   for(int j=0;j<=count&&count>0;j++){double part=j/(double)count;var stamp=Times[0].AddTicks((long)((Times[a.Length-1]-Times[0]).Ticks*part));Text(dc,stamp.ToString("HH:mm:ss"),left-36+width*part,top+h+9);}
    if(count==0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
    if(vals.Count==0)Text(dc,Locale.Get(PingMode?"Роутер не ответил":"Пока нет данных"),left+12,top+h*.35);
   }
@@ -80,12 +93,12 @@ internal class Plot:FrameworkElement {
     if(double.IsNaN(series[pos])){pos++;continue;}
     var pts=new System.Collections.Generic.List<Point>();
     while(pos<series.Length&&!double.IsNaN(series[pos])){
-     pts.Add(new Point(left+width*pos/Math.Max(1,series.Length-1),top+h*(1-series[pos]/max)));pos++;
+     pts.Add(new Point(left+width*(full?Fraction(pos):pos/(double)Math.Max(1,series.Length-1)),top+h*(1-series[pos]/max)));pos++;
     }
     var line=new PathFigure{StartPoint=pts[0],IsClosed=false};
     for(int k=1;k<pts.Count;k++){
      var p=pts[k-1];var q=pts[k];double mid=(p.X+q.X)/2;
-     line.Segments.Add(new BezierSegment(new Point(mid,p.Y),new Point(mid,q.Y),q,true));
+     if(MarkerChanged!=null)line.Segments.Add(new LineSegment(q,true));else line.Segments.Add(new BezierSegment(new Point(mid,p.Y),new Point(mid,q.Y),q,true));
     }
     var area=line.Clone();area.Segments.Add(new LineSegment(new Point(pts.Last().X,top+h),false));area.Segments.Add(new LineSegment(new Point(pts[0].X,top+h),false));area.IsClosed=true;
     dc.DrawGeometry(fill,null,new PathGeometry(new[]{area}));
@@ -98,8 +111,8 @@ internal class Plot:FrameworkElement {
    }
   }
   if(full&&a.Length>0){
-   int i=cursor<0?a.Length-1:cursor;
-   double x=left+width*i/Math.Max(1,a.Length-1);
+   int i=IsMouseOver&&!IsKeyboardFocused?Nearest((Mouse.GetPosition(this).X-left)/width):cursor<0?a.Length-1:cursor;
+   double x=left+width*Fraction(i);
    dc.DrawLine(new Pen(first,1){DashStyle=DashStyles.Dash},new Point(x,0),new Point(x,top+h));
    if(MarkerChanged==null)dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
    if(!double.IsNaN(a[i]))dc.DrawEllipse(first,new Pen(Brushes.White,1),new Point(x,top+h*(1-a[i]/max)),3.6,3.6);

@@ -103,7 +103,7 @@ internal partial class MainWindow {
      var button=IncidentCard(item);p.Children.Add(button);
      if(item.Start==incidentCardTime)focusedCard=button;
     }
-    if(incidents.Count>0)p.Children.Add(Desc("Длительность примерная: Pinglo проверяет связь каждые 4 секунды."));
+    if(incidents.Count>0)p.Children.Add(Desc("Длительность зависит от интервала замеров."));
     report+=Environment.NewLine+string.Join(Environment.NewLine,incidents.Select(IncidentSummary));
    }else{
     var snap=Btn(baseline==null?"Зафиксировать «до»":"Обновить «до»",()=>{baseline=values.Select(s=>new Sample{At=s.At,Ping=s.Ping,Probe=true}).ToList();Draw();},true);
