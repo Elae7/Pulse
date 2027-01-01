@@ -293,3 +293,19 @@ footer > a {display:flex;align-items:center;min-height:40px}
  html:not([data-motion=reduce]) .more-tools[open] button {animation:arrive .18s ease-out}
 }
 .view #insideShot {aspect-ratio:614/392;object-fit:contain}
+.graph-first header .platform-note{font-size:11px;margin-top:4px}
+.graph-first header small a{text-decoration:underline;text-underline-offset:3px}
+#gallery details:not([open]) > button{display:none}
+#gallery > button{min-width:0;flex:1}
+#gallery .more-tools{flex:0 0 auto;position:relative}
+#gallery .more-tools[open]{flex-basis:100%}
+.report-annotation{padding:12px 0 0;margin-top:10px;border-top:1px dashed #8290a6}
+.report-annotation strong{display:block;color:#164b78;font-size:13px}
+.report-annotation small{display:block;color:#47586c;font:12px/1.5 "Segoe UI",sans-serif}
+.shot-open{display:block;width:100%;border-radius:20px;cursor:zoom-in}
+.widget-zoom{display:block;cursor:zoom-in;width:100%}
+.widget-zoom img{display:block;max-width:100%;height:auto}
+dialog img[hidden]{display:none}
+dialog img{max-width:90vw;max-height:85vh;object-fit:contain}
+dialog::backdrop{background:#050a14b3;backdrop-filter:blur(8px)}
+@media(max-width:390px){#gallery>button{font-size:11px;padding-inline:5px}}

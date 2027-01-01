@@ -18,13 +18,13 @@
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
   <script defer src="diagnostics.js?v=instrument7"></script>
-  <link rel="stylesheet" href="monolith.css?v=instrument10">
-<script defer src="report.js?v=2220"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2220"><script defer src="live-demo.js?v=2221"></script></head>
+  <link rel="stylesheet" href="monolith.css?v=instrument11">
+<script defer src="report.js?v=2221b"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2220"><script defer src="live-demo.js?v=2221"></script><script defer src="screenshots.js?v=1"></script></head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue1" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue1)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
     <a href="#diagnostics">Demo</a>
-    <a class="pro-link" href="#report">Pro</a><button type="button" data-material-toggle>Graphite</button>
+    <a class="pro-link" href="#report">Reports</a><button type="button" data-material-toggle>Graphite</button>
     <a href="./" lang="ru" hreflang="ru">RU</a>
   </nav>
   <main id="top">
@@ -32,10 +32,10 @@
       <header><div class="word" aria-hidden="true">Pinglo<span></span></div>
 
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-<p>See when your connection dropped and what to check.</p>
+<p>Track your router connection, Wi-Fi and PC traffic.</p>
 
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg></span></a>
-        <small>Windows 10/11 · Free</small>
+        <small>Free · Portable · <a href="https://github.com/Elae7/Pulse">Source code ↗</a></small><small class="platform-note">Windows 10/11</small>
       </header>
       <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
         <h2 id="diagnosis-title">Smart Diagnostics</h2>
@@ -65,15 +65,15 @@
     <div id="period"></div>
     <svg id="trend" viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="figures"><div>Peak to router<b id="maximum"></b></div><div>Min Wi-Fi<b id="minimum"></b></div><div>Samples<b id="count"></b></div></div>
-    <div id="coverage"></div>
+    <div id="coverage"></div><div class="report-annotation" role="status"><strong id="reportMoment"></strong><small>This chart records the path to your router.</small></div>
     <div class="ranges"><label>From<input id="fromPoint" type="range" min="0"></label><label>To<input id="toPoint" type="range" min="0"></label></div>
     <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
   </article>
 </section>
-    <section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Ping</button><button data-shot="flow">Traffic</button><button data-shot="network">Devices</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><img id="insideShot" src="ping-en.png" alt="Ping dashboard"></section>
+    <section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png" alt="Ping dashboard"></button></section>
     <section id="start">
       <h2>Get started</h2>
-    <details><summary>Is Pinglo free?</summary>Yes, including Pro on Windows and the web. No account or installation needed.</details>
+    <details><summary>Is Pinglo free?</summary>Yes. All features are free. No account or installation needed.</details>
       <details><summary>Does Pinglo need administrator rights?</summary>Daily use needs no administrator rights. Windows asks for permission for live app speeds and packet capture. Changing firewall rules requires running Pinglo as administrator.</details>
       <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
       <details>
@@ -93,5 +93,5 @@
     <a href="https://github.com/Elae7/Pulse/blob/main/README.en.md">GitHub</a>
     <a href="https://github.com/Elae7/Pulse/releases/latest">Latest release</a>
   </footer>
-</body>
+<dialog class="shot-dialog"><button aria-label="Close">×</button><img alt="" hidden></dialog></body>
 </html>

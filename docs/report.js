@@ -6,6 +6,13 @@
     .map((ping,i) => ({time:i===38 ? '19:42:00' : '19:41:'+(i+22), ping, wifi:i>=15 && i<=22 ? 42 : 84}));
   const from = el('fromPoint'), to = el('toPoint');
   let readings, revision = 0;
+  function atMoment(rows) {
+    const peak = rows.filter(row => row.ping !== null).reduce((best,row) =>
+      !best || row.ping > best.ping ? row : best, null);
+    return peak ? text('Пик задержки до роутера · ','Router delay peaked · ') +
+      peak.time + ' · ' + peak.ping + text(' мс',' ms') :
+      text('Нет замеров до роутера','No router readings');
+  }
   function refresh() {
     const first = Number(from.value), last = Number(to.value);
     const rows = readings.slice(first,last+1);
@@ -14,6 +21,7 @@
     const peak = valid.reduce((v,r) => Math.max(v,r.ping),0);
     const low = signals.reduce((v,r) => Math.min(v,r.wifi),100);
     el('period').textContent = rows[0].time+' — '+rows[rows.length-1].time;
+    el('reportMoment').textContent = atMoment(rows);
     from.setAttribute('aria-valuetext',rows[0].time);
     to.setAttribute('aria-valuetext',rows[rows.length-1].time);
     el('maximum').textContent = valid.length ? peak + text(' мс',' ms') : '—';
