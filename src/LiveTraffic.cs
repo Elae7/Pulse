@@ -12,6 +12,7 @@ namespace Pulse {
 internal partial class MainWindow {
  CancellationTokenSource rateSession;
  StackPanel liveList;
+ FlowRow lastLeader;DateTime leaderAt;
  List<FlowRow> liveRates=new List<FlowRow>();
  bool ratesReady,rateBusy;
  string rateError="";
@@ -46,7 +47,9 @@ internal partial class MainWindow {
     if(session.IsCancellationRequested)return;
     Dispatcher.BeginInvoke(new Action(()=>{
      if(rateSession!=session||!TrafficVisible())return;
-     ratesReady=true;liveRates=rows;DrawRates();
+     ratesReady=true;liveRates=rows;
+     lastLeader=rows.OrderByDescending(r=>r.Down+r.Up).FirstOrDefault();leaderAt=DateTime.UtcNow;
+     DrawRates();
     }));
    }));
   }catch(Exception e){

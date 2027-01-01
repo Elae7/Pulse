@@ -6,6 +6,12 @@ using System.Windows.Controls;
 namespace Pulse {
 internal partial class MainWindow {
  static string Bi(string ru,string en){return Locale.English?en:ru;}
+ static string MetricsJson(LinkQuality quality,double peak,double wifi,int fresh,FlowRow leader){
+  Func<double,string> number=x=>double.IsNaN(x)||double.IsInfinity(x)?"null":Math.Round(x,1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+  return "{\"schema\":1,\"router_peak_ms\":"+number(peak)+",\"jitter_ms\":"+number(quality.Jitter)+
+   ",\"attempts\":"+quality.Attempts+",\"missed\":"+quality.Missed+",\"wifi_pct\":"+number(wifi)+
+   ",\"new_records\":"+fresh+",\"top_app_mbps\":"+number(leader==null?double.NaN:(leader.Down+leader.Up)*8e-6)+"}";
+ }
  bool healthExpanded,moreChecksExpanded;
  static string WebsiteSummary(ExternalCheck site){
   switch(site.Result){
@@ -45,14 +51,30 @@ internal partial class MainWindow {
   var siteSummary=externalRunning?Bi("Проверяю тестовый сайт…","Checking the test site…"):
    site==null?Bi("Сайты проверяются по кнопке","Run the check to test a website"):
    WebsiteSummary(site)+" · "+externalAt.ToLocalTime().ToString("HH:mm");
+  if(reached&&!externalRunning)siteSummary+=" · HTTPS "+web;
+  if(site!=null&&!externalRunning)siteSummary=Bi("Роутер ","Router ")+(site.RouterMs.HasValue?F(site.RouterMs.Value)+ms:"—")+"   /   "+siteSummary;
   var status=Desc(siteSummary);status.Margin=M(8,6);card.Children.Add(status);
+  var leader=DateTime.UtcNow-leaderAt<TimeSpan.FromSeconds(60)?lastLeader:null;
+  int fresh=now==null?0:Neighbours(now).Count(d=>IsFresh(d)&&!labels.ContainsKey(d.Mac));
+  var hints=new System.Collections.Generic.List<string>();
+  if(quality.Attempts>=5&&quality.Attempts-quality.Missed>=4&&quality.Jitter>=20)hints.Add(Bi("Время ответа роутера скачет","Router response times vary"));
+  if(fresh>0)hints.Add(Bi("Новых записей · ","New entries · ")+fresh);
+  if(leader!=null)hints.Add(Bi("В последнем замере больше всего трафика у ","Most traffic at last check · ")+leader.App);
+  if(hints.Count>0){var tip=Desc(string.Join("   /   ",hints));tip.Margin=M(1,6);card.Children.Add(tip);}
+  note+=" "+Bi("HTTPS включает обработку запроса сайтом. Это не пинг игрового сервера.","HTTPS includes server processing. This is not game ping.");
   var copy=Btn(Bi("Скопировать","Copy"),()=>{});
   copy.Click+=delegate{
    try{Clipboard.SetText("Pinglo · "+DateTime.Now.ToString("g")+"\n"+headline+(next.Length==0?"":"\n"+next)+"\n"+siteSummary+(healthExpanded?"\n"+facts+"\n"+remote+"\n"+note:""));copy.Content=Bi("Скопировано","Copied");}
    catch(System.Runtime.InteropServices.COMException){copy.Content=Bi("Повторить","Retry");}
   };
   copy.IsEnabled=!externalRunning&&!paused;
-  var details=new Expander{Header=Bi("Подробности","Details"),Foreground=B(fg),IsExpanded=healthExpanded,Content=Stack(Desc(facts),Desc(remote),Desc(note))};
+  var json=MetricsJson(quality,peak,now!=null&&now.Wifi&&now.Signal>0?now.Signal:double.NaN,fresh,leader);
+  var export=Btn(Bi("Копировать JSON","Copy JSON"),()=>{},false,Bi("Только числа. Без имён, адресов и отправки в интернет.","Numbers only. No names, addresses or upload."));
+  export.Click+=delegate{
+   try{Clipboard.SetText(json);export.Content=Bi("Скопировано","Copied");}
+   catch(System.Runtime.InteropServices.COMException){export.Content=Bi("Повторить","Retry");}
+  };
+  var details=new Expander{Header=Bi("Подробности","Details"),Foreground=B(fg),IsExpanded=healthExpanded,Content=Stack(Desc(facts),Desc(remote),Desc(note),export)};
   details.Expanded+=delegate{healthExpanded=true;};details.Collapsed+=delegate{healthExpanded=false;};
   card.Children.Add(Between(details,copy));
   body.Children.Add(Lens(card));

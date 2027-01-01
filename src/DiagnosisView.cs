@@ -46,13 +46,14 @@ internal partial class MainWindow {
  }
  async void CheckExternal(){
   if(externalRunning||now==null||paused)return;
-  int startedEpoch=externalEpoch;
+  int startedEpoch=externalEpoch;var beforeCheck=now;
   externalRunning=true;externalCheck=null;Draw();
   SampleNow();
   try{
    var result=await ExternalCheck.Run();
    while(running&&!exiting&&startedEpoch==externalEpoch)await System.Threading.Tasks.Task.Delay(50);
    if(!exiting&&now!=null&&startedEpoch==externalEpoch){
+    if(now!=beforeCheck&&now.Probe&&!double.IsNaN(now.Ping))result.RouterMs=now.Ping;
     externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
    }
   }catch(Exception){

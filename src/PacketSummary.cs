@@ -11,12 +11,14 @@ namespace Pulse {
 internal sealed class PacketSummary {
  internal readonly Dictionary<string,long[]> Flows=new Dictionary<string,long[]>();
  internal long Packets,Bytes,Skipped;
+ internal Action<string,string,int> Observe;
  internal void Add(byte[] b,int offset,int size){
   if(size<20||offset<0||offset>b.Length-size||b[offset]>>4!=4){Skipped++;return;}
   int h=(b[offset]&15)*4,total=b[offset+2]*256+b[offset+3];
   if(h<20||h>size||total<h){Skipped++;return;}
   string source=new IPAddress(b.Skip(offset+12).Take(4).ToArray()).ToString();
   string target=new IPAddress(b.Skip(offset+16).Take(4).ToArray()).ToString();
+  if(Observe!=null)Observe(source,target,total);
   int protocol=b[offset+9],fragment=(b[offset+6]&31)*256+b[offset+7];
   string kind=protocol==6?"TCP":protocol==17?"UDP":protocol==1?"ICMP":"IP "+protocol;
   if((protocol==6||protocol==17)&&fragment==0&&size>=h+4&&total>=h+4){
@@ -41,7 +43,10 @@ internal sealed class PacketSummary {
  }
  internal static PacketSummary Read(string path){return Load(path,CancellationToken.None);}
  internal static PacketSummary Load(string path,CancellationToken cancel){
-  var result=new PacketSummary();
+  return ReadWithObserver(path,cancel,null);
+ }
+ internal static PacketSummary ReadWithObserver(string path,CancellationToken cancel,Action<string,string,int> observe){
+  var result=new PacketSummary{Observe=observe};
   using(var stream=File.OpenRead(path))
   using(var reader=new BinaryReader(stream)){
    if(stream.Length<24||stream.Length>64L*1024*1024)throw new InvalidDataException("Нужен классический PCAP до 64 МиБ.");

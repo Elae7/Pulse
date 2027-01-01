@@ -60,7 +60,7 @@ internal partial class MainWindow {
  }
  void Lab(DateTime? incidentCardTime){
   var tabs=Line(
-    Btn(Bi("Радар","Radar"),()=>{labTab=4;Draw();},labTab==4,"Радар, подключения и защита ПК"),
+    Btn(Bi("Обзор","Overview"),()=>{labTab=4;Draw();},labTab==4,"Подключения и защита ПК"),
     Btn("Сбои",()=>{labTab=0;OpenIncident(null);},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),

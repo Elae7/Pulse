@@ -13,6 +13,7 @@ using System.Windows.Threading;
 namespace Pulse {
 internal partial class MainWindow{
  bool sonar,exportAnomalies;
+ string profileMessage;
  string pendingProfile,warningText="";
  int profileSamples;
  readonly HashSet<string> reportedProfiles=new HashSet<string>();
@@ -86,27 +87,31 @@ internal partial class MainWindow{
  }
  void SecurityMonitor(Sample s){
   if(s==null||!s.Wifi||string.IsNullOrEmpty(s.Ssid)||!string.IsNullOrEmpty(s.Tunnel)){
-   pendingProfile=null;return;
+   profileMessage=null;pendingProfile=null;return;
   }
   var router=s.Devices.FirstOrDefault(d=>d.Ip==s.Gateway&&d.Mac!="—");
-  if(router==null||string.IsNullOrWhiteSpace(s.PrivacyDns)){pendingProfile=null;return;}
+  if(router==null||string.IsNullOrWhiteSpace(s.PrivacyDns)){profileMessage=null;pendingProfile=null;return;}
   string key=WifiKey(s);
   string dns=string.Join(",",s.PrivacyDns.Split(',').Select(v=>v.Trim()).OrderBy(v=>v));
   string profile=s.Auth+"/"+s.Cipher+"|"+s.Gateway+"|"+router.Mac+"|"+dns;
   string candidate=key+"|"+profile;
-  if(pendingProfile!=candidate){pendingProfile=candidate;profileSamples=1;return;}
+  if(pendingProfile!=candidate){profileMessage=null;pendingProfile=candidate;profileSamples=1;return;}
   if(++profileSamples!=3)return;
   string known;
   // Older releases stored only the radio address and security mode.
   if(!labels.TryGetValue(key,out known)||known.Split('|').Length!=4){
    labels[key]=profile;Persist();return;
   }
-  if(known==profile||!reportedProfiles.Add(candidate))return;
+  if(known==profile)return;
   var before=known.Split('|');
   var after=profile.Split('|');
-  string change=before[0]!=after[0]?Bi("Изменилась защита Wi-Fi","Wi-Fi security changed"):
-   before[1]!=after[1]||before[2]!=after[2]?Bi("Изменился роутер","Router changed"):
-   Bi("Изменились настройки адресов сайтов","Website address settings changed");
+  var parts=new List<string>();
+  if(before[0]!=after[0])parts.Add(Bi("защита Wi-Fi","Wi-Fi security"));
+  if(before[1]!=after[1]||before[2]!=after[2])parts.Add(Bi("роутер","router"));
+  if(before[3]!=after[3])parts.Add(Bi("поиск адресов сайтов","website address lookup"));
+  string change=Bi("Изменения · ","Changed · ")+string.Join(", ",parts);
+  profileMessage=change;
+  if(!reportedProfiles.Add(candidate))return;
   Anomaly(change,Bi("Если ты ничего не менял, проверь эту сеть.","Check this network if the change was unexpected."),true);
  }
  static string AuthName(int a){

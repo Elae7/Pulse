@@ -53,6 +53,12 @@ foreach($big in @($false,$true)){
  $summary=$read.Invoke($null,@([string]$file))
  $text=$pt.GetMethod('Text',[Reflection.BindingFlags]'Instance,NonPublic').Invoke($summary,$null)
  if(!$text.Contains('192.0.2.1:443') -or !$text.Contains('192.0.2.2:5121')){throw 'PCAP flow'}
+ $raw=$memory.ToArray()
+ $raw[53]=168;$raw[54]=1
+ [IO.File]::WriteAllBytes($file,$raw)
+ $rows=$t.GetMethod('ReadRouter',$flags).Invoke($null,@([string]$file,'192.168.1.10','255.255.255.0'))
+ $instance=[Reflection.BindingFlags]'NonPublic,Instance'
+ if($rows.Count -ne 1 -or $rows[0].GetType().GetField('Up',$instance).GetValue($rows[0]) -ne 40){throw 'Router upload accounting'}
  $writer.Dispose();$memory.Dispose()
 }
 'Both PCAP byte orders OK'

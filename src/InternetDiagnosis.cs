@@ -9,6 +9,7 @@ internal enum ExternalResult { DnsUnavailable, SiteUnavailable, SiteReached, Una
 internal sealed class ExternalCheck {
  internal const string Host = "example.org";
  internal ExternalResult Result;
+ internal double? RouterMs;
  internal long Milliseconds,DnsMilliseconds;
 
  internal static async Task<ExternalCheck> Run() {

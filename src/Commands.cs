@@ -32,7 +32,7 @@ internal partial class MainWindow {
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
   add("deviceports","Порты своего устройства",()=>DevicePorts());
   add("packets","Посмотреть трафик · пакеты и PCAP",TrafficCapture);
-  add("tools","Радар, Canary и защита",()=>OpenLab(4));
+  add("tools",Bi("Подключения и защита","Connections and protection"),()=>OpenLab(4));
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);
   add("monitor","Контроль сети · Wi-Fi и джиттер",MonitorPage);

@@ -13,7 +13,7 @@ function New-TestWindow {
 }
 $first=New-TestWindow
 if($window.GetField('graphite',$flags).GetValue($first)){throw 'Liquid Glass must be the default'}
-$window.GetField('graphite',$flags).SetValue($first,$false)
+$window.GetField('studio',$flags).SetValue($first,$true)
 $window.GetField('light',$flags).SetValue($first,$true)
 $window.GetField('reduceMotion',$flags).SetValue($first,$true)
 $locale.SetValue($null,'en')
@@ -21,9 +21,10 @@ $window.GetMethod('Persist',$flags).Invoke($first,$null)
 $locale.SetValue($null,'ru')
 $restored=New-TestWindow
 if($locale.GetValue($null) -ne 'en' -or
+   !$window.GetField('studio',$flags).GetValue($restored) -or
    $window.GetField('graphite',$flags).GetValue($restored) -or
    !$window.GetField('light',$flags).GetValue($restored) -or
    !$window.GetField('reduceMotion',$flags).GetValue($restored)){
  throw 'Language or appearance preferences were not restored'
 }
-'Language, Graphite/Liquid Glass, palette and motion preferences survived reopening.'
+'Language, Studio, palette and motion preferences survived reopening.'

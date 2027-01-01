@@ -83,8 +83,16 @@ internal partial class MainWindow {
     p.Children.Add(wake);
    }
   }
-  p.Children.Add(Desc("Название хранится только на этом компьютере. Очистите поле, чтобы вернуть исходное имя."));
-  var field=Field(Label(d));field.IsEnabled=d.Mac!="—";p.Children.Add(field);
+  p.Children.Add(Desc(Bi("Имя хранится на этом ПК. Очисти поле, чтобы забыть его.","Names stay on this PC. Clear the field to forget a name.")));
+  var field=Field(Label(d));field.MaxLength=48;field.IsEnabled=d.Mac!="—";p.Children.Add(field);
+  if(d.Mac!="—"&&d.Ip!=now.Ip&&d.Ip!=now.Gateway){
+   var names=Line();
+   foreach(string item in new[]{Bi("Телефон","Phone"),Bi("ТВ","TV"),Bi("Принтер","Printer"),Bi("Ноутбук","Laptop"),Bi("Камера","Camera")}){
+    var name=item;var key=Btn(name,()=>{field.Text=name;field.Focus();field.SelectAll();});
+    key.Padding=new Thickness(6,5,6,5);names.Children.Add(key);
+   }
+   p.Children.Add(names);
+  }
   Button copy=null;copy=Btn("Копировать IP",()=>Copy(d.Ip,copy));
   var buttons=Line(copy,Btn("Сохранить",()=>{
    if(d.Mac=="—"||field.Text.Trim().Length==0||field.Text.Trim()==d.Name)labels.Remove(d.Mac);else labels[d.Mac]=field.Text.Trim();

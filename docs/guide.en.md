@@ -6,7 +6,7 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 
 ## Understand your connection
 
-To reduce motion, open **••• → Settings → More options → Motion**. Pinglo also follows the Windows animation setting.
+To reduce motion, open **••• → Settings → Motion**. Pinglo also follows the Windows animation setting.
 
 - **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
 - **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
@@ -14,7 +14,12 @@ To reduce motion, open **••• → Settings → More options → Motion**. P
 - **Check internet access.** Click to check DNS and HTTPS for example.org. A reply is evidence that this one site was reachable at the time. The button reports HTTPS response time separately from the router chart. Automatic readings stay local.
 - **History.** Disruptions shows recent episodes from the current session. Events shows connection changes.
 
-**My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change, loss of the cache entry or exit. A timeout alone does not establish that the device is offline.
+**My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change or exit. If a record disappears, Pinglo waits for its MAC. With alerts enabled, a reply after three missed checks or absences triggers one notification if the device previously replied. Map and Radar use the same Windows cache. Positions are illustrative. Name devices under Name & more. A randomized address may change.
+
+**Traffic → Open PCAP** shows up to 24 busiest IPs in your current private subnet from a router LAN capture. Classic PCAP only, up to 64 MiB and 200,000 packets, IPv4 only. Both ends of local transfers are counted. Address assignments may have changed. A WAN capture may hide clients behind NAT.
+
+**Diagnostics → Details → Copy JSON** copies numeric metrics to the clipboard. No automatic upload.
+ A timeout alone does not establish that the device is offline.
 
 Expand **Device details** for IP, MAC and the latest measured latency. Open **Details** in Diagnostics to see and copy the full readings.
 
@@ -34,7 +39,7 @@ The period menu above the chart contains the time range, combined traffic view a
 
 Hover over the number by the clock to open the widget. Click the chart to switch between latency and traffic. Use **Pin** to keep it open and **•••** for widget settings and notification thresholds.
 
-Open **••• → Settings → Language** to follow Windows, switch to Russian or switch to English. Other system languages use English. Use the Glass / Graphite button in Settings to change the material. Settings has light and dark palettes, reduced motion and the update check under **About Pinglo**.
+Open **••• → Settings → Language** to follow Windows, switch to Russian or switch to English. Other system languages use English. Use the Liquid Glass, Graphite or Studio options in Settings to change the material. Settings has light and dark palettes, reduced motion and the update check under **About Pinglo**.
 
 ## Advanced tools
 
