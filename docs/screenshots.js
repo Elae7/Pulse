@@ -3,8 +3,8 @@
   if (!dialog) return;
   const preview = dialog.querySelector('img');
   function open(image) {
-    if (!image || !image.currentSrc) return;
-    preview.src = image.currentSrc;
+    if (!image || !image.getAttribute('src')) return;
+    preview.src = image.src;
     preview.alt = image.alt;
     preview.hidden = false;
     dialog.showModal();
