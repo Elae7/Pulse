@@ -43,7 +43,7 @@ internal partial class MainWindow {
    key.FontSize=small?12:13;
    if(small){
     modeKeys[k]=key;
-    key.MouseLeave+=delegate{PaintKey(k);};
+
     key.PreviewKeyDown+=(s,e)=>{
      if(e.Key!=Key.Right&&e.Key!=Key.Left)return;
      int target=(k+(e.Key==Key.Right?1:4))%5;
@@ -57,7 +57,7 @@ internal partial class MainWindow {
  }
  void PaintKey(int k){
   var key=modeKeys[k];bool active=CurrentMode==k;
-  key.Background=active||key.IsMouseOver?Refract(true):Brushes.Transparent;
+  key.Background=active?Refract(true):Brushes.Transparent;
   key.Foreground=B(active?fg:sub);
   System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?L("Выбрано"):"");
  }
@@ -68,7 +68,7 @@ internal partial class MainWindow {
   miniFirst=Mono("",17,green);miniSecond=Mono("",12,purple);
   miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=25,Margin=new Thickness(6,0,6,0)};
   pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();TracePlot(miniPlot);Persist();},false,"Переключить пинг и трафик",true);
-  pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
+  pulseKey.Background=Refract(false);pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
   pulseKey.Content=Columns(new[]{-1.0,1,-1},new Viewbox{Child=miniFirst,StretchDirection=StretchDirection.DownOnly,MaxWidth=98},miniPlot,new Viewbox{Child=miniSecond,StretchDirection=StretchDirection.DownOnly,MaxWidth=84});
   ToolTipService.SetInitialShowDelay(pulseKey,200);
   miniNav=ModeBar(true);miniNav.Margin=M(0,5);
@@ -101,8 +101,14 @@ internal partial class MainWindow {
  }
  StackPanel stealthBody;
  void MiniLine(string left,string middle,string right){
+  if(Locale.English){
+   if(middle=="Шлюз")middle="Gateway";
+   if(middle=="VPN / туннель")middle="VPN tunnel";
+   if(middle=="Новая запись")middle="New device";
+  }
   var end=Mono(right,12,purple);end.TextAlignment=TextAlignment.Right;
-  var row=Columns(new[]{.89,1.55,1.66},Mono(left,12,sub),T(middle,12,fg,true),end);
+  var label=T(middle,12,fg,true);label.Margin=new Thickness(6,0,6,0);
+  var row=Columns(CurrentMode==1?new[]{.52,2.1,1.48}:new[]{.9,1.58,1.62},Mono(left,12,sub),label,end);
   row.ToolTip=left+"  "+middle+"  "+right;
   miniRows.Children.Add(new Border{Child=row,Height=25,BorderThickness=M(1),BorderBrush=light?B("#226986B9"):B("#21FFFFFF")});
  }
@@ -156,7 +162,7 @@ internal partial class MainWindow {
    for(int i=0;i<3;i++){
     var val=Mono(string.IsNullOrEmpty(vals[i])?"—":vals[i],12,purple);val.TextAlignment=TextAlignment.Right;
     var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=25;
-    row.ToolTip=names[i]+"  "+val.Text;miniRows.Children.Add(row);
+    row.ToolTip=L(names[i])+"  "+val.Text;miniRows.Children.Add(row);
    }
   }else{
    miniTitle.Text=L("ВИДИМОСТЬ");

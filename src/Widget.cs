@@ -103,9 +103,9 @@ internal partial class MainWindow {
   mini.MouseEnter+=delegate{
    leaveDelay.Stop();
    if(closingFold){closingFold=false;if(MotionEnabled)AnimateDock(true);else ResetTransition();}
-   mini.Opacity=1;
+   MiniOpacity(1);
   };
-  mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();mini.Opacity=widgetOptions.OpacityPercent/100.0;};
+  mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();MiniOpacity(widgetOptions.OpacityPercent/100.0);};
   mini.Content=MiniBody();
   mini.IsVisibleChanged+=delegate{ScheduleIdle();SyncRates();};
   mini.MouseLeftButtonDown+=(s,e)=>{
@@ -153,11 +153,16 @@ internal partial class MainWindow {
   mini.Top=logical.Y;
  }
 
+ void MiniOpacity(double target){
+  // Let the dock transition own opacity until its transform settles.
+  var content=mini.Content as UIElement;
+  if(closingFold||content==null||!content.RenderTransform.Value.IsIdentity)mini.Opacity=target;
+  else FadeTo(mini,target,165);
+ }
  Button MiniButton(string label,Action action,string name=null){
   var button=Btn(label,action,false,name);
   button.Background=Refract(false);
   button.Padding=new Thickness(9,6,9,6);
-  button.MouseLeave+=delegate{if(button.Tag is bool)UpdateMiniButton(button,(bool)button.Tag);else button.Background=Refract(false);};
   if(name!=null)System.Windows.Automation.AutomationProperties.SetName(button,L(name));
   return button;
  }
@@ -185,6 +190,9 @@ internal partial class MainWindow {
    if(mini!=null)mini.Topmost=widgetOptions.Pinned;
    RefreshMini();Persist();
   });
+  miniPinButton.Content=new System.Windows.Shapes.Path{
+   Data=Geometry.Parse("M6 2 H14 L13 4 V9 L16 12 H4 L7 9 V4 Z M10 12 V18"),
+   Width=20,Height=20,StrokeThickness=1.5,StrokeLineJoin=PenLineJoin.Round,StrokeEndLineCap=PenLineCap.Round};
   var settings=MiniButton("•••",()=>OpenWidgetSettings(mini),"Прозрачность, положение и уведомления");
   var close=FrameKey("\uE8BB",L("Закрыть виджет"),()=>Collapse(true),true);
   var dragLabel=T(MiniConnectionText(),12,ConnectionColor,true);miniStatus=dragLabel;dragLabel.ToolTip=L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
@@ -192,7 +200,7 @@ internal partial class MainWindow {
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
   var title=Between(Columns(new[]{-1.0,1},symbol,dragLabel),Line(miniPinButton,settings,close));
 
-  foreach(var b in new[]{settings,miniPinButton}){b.Padding=new Thickness(7,3,7,3);ToolTipService.SetInitialShowDelay(b,250);}
+  foreach(var b in new[]{settings,miniPinButton}){b.Width=b.Height=28;b.Padding=new Thickness(0);b.Cursor=Cursors.Arrow;ToolTipService.SetInitialShowDelay(b,250);}
   title.Margin=new Thickness(0,-2,0,-2);
   var content=ConsoleBody();
   RefreshMini();
@@ -201,8 +209,8 @@ internal partial class MainWindow {
 
  void UpdateMiniButton(Button button,bool selected){
   button.Tag=selected;
-  button.Background=Refract(selected||button.IsMouseOver);
-  button.Foreground=B(selected||button.IsMouseOver?purple:fg);
+  button.Background=Refract(selected);
+  button.Foreground=B(selected?purple:fg);
   System.Windows.Automation.AutomationProperties.SetItemStatus(button,selected?L("Выбрано"):"");
  }
 
@@ -216,7 +224,9 @@ internal partial class MainWindow {
    miniStatus.ToolTip=ConnectionText+" · "+L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
    System.Windows.Automation.AutomationProperties.SetName(miniStatus,ConnectionText);}
   var ping=widgetOptions.ShowPing;
-  miniPinButton.Content=(DockVisible?sticky:widgetOptions.Pinned)?L("●  Закреплён"):L("Закрепить");
+  bool pinned=DockVisible?sticky:widgetOptions.Pinned;
+  var pin=(System.Windows.Shapes.Path)miniPinButton.Content;
+  pin.Stroke=B(pinned?purple:fg);pin.Fill=pinned?pin.Stroke:Brushes.Transparent;
   System.Windows.Automation.AutomationProperties.SetName(miniPinButton,(DockVisible?sticky:widgetOptions.Pinned)?L("Открепить"):L("Закрепить"));
   miniPinButton.ToolTip=L(DockVisible?(sticky?"Сворачивать после ухода мыши":"Оставить окно раскрытым"):widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон");
   UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);

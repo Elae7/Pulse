@@ -49,7 +49,7 @@ internal partial class MainWindow {
   var remote="DNS  "+dns+"     HTTPS  "+web+"    ·    example.org"+(site==null?"":"   "+externalAt.ToLocalTime().ToString("HH:mm:ss"));
   string note=Bi("Потери — доля запросов к роутеру без ответа. Поиск адреса может использовать кэш Windows.","Loss counts unanswered router probes. Name lookup may use the Windows cache.");
   var siteSummary=externalRunning?Bi("Проверяю тестовый сайт…","Checking the test site…"):
-   site==null?Bi("Сайты проверяются по кнопке","Run the check to test a website"):
+   site==null?Bi("По кнопке проверим доступ к example.org","Run the check to test access to example.org"):
    WebsiteSummary(site)+" · "+externalAt.ToLocalTime().ToString("HH:mm");
   if(reached&&!externalRunning)siteSummary+=" · HTTPS "+web;
   if(site!=null&&!externalRunning)siteSummary=Bi("Роутер ","Router ")+(site.RouterMs.HasValue?F(site.RouterMs.Value)+ms:"—")+"   /   "+siteSummary;
@@ -57,14 +57,14 @@ internal partial class MainWindow {
   var leader=DateTime.UtcNow-leaderAt<TimeSpan.FromSeconds(60)?lastLeader:null;
   int fresh=now==null?0:Neighbours(now).Count(d=>IsFresh(d)&&!labels.ContainsKey(d.Mac));
   var hints=new System.Collections.Generic.List<string>();
-  if(quality.Attempts>=5&&quality.Attempts-quality.Missed>=4&&quality.Jitter>=20)hints.Add(Bi("Время ответа роутера скачет","Router response times vary"));
-  if(fresh>0)hints.Add(Bi("Новых записей · ","New entries · ")+fresh);
+  if(quality.Attempts>=5&&quality.Attempts-quality.Missed>=4&&quality.Jitter>=20)hints.Add(Bi("За минуту — скачки до ","Last minute · spikes up to ")+F(peak)+ms);
+  if(fresh>0)hints.Add(Bi("Новых устройств в списке · ","New devices listed · ")+fresh);
   if(leader!=null)hints.Add(Bi("В последнем замере больше всего трафика у ","Most traffic at last check · ")+leader.App);
   if(hints.Count>0){var tip=Desc(string.Join("   /   ",hints));tip.Margin=M(1,6);card.Children.Add(tip);}
   note+=" "+Bi("HTTPS включает обработку запроса сайтом. Это не пинг игрового сервера.","HTTPS includes server processing. This is not game ping.");
   var copy=Btn(Bi("Скопировать","Copy"),()=>{});
   copy.Click+=delegate{
-   try{Clipboard.SetText("Pinglo · "+DateTime.Now.ToString("g")+"\n"+headline+(next.Length==0?"":"\n"+next)+"\n"+siteSummary+(healthExpanded?"\n"+facts+"\n"+remote+"\n"+note:""));copy.Content=Bi("Скопировано","Copied");}
+   try{Clipboard.SetText("Pinglo · "+DateTime.Now.ToString("g")+"\n"+headline+(next.Length==0?"":"\n"+next)+"\n"+siteSummary+(hints.Count>0?"\n"+string.Join(" · ",hints):"")+(healthExpanded?"\n"+facts+"\n"+remote+"\n"+note:""));copy.Content=Bi("Скопировано","Copied");}
    catch(System.Runtime.InteropServices.COMException){copy.Content=Bi("Повторить","Retry");}
   };
   copy.IsEnabled=!externalRunning&&!paused;
@@ -74,13 +74,13 @@ internal partial class MainWindow {
    try{Clipboard.SetText(json);export.Content=Bi("Скопировано","Copied");}
    catch(System.Runtime.InteropServices.COMException){export.Content=Bi("Повторить","Retry");}
   };
-  var details=new Expander{Header=Bi("Подробности","Details"),Foreground=B(fg),IsExpanded=healthExpanded,Content=Stack(Desc(facts),Desc(remote),Desc(note),export)};
-  details.Expanded+=delegate{healthExpanded=true;};details.Collapsed+=delegate{healthExpanded=false;};
+  var details=new Expander{Template=disclosure.Value,Header=Bi("Подробности","Details"),Foreground=B(fg),IsExpanded=healthExpanded,Content=Stack(Desc(facts),Desc(remote),Desc(note),export)};
+  details.Expanded+=delegate{healthExpanded=true;FadeIn((UIElement)details.Content);};details.Collapsed+=delegate{healthExpanded=false;};
   card.Children.Add(Between(details,copy));
   body.Children.Add(Lens(card));
-  var more=new Expander{Header=Bi("Другие проверки","More checks"),Foreground=B(fg),Margin=M(9,0),IsExpanded=moreChecksExpanded,
+  var more=new Expander{Template=disclosure.Value,Header=Bi("Другие проверки","More checks"),Foreground=B(fg),Margin=M(9,0),IsExpanded=moreChecksExpanded,
    Content=Line(Btn("Инструменты",()=>OpenLab(4)),Btn(Bi("Проверка сайта","Website tests"),Tools),Btn("Контроль сети",MonitorPage))};
-  more.Expanded+=delegate{moreChecksExpanded=true;};more.Collapsed+=delegate{moreChecksExpanded=false;};
+  more.Expanded+=delegate{moreChecksExpanded=true;FadeIn((UIElement)more.Content);};more.Collapsed+=delegate{moreChecksExpanded=false;};
   body.Children.Add(more);
  }
 }

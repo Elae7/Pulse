@@ -164,12 +164,11 @@ header p{max-width:355px}
 #chartChoice button{border-radius:24px;background:transparent;transition:box-shadow .16s}
 #chartChoice button:hover,#chartChoice button:focus-visible{box-shadow:inset 0 0 0 2px var(--mint),0 0 28px #6acbff36}
 #zoom{min-height:0}
-#samplePin,#sampleMore,#sampleClose{position:absolute;top:4.7%;height:10.4%;border-radius:18px}
-#samplePin{left:51.3%;width:24.2%}
-#samplePin[aria-pressed=true]{background:#346078;color:#fff}
-#samplePin[aria-pressed=true]:after{content:"Закреплён";font:600 11px "Segoe UI",sans-serif}
-#sampleMore{left:76.7%;width:10%}
-#sampleClose{left:88.6%;width:8%}
+#samplePin,#sampleMore,#sampleClose{position:absolute;top:4.4%;height:12.34%;width:9.21%;border-radius:10px;cursor:default}
+#samplePin{left:65.8%}
+#samplePin[aria-pressed=true]{background:#68beff38;box-shadow:inset 0 0 0 1px #87caff}
+#sampleMore{left:76.64%}
+#sampleClose{left:86.84%}
 #samplePin:hover,#sampleMore:hover,#sampleClose:hover{box-shadow:inset 0 0 0 1px #8ffedf}
 #sampleSettings:not([hidden]){display:grid;position:absolute;z-index:2;inset:20% 5% auto;gap:12px;padding:20px;border:1px solid #ffffff50;background:#162341f0;backdrop-filter:blur(16px);color:white;border-radius:20px;box-shadow:0 12px 24px #0005}
 #sampleSettings label{display:flex;justify-content:space-between;font-weight:600}

@@ -43,8 +43,8 @@ internal partial class MainWindow{
    }
    if(screen=="flow"){
     flows=new List<FlowRow>{new FlowRow("Steam",2400000000,40000000),new FlowRow("Discord",270000000,187000000),new FlowRow("Edge",530000000,16000000)};
-    now.PrivacyDns="192.0.2.1";now.Tunnel="Домашний VPN";
-    log.Insert(0,Tuple.Create(start,"Новая запись","192.0.2.24"));log.Insert(0,Tuple.Create(start.AddSeconds(44),"Шлюз","192.0.2.2 → 192.0.2.1"));log.Insert(0,Tuple.Create(start.AddSeconds(52),"VPN / туннель","— → Домашний VPN"));
+    now.PrivacyDns="192.0.2.1";now.Tunnel=Bi("Домашний VPN","Home VPN");
+    log.Insert(0,Tuple.Create(start,"Новая запись","192.0.2.24"));log.Insert(0,Tuple.Create(start.AddSeconds(44),"Шлюз","192.0.2.2 → 192.0.2.1"));log.Insert(0,Tuple.Create(start.AddSeconds(52),"VPN / туннель","— → "+now.Tunnel));
    }
    if(screen=="pro"){labTab=4;initialCache=start;firstSeen[now.Devices[2].Mac]=start.AddSeconds(12);}else if(screen=="lab")labTab=0;
    networkView=screen=="radar"?2:screen=="netmap"?1:0;
@@ -177,7 +177,7 @@ internal partial class MainWindow{
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.24.2"))||IsNewerRelease(new Version("2.24.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.24.3"))||IsNewerRelease(new Version("2.24.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
      DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
      DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||

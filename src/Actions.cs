@@ -96,7 +96,7 @@ internal partial class MainWindow {
    }
    p.Children.Add(Between(field,presets));
   }else p.Children.Add(field);
-  p.Children.Add(new Expander{Header=Bi("Дополнительно","More"),Content=extra,Foreground=B(sub),Margin=M(9,0)});
+  p.Children.Add(new Expander{Template=disclosure.Value,Header=Bi("Дополнительно","More"),Content=extra,Foreground=B(sub),Margin=M(9,0)});
   Button copy=null;copy=Btn("Копировать IP",()=>Copy(d.Ip,copy));
   var buttons=Line(copy,Btn("Сохранить",()=>{
    if(d.Mac!="—"){if(field.Text.Trim().Length==0)labels.Remove(d.Mac);else labels[d.Mac]=field.Text.Trim();}

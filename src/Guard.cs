@@ -71,7 +71,7 @@ internal partial class MainWindow {
   }
   p.Children.Add(Desc("Pinglo только читает настройки. Сохранённое состояние остаётся в памяти до выхода из приложения."));
   body.Children.Add(PanelBox(p,15));
-  var files=new Expander{Header=T("Дополнительно: сравнить файл",14,sub),Foreground=B(sub),Margin=M(14,0),Content=Stack(
+  var files=new Expander{Template=disclosure.Value,Header=T("Дополнительно: сравнить файл",14,sub),Foreground=B(sub),Margin=M(14,0),Content=Stack(
    Desc("Сравни файл с контрольной суммой из релиза. Совпадение подтверждает одинаковое содержимое, но не безопасность файла."),
    Btn("Сравнить файл по SHA-256…",VerifyFile))};
   body.Children.Add(files);

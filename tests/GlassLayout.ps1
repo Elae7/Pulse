@@ -57,6 +57,16 @@ foreach($locale in "ru","en"){
    if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}
   }
  }
+ Set-ViewValue 'page' 8
+ Invoke-ViewAction 'Draw'
+ Measure-View $w.Content 600 355
+ $details=(Get-ViewValue 'body').Children[1]
+ $toggle=[Windows.Media.VisualTreeHelper]::GetChild($details,0).Children[0]
+ $toggle.IsChecked=$true
+ Measure-View $w.Content 600 355
+ if(!$details.IsExpanded -or $details.Content.ActualHeight -le 0){throw 'Checks did not open'}
+ $toggle.IsChecked=$false
+ if($details.IsExpanded){throw 'Checks did not close'}
  $mini=Invoke-ViewAction 'MiniBody'
  $height=0
  foreach($k in 0..4){
@@ -67,6 +77,12 @@ foreach($locale in "ru","en"){
    Invoke-ViewButton (Get-ViewValue 'pulseKey')
    $mini.Measure([Windows.Size]::new(304,[double]::PositiveInfinity))
    Measure-View  $mini 304 $mini.DesiredSize.Height
+   if((Get-ViewValue 'miniPinButton').ActualWidth -ne 28){throw 'Pin size changed'}
+   if($k -eq 4){
+    $panel=Get-ViewValue 'lanPanel'
+    $needed=($panel.Children | ForEach-Object { $_.DesiredSize.Height } | Measure-Object -Sum).Sum
+    if($needed -gt $panel.ActualHeight){throw 'Network panel clipped'}
+   }
    if($height -eq 0){$height=$mini.ActualHeight}
    if($height -ne $mini.ActualHeight -or $height -gt 230){throw 'Inconsistent mini height'}
    if((Get-ViewValue 'miniPlot').ActualWidth -lt 55){throw 'Mini chart clipped'}

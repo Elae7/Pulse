@@ -77,12 +77,10 @@ internal partial class MainWindow {
   var t=T(value,size,color,true);t.FontFamily=new FontFamily("Consolas");return t;
  }
  StackPanel LanBody(){
-  lanCount=Mono("",14,green);
+  lanCount=Mono("",12,green);
   lanFilter=MiniButton("",()=>{onlyNew=!onlyNew;lanOffset=0;RefreshMini();},"Показать только новые записи с начала сеанса");
-  lanFilter.Padding=new Thickness(7,3,7,3);
   var fold=MiniButton("−",()=>FoldLan(true),"Свернуть в одну строку");
-  fold.Padding=new Thickness(8,3,8,3);
-  var panel=Stack(Between(lanCount,Line(lanFilter,fold)));
+  var panel=Stack();
   lanEmpty=T("",13,sub);lanEmpty.TextWrapping=TextWrapping.Wrap;lanEmpty.Margin=M(10);
   var rows=Stack(lanEmpty);rows.Height=69;rows.Margin=M(1);
   for(int n=0;n<3;n++){
@@ -95,13 +93,20 @@ internal partial class MainWindow {
    row.Padding=new Thickness(5,2,5,2);row.Margin=M(1);row.Height=21;
    lanRows[n]=row;rows.Children.Add(row);
   }
-  panel.Children.Add(rows);
+
   lanBack=MiniButton("‹",()=>{lanOffset=Math.Max(0,lanOffset-3);RefreshMini();},"Предыдущие записи");
   lanNext=MiniButton("›",()=>{lanOffset+=3;RefreshMini();},"Следующие записи");
   lanPage=Mono("",12,sub);lanPage.Margin=new Thickness(6,0,1,0);
   var all=MiniButton("Все ↗",()=>{Restore();Navigate(1);},"Открыть список устройств");
-  all.Padding=lanBack.Padding=lanNext.Padding=new Thickness(8,2,8,2);
-  panel.Children.Add(Between(Line(all,lanBack,lanPage,lanNext),Mono("Впервые ↓",11,sub)));
+  lanPage.ToolTip=Bi("Страница · сначала новые устройства","Page · newest devices first");
+  foreach(var key in new[]{all,lanBack,lanNext,fold,lanFilter}){
+   key.Margin=new Thickness(3,0,0,0);key.Padding=new Thickness(4,0,4,0);
+   key.FontSize=12;key.Height=26;key.MinWidth=25;
+  }
+  var header=Between(lanCount,Line(lanFilter,all,lanBack,lanPage,lanNext,fold));
+  header.Margin=M(0,5);
+  panel.Children.Add(header);
+  panel.Children.Add(rows);
   return panel;
  }
  void RefreshLan(){
@@ -112,7 +117,9 @@ internal partial class MainWindow {
   string neon=light?"#006944":"#5EFFBB";
   string latest=list.Count==0?"—":list[0].Ip;
   compactBar.Content=Line(Mono(paused?"Ⅱ ": "LAN ",13,neon),Mono(list.Count.ToString("D2")+"   ",13,fg),Mono("+"+added+"   ",13,neon),Mono(latest,12,purple),Mono("   ▾",13,sub));
-  lanFilter.Content=onlyNew?L("Все записи"):L("Новые  +")+added;
+  lanFilter.Content=onlyNew?Bi("Сброс","Reset"):Bi("Новые +","New +")+added;
+  lanFilter.ToolTip=onlyNew?Bi("Показать все записи","Show all entries"):Bi("Только новые записи","Only new entries");
+  System.Windows.Automation.AutomationProperties.SetName(lanFilter,(string)lanFilter.ToolTip);
   lanFilter.IsEnabled=onlyNew||added>0;
   if(onlyNew)list=list.Where(IsFresh).ToList();
   if(lanOffset>=list.Count)lanOffset=Math.Max(0,(list.Count-1)/3*3);
@@ -121,14 +128,18 @@ internal partial class MainWindow {
   for(int n=0;n<3;n++){
    var row=lanRows[n];var d=list.ElementAtOrDefault(n+lanOffset);
    row.Visibility=d==null?Visibility.Hidden:Visibility.Visible;
-   row.Tag=d;if(d==null)continue;
+   if(d==null){row.Tag=null;continue;}
    DateTime seen;var time=firstSeen.TryGetValue(d.Mac,out seen)?seen.ToString("HH:mm:ss"):"—";
    string name=DeviceName(d);
-   if(name=="Без имени")name=d.Mac.Substring(Math.Max(0,d.Mac.Length-5));
+   if(name==Bi("Устройство · ","Device · ")+d.Ip)name=Bi("Устройство","Device");
    var fresh=IsFresh(d);
    var host=T(name,12,fg,true);host.Margin=new Thickness(0,0,5,0);
-   row.Content=Columns(new[]{.17,1.04,1.76,1.03},Mono(fresh?"+":"·",14,fresh?neon:sub),host,Mono(d.Ip,11,purple),Mono(time,11,sub));
-   row.ToolTip=DeviceName(d)+"  ·  "+d.Mac+"\n"+L("Впервые в этом сеансе: ")+time;
+   string key=d.Ip+"|"+d.Mac+"|"+name+"|"+time+"|"+fresh+"|"+fg+"|"+Locale.English;
+   row.Tag=d;
+   if(row.Uid==key)continue;
+   row.Uid=key;
+   row.Content=Columns(new[]{.18,1.42,1.48,.92},Mono(fresh?"+":"·",14,fresh?neon:sub),host,Mono(d.Ip,11,purple),Mono(time,11,sub));
+   row.ToolTip=DeviceName(d)+"  ·  "+d.Ip+"  ·  "+d.Mac+"\n"+L("Впервые в этом сеансе: ")+time;
    System.Windows.Automation.AutomationProperties.SetName(row,DeviceName(d)+" "+d.Ip+" "+time);
   }
   lanBack.IsEnabled=lanOffset>0;lanNext.IsEnabled=lanOffset+3<list.Count;

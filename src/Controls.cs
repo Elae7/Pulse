@@ -5,6 +5,38 @@ using System.Windows.Media.Animation;
 using System;
 namespace Pulse {
 internal partial class MainWindow {
+ static readonly Lazy<ControlTemplate> disclosure=new Lazy<ControlTemplate>(()=>
+  (ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"
+  <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
+    xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Expander'>
+   <StackPanel>
+    <ToggleButton IsChecked='{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}'
+       HorizontalAlignment='Left' Cursor='Hand' Foreground='{TemplateBinding Foreground}'
+       Content='{TemplateBinding Header}' FontSize='13' FontWeight='SemiBold'>
+     <ToggleButton.Template>
+      <ControlTemplate TargetType='ToggleButton'>
+       <Border Background='Transparent' Padding='4,0,9,0' Height='32' CornerRadius='9' x:Name='surface'>
+        <StackPanel Orientation='Horizontal' VerticalAlignment='Center'>
+         <Path x:Name='arrow' Data='M2 1 L6 5 L2 9' Width='9' Height='10' Margin='1,0,7,0'
+            Stroke='{TemplateBinding Foreground}' StrokeThickness='1.6' StrokeLineJoin='Round' RenderTransformOrigin='.5,.5'/>
+         <ContentPresenter VerticalAlignment='Center'/>
+        </StackPanel>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property='IsChecked' Value='True'>
+         <Setter TargetName='arrow' Property='RenderTransform'><Setter.Value><RotateTransform Angle='90'/></Setter.Value></Setter>
+        </Trigger>
+        <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='surface' Property='Background' Value='#207CBFFF'/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate>
+     </ToggleButton.Template>
+    </ToggleButton>
+    <ContentPresenter x:Name='items' Visibility='Collapsed' Margin='0,4,0,0'/>
+   </StackPanel>
+   <ControlTemplate.Triggers>
+    <Trigger Property='IsExpanded' Value='True'><Setter TargetName='items' Property='Visibility' Value='Visible'/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>"));
  Button IconBtn(string kind,string label,Action action){
   string data=kind=="play"?"M6 4 L17 10 L6 16 Z":kind=="pause"?"M7 4 V16 M13 4 V16":kind=="widget"?"M2 4 H18 V15 H2 Z M10 9 H16 V13 H10 Z":kind=="report"?"M5 2 H12 L16 6 V18 H5 Z M8 9 H13 M8 13 H13":"M3 5 H17 M3 10 H17 M3 15 H17 M7 3 V7 M13 8 V12 M9 13 V17";
   if(kind=="info")data="M10 1 A9 9 0 1 1 9.99 1 M10 9 V14 M10 6 V6.2";
@@ -83,7 +115,7 @@ internal partial class MainWindow {
  }
  void FillSettings(Window w,StackPanel p,bool expanded){
   p.Children.Clear();w.Background=B(card);
-  var more=new Expander{Header=L("Дополнительно"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
+  var more=new Expander{Template=disclosure.Value,Header=L("Дополнительно"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
   Action refresh=()=>{ApplyAppearance();FillSettings(w,p,more.IsExpanded);};
   p.Children.Add(Between(T("Настройки",19,fg,true),Btn("О приложении",()=>{w.Close();About();})));
   AddLanguagePicker(refresh,p);

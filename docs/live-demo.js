@@ -6,13 +6,13 @@
  section.setAttribute('aria-label',t('Возможности Pinglo 2.24','Pinglo 2.24 features'));
  section.innerHTML='<h2>'+t('Кто использует сеть?','Who is using the network?')+'</h2>'+
  '<div class="live-tabs" role="group"><button aria-pressed="true" data-live="traffic">'+t('Трафик','Traffic')+'</button><button aria-pressed="false" data-live="devices">'+t('Моя сеть','My network')+'</button><button aria-pressed="false" data-live="wifi">'+t('Знакомый Wi-Fi','Familiar Wi-Fi')+'</button></div>'+
- '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.24.1','Sample data · Pinglo 2.24.1')+'</small>';
+ '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.24.2','Sample data · Pinglo 2.24.2')+'</small>';
  document.querySelector('.graph-first').after(section);
  let view='traffic',tick=0;
  const surface=section.querySelector('.live-surface');
  const apps=[['Steam',31.4,.8],['Discord',.4,1.3],['Edge',2.1,.2]];
  function shot(id,label){
-  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=2241" alt="'+label+'">';
+  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=2242" alt="'+label+'">';
  }
  function render(){
   if(view==='traffic'){
