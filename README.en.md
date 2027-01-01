@@ -10,7 +10,7 @@ Network monitoring and diagnostics for Windows. See how your router responds and
 - [**Smart Diagnostics**](docs/health-en.png) checks the connection in one click. Copy the summary or expand the technical details.
 - [**My Network**](docs/network-en.png) lists known devices. Select one to check it, view its addresses or monitor it for this session.
 
-**2.23.0** · [Studio](docs/studio-en.png) · [Radar](docs/radar-en.png) · [Map](docs/netmap-en.png)
+**2.23.1** · [Radar](docs/radar-en.png) · [Map](docs/netmap-en.png)
 
 My Network can notify you when a monitored device responds again. Import a router LAN PCAP to compare traffic by IP. Diagnostics separates router ping from website request time.
 

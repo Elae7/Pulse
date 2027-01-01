@@ -32,7 +32,7 @@ internal partial class MainWindow {
   b.LostMouseCapture+=ButtonMotion;
  }
  void ButtonFocus(object sender,DependencyPropertyChangedEventArgs e){ButtonMotion(sender,null);}
- void ButtonPress(object sender,RoutedEventArgs e){MoveButton((Button)sender,studio?.945:.965);}
+ void ButtonPress(object sender,RoutedEventArgs e){MoveButton((Button)sender,.965);}
  void ButtonMotion(object sender,RoutedEventArgs e){
   var b=(Button)sender;
   MoveButton(b,b.IsMouseOver||b.IsKeyboardFocused?1.012:1);
@@ -69,17 +69,13 @@ internal partial class MainWindow {
    row.Margin=M(2,2);p.Children.Add(row);
   };
   pair(Bi("Тема","Theme"),Bi("Тёмная","Dark"),Bi("Светлая","Light"),!light,()=>light=!light);
-  Action<string> style=id=>{graphite=id=="Graphite";studio=id=="Studio";refresh();};
-  var styles=Between(T(Bi("Стиль","Style"),13,sub,true),Line(
-   Btn("Liquid Glass",()=>style("Glass"),!graphite&&!studio),Btn("Graphite",()=>style("Graphite"),graphite),
-   Btn("Studio",()=>style("Studio"),studio)));
-  styles.Margin=M(2,2);p.Children.Add(styles);
+  pair(Bi("Стиль","Style"),"Liquid Glass","Graphite",!graphite,()=>graphite=!graphite);
   pair(Bi("Анимация","Motion"),"Windows",Bi("Меньше","Reduced"),!reduceMotion,()=>reduceMotion=!reduceMotion);
   var actions=Between(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}),
    Btn(paused?Bi("Продолжить","Resume"):Bi("Пауза","Pause"),()=>{w.Close();TogglePause();},paused,L(paused?"Продолжить замеры":"Пауза замеров")));
   actions.Margin=M(8,0);p.Children.Add(actions);
   var extra=Stack();
-  if(!graphite&&!studio)extra.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
+  if(!graphite)extra.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
   extra.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
   extra.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   extra.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));

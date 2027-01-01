@@ -42,7 +42,7 @@ internal partial class MainWindow {
    key.Padding=new Thickness(0,small?6:7,0,small?6:7);
    key.FontSize=small?12:13;
    if(small){
-    key.BorderThickness=new Thickness(0);modeKeys[k]=key;
+    modeKeys[k]=key;
     key.MouseLeave+=delegate{PaintKey(k);};
     key.PreviewKeyDown+=(s,e)=>{
      if(e.Key!=Key.Right&&e.Key!=Key.Left)return;
@@ -68,7 +68,7 @@ internal partial class MainWindow {
   miniFirst=Mono("",17,green);miniSecond=Mono("",12,purple);
   miniPlot=new Plot(new double[0],null,purple,blue,sub,edge){Height=25,Margin=new Thickness(6,0,6,0)};
   pulseKey=Btn("",()=>{widgetOptions.ShowPing=!widgetOptions.ShowPing;RefreshMini();TracePlot(miniPlot);Persist();},false,"Переключить пинг и трафик",true);
-  pulseKey.BorderThickness=new Thickness(0);pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
+  pulseKey.Background=Refract(false);pulseKey.MouseLeave+=delegate{pulseKey.Background=Refract(false);};pulseKey.Margin=M(5,5);pulseKey.Padding=new Thickness(8,1,8,1);
   pulseKey.Content=Columns(new[]{-1.0,1,-1},new Viewbox{Child=miniFirst,StretchDirection=StretchDirection.DownOnly,MaxWidth=98},miniPlot,new Viewbox{Child=miniSecond,StretchDirection=StretchDirection.DownOnly,MaxWidth=84});
   ToolTipService.SetInitialShowDelay(pulseKey,200);
   miniNav=ModeBar(true);miniNav.Margin=M(0,5);

@@ -5,8 +5,8 @@
  section.className='live-demo';section.id='network-demo';
  section.setAttribute('aria-label',t('Возможности Pinglo 2.23','Pinglo 2.23 features'));
  section.innerHTML='<h2>'+t('Кто занят сетью?','Who is using the network?')+'</h2>'+
- '<div class="live-tabs" role="group"><button aria-pressed="true" data-live="traffic">'+t('Трафик','Traffic')+'</button><button aria-pressed="false" data-live="devices">'+t('Моя сеть','My network')+'</button><button aria-pressed="false" data-live="wifi">'+t('Знакомый Wi-Fi','Familiar Wi-Fi')+'</button><button aria-pressed="false" data-live="studio">Studio</button></div>'+
- '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.23.0','Sample data · Pinglo 2.23.0')+'</small>';
+ '<div class="live-tabs" role="group"><button aria-pressed="true" data-live="traffic">'+t('Трафик','Traffic')+'</button><button aria-pressed="false" data-live="devices">'+t('Моя сеть','My network')+'</button><button aria-pressed="false" data-live="wifi">'+t('Знакомый Wi-Fi','Familiar Wi-Fi')+'</button></div>'+
+ '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.23.1','Sample data · Pinglo 2.23.1')+'</small>';
  document.querySelector('.graph-first').after(section);
  let view='traffic',tick=0;
  const surface=section.querySelector('.live-surface');
@@ -30,9 +30,6 @@
      shot(examples[i],labels[i])+'<p>'+[t('Дай устройству имя. Включи «Следить», чтобы узнать, когда оно снова ответит.','Name a device. Choose Monitor to hear when it responds again.'),t('Схема по записям Windows. Устройство может быть офлайн.','Windows cache. A device may be offline.'),t('Зелёные точки — новые записи за 10 минут.','Green dots mark new records in the last 10 minutes.')][i]+'</p>';
    });
    surface.querySelector('[data-lan]').click();
-  }else if(view==='studio'){
-   surface.innerHTML=shot('studio','Studio')+'<div class="live-wifi"><button data-test-site>'+t('Проверить связь · пример','Check connection · example')+'</button></div><div class="live-note" role="status"></div>';
-   surface.querySelector('[data-test-site]').onclick=()=>surface.querySelector('.live-note').textContent=t('Роутер 9 мс · сайт 284 мс. Время сайта включает обработку запроса.','Router 9 ms · website 284 ms. Website timing includes request processing.');
   }else{
    surface.innerHTML='<div class="live-wifi"><button data-network="home">'+t('Дом','Home')+'</button><button data-network="work">'+t('Работа','Work')+'</button><button data-network="vpn">VPN</button><button data-network="change">'+t('Изменение дома','Change at home')+'</button></div><div class="live-note" role="status">'+t('Выбери пример подключения.','Choose a connection example.')+'</div><p>'+t('Изменения подтверждаются тремя замерами.','Changes are confirmed across three readings.')+'</p>';
   }

@@ -155,7 +155,6 @@ internal partial class MainWindow {
 
  Button MiniButton(string label,Action action,string name=null){
   var button=Btn(label,action,false,name);
-  button.BorderThickness=new Thickness(0);
   button.Background=Refract(false);
   button.Padding=new Thickness(9,6,9,6);
   button.MouseLeave+=delegate{if(button.Tag is bool)UpdateMiniButton(button,(bool)button.Tag);else button.Background=Refract(false);};

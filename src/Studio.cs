@@ -8,8 +8,8 @@ namespace Pulse {
 internal partial class MainWindow {
  bool winter=false;
  int mode=1;
- bool graphite,studio,reduceMotion;
- bool UseGlass {get{return !graphite&&!studio&&!SystemParameters.HighContrast;}}
+ bool graphite,reduceMotion;
+ bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
  bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){
   bg=light?"#F4F5F7":winter?"#090E19":"#090C13";
@@ -19,12 +19,7 @@ internal partial class MainWindow {
   purple=light?"#036B9C":winter?"#72D9FF":"#8DC7FF";
   blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#68F2C4";
   amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#213358";
-  if(studio){
-   bg=light?"#E2E9EB":"#1E262C";card=light?"#F5F9FA":"#303C45";
-   edge=light?"#ABBCC4":"#485962";tint=light?"#FFE6C5":"#523B29";
-   purple=light?"#924400":"#FFB456";blue=light?"#006687":"#71DDF6";
-   sub=light?"#475965":"#BDCBD2";green=light?"#006848":"#9DE8B9";
-  }else if(graphite){
+  if(graphite){
    bg=light?"#EEF0F3":"#15181D";
    card=light?"#FFFFFF":"#20252D";
    edge=light?"#C9D0DA":"#3B4654";

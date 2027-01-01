@@ -39,7 +39,7 @@ The period menu above the chart contains the time range, combined traffic view a
 
 Hover over the number by the clock to open the widget. Click the chart to switch between latency and traffic. Use **Pin** to keep it open and **•••** for widget settings and notification thresholds.
 
-Open **••• → Settings → Language** to follow Windows, switch to Russian or switch to English. Other system languages use English. Use the Liquid Glass, Graphite or Studio options in Settings to change the material. Settings has light and dark palettes, reduced motion and the update check under **About Pinglo**.
+Open **••• → Settings → Language** to follow Windows, switch to Russian or switch to English. Other system languages use English. Use the Liquid Glass or Graphite options in Settings to change the material. Settings has light and dark palettes, reduced motion and the update check under **About Pinglo**.
 
 ## Advanced tools
 

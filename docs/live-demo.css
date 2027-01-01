@@ -17,6 +17,5 @@
 
 
 .live-shot{display:block;width:100%;max-width:614px;height:auto;margin:0 auto 14px;border-radius:12px}
-.live-tabs [data-live=studio][aria-pressed=true]{color:#ffbe72;background:#473522;border-color:#ac7444}
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) .live-shot{animation:lan-in .19s ease-out}}
 @keyframes lan-in{from{opacity:.55;transform:translateY(3px)}}

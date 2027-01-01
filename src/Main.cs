@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.23.0.0")]
+[assembly:AssemblyVersion("2.23.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -71,7 +71,7 @@ internal partial class MainWindow:Window {
     else if(key=="csv")exportAnomalies=value=="1";
     else if(key=="language")Locale.Choice=value;
     else if(key=="light")light=value=="1";
-    else if(key=="appearance"){graphite=value=="graphite";studio=value=="studio";}
+    else if(key=="appearance")graphite=value=="graphite";
     else if(key=="reduceMotion")reduceMotion=value=="1";
     else if(key=="winter")winter=value=="1";
     else if(key=="notify")notify=value=="1";
@@ -91,7 +91,7 @@ internal partial class MainWindow:Window {
   if(previewOnly)return;
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(config));
-   var options=new[]{"sonar="+(sonar?"1":"0"),"csv="+(exportAnomalies?"1":"0"),"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0"),"appearance="+(studio?"studio":graphite?"graphite":"glass"),"reduceMotion="+(reduceMotion?"1":"0"),"language="+Locale.Choice};
+   var options=new[]{"sonar="+(sonar?"1":"0"),"csv="+(exportAnomalies?"1":"0"),"winter="+(winter?"1":"0"),"light="+(light?"1":"0"),"notify="+(notify?"1":"0"),"appearance="+(graphite?"graphite":"glass"),"reduceMotion="+(reduceMotion?"1":"0"),"language="+Locale.Choice};
    File.WriteAllLines(config,options.Concat(widgetOptions.Save()).Concat(labels.Select(x=>x.Key+"="+x.Value)),Encoding.UTF8);
   }
   catch{MessageBox.Show(this,"Изменения доступны только в текущем сеансе.");}
@@ -165,11 +165,11 @@ internal partial class MainWindow:Window {
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
  Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(19),Background=B(card)};}
  // Templates contain only bindings. Share them across dashboard refreshes.
- static readonly ControlTemplate[] buttonTemplates=new ControlTemplate[4];
- ControlTemplate ButtonTemplate(bool stretch){
-  int slot=(stretch?1:0)+(studio?2:0);
+ static readonly ControlTemplate[] buttonTemplates=new ControlTemplate[2];
+ static ControlTemplate ButtonTemplate(bool stretch){
+  int slot=stretch?1:0;
   if(buttonTemplates[slot]!=null)return buttonTemplates[slot];
-  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(studio?15:9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
+  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
   return buttonTemplates[slot]=new ControlTemplate(typeof(Button)){VisualTree=border};
  }
@@ -179,12 +179,6 @@ internal partial class MainWindow:Window {
   b.BorderBrush=B(active?purple:edge);b.BorderThickness=new Thickness(0);
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
   if(hint!=null){b.ToolTip=L(hint);ToolTipService.SetInitialShowDelay(b,300);}
-  if(studio){
-   b.BorderThickness=new Thickness(1,1,1,2);
-   b.Padding=new Thickness(9,6,9,6);
-   b.MouseEnter+=delegate{b.BorderBrush=B(purple);};
-   b.MouseLeave+=delegate{b.BorderBrush=B(active?purple:edge);};
-  }
   AnimateButton(b);b.Click+=delegate{act();};return b;
  }
  void Navigate(int n){if(n==3){networkView=1;n=9;}bool changed=page!=n;revealNetwork=false;page=n;Draw();view.ScrollToTop();if(changed){FadeIn(body);if(n==0)TracePlot(currentPlot);}}

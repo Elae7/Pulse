@@ -37,9 +37,8 @@ $history=$t.GetField('history',$private).GetValue($w)
 foreach($i in 1..16){$history.Add($sample)}
 foreach($locale in "ru","en"){
  $a.GetType("Pulse.Locale").GetField("Choice",[Reflection.BindingFlags]"NonPublic,Static").SetValue($null,$locale)
- foreach($material in 'glass','graphite','studio'){
+ foreach($material in 'glass','graphite'){
  $graphite=$material -eq 'graphite'
- Set-ViewValue 'studio' ($material -eq 'studio')
  Set-ViewValue 'graphite' $graphite
  Set-ViewValue 'reduceMotion' $graphite
  foreach($light in $false,$true){
