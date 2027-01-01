@@ -39,7 +39,7 @@ function inspect(n){
  $('stamp').textContent=stamp+' · Wi-Fi '+wifi+'%'
  chart.setAttribute('aria-valuetext',stamp+', '+samples[n]+' мс, Wi-Fi '+wifi+'%')
  $('jump').textContent=n===peak?'Сейчас →':'К пику ↑'
- $('hint').textContent=n>=37&&n<=44?'Пинг вырос, Wi-Fi ослаб. Проверь ближе к роутеру.':'До роутера меньше 50 мс.'
+ $('hint').textContent=n>=37&&n<=44?'Пинг вырос, Wi-Fi ослаб. Подойди ближе к роутеру.':'До роутера меньше 50 мс.'
 }
 function render(){
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
@@ -114,16 +114,6 @@ $('screen').oninput=e=>{
  if(e.target.id==='chart'){inspect(+e.target.value);return}
  alpha=Number(e.target.value);$('pct').textContent=alpha+' %';$('glass').style.opacity=alpha/100
 }
-function theme(){
- const light=root.dataset.theme==='light'
- $('theme').textContent=light?'☾':'☼'
- $('theme').setAttribute('aria-label',light?'Тёмная тема':'Светлая тема')
-}
-$('theme').onclick=()=>{
- root.dataset.theme=root.dataset.theme==='light'?'dark':'light'
- try{localStorage.setItem('pinglo-console-theme',root.dataset.theme)}catch{}
- theme()
-}
 $('screen').onpointermove=e=>{
  if(e.target.id==='chart'&&e.pointerType==='mouse'&&!e.buttons){
   const box=e.target.getBoundingClientRect()
@@ -159,7 +149,7 @@ $('zoom').onclick=()=>{
  const img=dialog.querySelector('img');img.src=$('shot').src;img.alt=$('shot').alt;dialog.showModal()
 }
 dialog.onclick=()=>dialog.close()
-gallery[0].click();theme();render()
+gallery[0].click();render()
 const miniKeys=[...document.querySelectorAll('.miniTabs button')]
 const miniPanels=['feed','flow','privacy','stealth','lan']
 const notes=['Последние три события сети.','Три приложения с самым большим трафиком за сутки.','DNS, шлюз и обнаруженный туннель.','В приложении ползунок меняет прозрачность окна.','Записи из кэша Windows и время первого появления.']
@@ -207,7 +197,7 @@ function showPanel(show){
  dock.setAttribute('aria-expanded',String(show))
  dock.setAttribute('aria-label',pinned?'Свернуть виджет':show?'Закрепить виджет':'Раскрыть виджет')
  if(show)miniPreview()
- else $('miniNote').textContent='9 мс — задержка до роутера. Клик по значку закрепит окно.'
+ else $('miniNote').textContent='9 мс — время ответа роутера.'
 }
 function hideLater(){
  clearTimeout(delay)

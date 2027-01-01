@@ -27,9 +27,9 @@
     el('maximum').textContent = valid.length ? peak + text(' мс',' ms') : '—';
     el('minimum').textContent = signals.length ? low+'%' : '—';
     el('count').textContent = rows.length;
-    const at = valid.find(r => r.ping === peak);
-    el('coverage').textContent = (at ? text('Пик в ','Peak at ')+at.time+' · ' : '') +
-      text('Без замера пинга — ','Missing readings — ')+(rows.length-valid.length);
+    const missing = rows.length-valid.length;
+    el('coverage').textContent = missing ? text('Без замера пинга — ','Missing readings — ')+missing : '';
+    el('coverage').hidden = !missing;
     // Keep the maximum in each column, including isolated spikes.
     const bins = Array(Math.min(120,rows.length)).fill(null);
     rows.forEach((r,i) => {

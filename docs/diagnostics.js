@@ -64,15 +64,17 @@
   const photo = document.querySelector('[data-product-shot]');
   const sync = () => {
     const graphite = root.dataset.material !== 'glass';
-    material.textContent = graphite ? 'Liquid Glass' : 'Graphite';
-    material.setAttribute('aria-label', (en ? 'Switch to ' : 'Включить ') + material.textContent);
-    material.title = en ? 'Change appearance' : 'Сменить оформление';
+    material.setAttribute('aria-pressed',String(graphite));
+    material.title = (en ? 'Switch to ' : 'Включить ') + (graphite ? 'Liquid Glass' : 'Graphite');
+    const light = root.dataset.theme === 'light';
+    appearance.title = en ? (light ? 'Dark mode' : 'Light mode') : (light ? 'Тёмная тема' : 'Светлая тема');
+    appearance.setAttribute('aria-label',appearance.title);
     if (photo) {
       const key = (graphite ? 'graphite' : 'glass') + (root.dataset.theme === 'light' ? 'Light' : '');
       const source = photo.dataset[key];
       if (source && photo.getAttribute('src') !== source) photo.setAttribute('src', source);
     }
-    if (appearance) appearance.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+
   };
   material.addEventListener('click', () => {
     root.dataset.material = root.dataset.material === 'graphite' ? 'glass' : 'graphite';

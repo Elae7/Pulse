@@ -1,7 +1,7 @@
 body {background:var(--bg)}
 body::before,body::after {display:none}
 nav {gap:clamp(7px,2vw,17px)}
-nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:14px}
+
 .graph-first {display:flex;flex-direction:column;align-items:center;max-width:760px;margin:0 auto}
 .graph-first > :is(#console,.diagnosis-demo) {order:-1;width:min(100%,600px);margin:0}
 .graph-first header {max-width:none;text-align:center;padding:0 4px}
@@ -14,8 +14,8 @@ nav [data-material-toggle] {padding:5px 8px;font-size:12px;border:1px solid var(
 #chartChoice:not([hidden]) {inset-block-start:22.5%;height:13.5%}
 @media (max-width:460px) {
  nav {gap:7px}
- nav [data-material-toggle] {padding-inline:5px;font-size:11px}
- nav #theme {width:27px;height:27px}
+
+
  #console .tabs span {font-size:11px}
 }
 /* One short signal on entry. Content is visible without JS. */
@@ -135,7 +135,7 @@ nav .pro-link,.serial {color:var(--acc);font:600 13px Consolas,monospace}
 @media(max-width:390px){
  nav {gap:6px;padding:6px 8px}
  nav .brand {gap:4px}
- nav [data-material-toggle] {padding-inline:3px}
+
  #console .tabs span {font-size:10px}
  #console .cap {max-width:27%;text-align:right}
  #console .plot {height:80px}
@@ -193,7 +193,7 @@ main > #report {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:ce
 .graph-first header p {font-size:15px;line-height:1.45;color:var(--dim);margin:-12px 0 24px;max-width:31ch}
 @media(max-width:965px){.graph-first header p {font-size:13px;margin:0 auto 15px}}
 
-.graph-first .word {letter-spacing:-.07em;font-weight:800}
+.graph-first .word {letter-spacing:-.042em;font-weight:750}
 :root[data-theme=dark] .word {color:#e1e6ee}
 .graph-first header {position:relative;isolation:isolate}
 .graph-first header::before {
@@ -207,7 +207,7 @@ main > #report {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:ce
  background:linear-gradient(175deg,#f6faff,#ccd9e9 74%,#b5c5d8);
  box-shadow:inset 0 1px 1px white,inset 0 0 0 1px #fff6,0 3px #78889e,0 8px 20px #0002;
 }
-.graph-first .primary span {
+.graph-first .primary > span {
  display:grid;place-items:center;min-height:26px;padding-left:13px;
  border-left:1px solid #445b7840;color:#183356;
 }

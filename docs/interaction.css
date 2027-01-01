@@ -2,14 +2,14 @@
 body,button,input,summary{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 code,output,.readout,.row,.figures,.status,.live-demo,#mini{font-variant-numeric:tabular-nums}
 h2,h3{letter-spacing:-.02em}
-#console #screen{min-height:278px}
+#console #screen{min-height:calc(88px + clamp(45.6px,4.8vw,72px) + clamp(115px,16vh,178px))}
 #console .status{min-height:55px;align-items:center}
 #console #jump{min-width:94px}
 #miniNote{min-height:3em}
 #console .tabs button,.live-demo button,.diagnosis-actions button{border-radius:11px}
 #console .status i,.diagnosis-result strong:before{display:inline-block;content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--mint,#57dbab)}
 .diagnosis-result strong:before{margin-right:8px}
-[data-health=attention] :is(.status i,.diagnosis-result strong:before){background:#ffa765!important}
+[data-health=attention] .status i,[data-health=attention] .diagnosis-result strong:before{background:#ffa765!important}
 #console,.diagnosis-demo{position:relative;isolation:isolate}
 :is(#console,.diagnosis-demo):after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 10% 100%,#ff943319,transparent 58%);opacity:0}
 :is(#console,.diagnosis-demo)[data-health=attention]:after{opacity:1}
@@ -35,13 +35,13 @@ html:not([data-material=graphite]) :is(#dockPanel,dialog,.probe-tip,#feedback,.d
 .confirmed .ack .before{opacity:0;transform:scale(.6)}
 @keyframes breathing{50%{opacity:.55;transform:scale(.84)}}
 @keyframes traceIn{from{transform:scaleY(.6);opacity:.25}}
-@media(max-width:540px){#console #screen{min-height:240px}#console .status{min-height:69px}}
+
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduce]) :is(.tabs button,.live-demo button,.diagnosis-actions button,.action,.primary,.ack>*,#feedback,.probe-tip,#console:after,.diagnosis-demo:after){transition:transform 240ms var(--touch),opacity 240ms var(--touch)}
  html:not([data-motion=reduce]) .probe-tip{transition-duration:95ms}
  html:not([data-motion=reduce]) #dockPanel{transition:transform 270ms var(--ease-out),opacity 205ms var(--ease-out)}
  #sampleClose:after{transition:opacity 180ms var(--touch)}
- html:not([data-motion=reduce]) :is(#console .status i,.diagnosis-result strong:before){animation:breathing 2.6s ease-in-out infinite}
+ html:not([data-motion=reduce]) #console .status i,html:not([data-motion=reduce]) .diagnosis-result strong:before{animation:breathing 2.6s ease-in-out infinite}
  html:not([data-motion=reduce]) .plot svg{transform-origin:bottom;animation:traceIn .32s var(--ease-out)}
  @media(hover:hover){html:not([data-motion=reduce]) :is(.tabs button,.live-demo button,.diagnosis-actions button,.action,.primary):hover{transform:translateY(-1px)}}
  html:not([data-motion=reduce]) :is(.tabs button,.live-demo button,.diagnosis-actions button,.action,.primary):active{transform:scale(.97)}
@@ -51,7 +51,6 @@ html[data-motion=reduce] :is(#dockPanel,#sampleClose:after,.ack>*,#feedback,.pro
 #console .flow code{white-space:nowrap;min-width:max-content}
 #console .cap span{white-space:nowrap}
 @media(max-width:375px){
- #console #screen{min-height:264px}
  #console .flow{grid-template-columns:58px 1fr auto;gap:7px}
  #console .flow code{font-size:10px}
  #console .cap span{font-size:9px}
@@ -62,3 +61,88 @@ dialog button[aria-label],#sampleClose{cursor:default!important}
 :is(#console .tabs,.live-demo,.diagnosis-actions) button:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:#82bcff14;box-shadow:inset 0 1px #ffffff20}
 :is(#console .tabs,.live-demo,.diagnosis-actions) button:hover:after{opacity:1}
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) :is(#console .tabs,.live-demo,.diagnosis-actions) button:after{transition:opacity 240ms var(--touch)}}
+
+/* Keep both appearance switches aligned without moving the navigation. */
+body>nav{padding:7px 8px 7px 14px;gap:16px;max-width:calc(100% - 16px);z-index:20}
+nav>a{display:inline-flex;align-items:center;min-height:34px}
+nav .palette{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--tile);border-radius:22px;padding:2px}
+nav .palette button,nav .palette #theme{display:grid;place-items:center;flex:none;height:32px;margin:0;padding:0 10px;font-size:12px;font-weight:600;line-height:1;border:0;border-radius:18px;background:transparent;color:var(--ink)}
+nav .palette #theme{width:32px;padding:0}
+nav .palette button[aria-pressed=true]{color:var(--acc);background:var(--bg);box-shadow:0 1px 3px #0001}
+nav .palette button:hover,nav .palette #theme:hover{background:var(--panel);color:var(--acc)}
+#theme .moon,[data-theme=light] #theme .sun{display:none}
+[data-theme=light] #theme .moon{display:block}
+.graph-first header .primary{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;gap:16px;padding:10px 18px;font-size:16px;line-height:1.2}
+.graph-first .primary>span{box-sizing:content-box;width:20px;flex:none;padding-left:15px}
+.graph-first .primary .ack,.graph-first .primary .ack>*{display:grid;place-items:center;width:20px;height:20px;line-height:1;font-size:19px}
+.graph-first .primary svg{display:block;flex:none}
+.graph-first header small{padding-left:0;line-height:1.5}
+.graph-first header h1{letter-spacing:-.033em}
+html{scroll-padding-top:92px}
+.live-row strong{min-width:24%}
+.live-row code{text-align:right;min-width:25%}
+.live-meter,.live-meter i{border-radius:5px}
+.live-demo .live-row{padding:14px 2px}
+.live-demo .live-surface{min-height:0}
+.live-surface p{margin:14px 0 0}
+.live-demo h2,#inside-app h2,.view h2,#faq h2,#start h2{letter-spacing:-.035em}
+#report .reportHead h2{font-size:clamp(34px,4vw,56px);line-height:1.06;text-wrap:balance}
+.paper .report-annotation small{margin-top:5px}
+#gallery button,.live-demo button,.diagnosis-actions button{min-height:40px}
+#gallery summary,.demo-more summary{align-items:center}
+#console .status i{flex-shrink:0}
+@media(max-width:965px){
+ #console .plot{height:135px}
+ #console #screen{min-height:260px}
+ body>nav{gap:12px}
+}
+@media(max-width:550px){
+ body>nav{gap:9px;padding:5px 6px 5px 10px;font-size:12px}
+ nav .palette button{padding-inline:8px;font-size:11px}
+ nav .brand{gap:5px}
+ .graph-first header .primary{font-size:15px;padding-inline:16px;gap:13px}
+ .graph-first header .word{font-size:clamp(54px,16vw,72px)}
+ .graph-first header h1{font-size:clamp(21px,5.9vw,26px)}
+  #console .status{padding-top:10px;min-height:64px}
+ .live-demo .live-row{gap:8px}
+ .live-row code{font-size:12px}
+ .live-demo .live-tabs{display:grid;grid-template-columns:auto auto auto}
+ .live-demo .live-tabs button{padding-inline:4px}
+}
+@media(max-width:365px){
+ body>nav{gap:7px;padding-left:8px}
+ nav .brand{font-size:0;gap:0}
+ nav .brand-mark{width:25px;height:25px}
+ #console .plot{height:128px}
+ #console #screen{min-height:240px}
+}
+
+body>nav .pro-link{font:inherit;color:inherit}
+body>nav .palette{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+body>nav .palette button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--panel))}
+.graph-first header p,#console .status,.diagnosis-result p{text-wrap:pretty}
+#report .reportHead p{margin-bottom:6px}
+#report .report-annotation{margin-top:16px;margin-bottom:12px}
+#report .ranges label{font-size:13px;font-weight:600}
+#report .ranges input{min-height:28px;cursor:ew-resize}
+#report .paper{border:1px solid #8794ab40}
+#diagnostics .diagnosis-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:450px}
+#diagnostics .diagnosis-actions button{padding:7px 4px;line-height:1.25}
+#diagnostics .diagnosis-result{min-height:92px}
+#diagnostics .share-case{min-height:40px}
+@media(max-width:550px){
+ #diagnostics .diagnosis-actions button{font-size:12px}
+ #diagnostics .diagnosis-result{min-height:115px}
+ #diagnostics .diagnosis-metrics{font-size:12px}
+ #report .reportHead h2{margin-bottom:14px}
+ main>#report{row-gap:20px}
+ .live-demo h2{font-size:clamp(25px,7vw,34px)}
+ #console .plot{height:128px}
+ #console #screen{min-height:240px}
+}
+@media(max-width:365px){
+ #console .plot{height:156px}
+ #console #screen{min-height:266px}
+ #diagnostics .diagnosis-actions button{font-size:11px;white-space:normal}
+ #diagnostics .diagnosis-result{min-height:135px}
+}

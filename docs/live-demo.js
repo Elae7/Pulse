@@ -4,7 +4,7 @@
  const section=document.createElement('section');
  section.className='live-demo';section.id='network-demo';
  section.setAttribute('aria-label',t('Возможности Pinglo 2.24','Pinglo 2.24 features'));
- section.innerHTML='<h2>'+t('Кто занят сетью?','Who is using the network?')+'</h2>'+
+ section.innerHTML='<h2>'+t('Кто использует сеть?','Who is using the network?')+'</h2>'+
  '<div class="live-tabs" role="group"><button aria-pressed="true" data-live="traffic">'+t('Трафик','Traffic')+'</button><button aria-pressed="false" data-live="devices">'+t('Моя сеть','My network')+'</button><button aria-pressed="false" data-live="wifi">'+t('Знакомый Wi-Fi','Familiar Wi-Fi')+'</button></div>'+
  '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.24.1','Sample data · Pinglo 2.24.1')+'</small>';
  document.querySelector('.graph-first').after(section);
