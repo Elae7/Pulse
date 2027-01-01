@@ -41,12 +41,12 @@ internal partial class MainWindow {
   IEnumerable<Device> list=now.Devices;
   if(page==0)list=list.Take(2);
   else{
-   list=list.Where(p=>(Label(p)+" "+p.Ip+" "+p.Mac).IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
+   list=list.Where(p=>(DeviceName(p)+" "+p.Identity.Make+" "+p.Ip+" "+p.Mac).IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
     .OrderBy(p=>string.Join(".",p.Ip.Split('.').Select(x=>x.PadLeft(3,'0'))));
    if(reverse)list=list.Reverse();
   }
   foreach(var p in list){
-   var dev=p;var row=Columns(widths,T(Label(p),14,fg,true),T(p.Ip,13),T(p.Mac,13,sub),T("●  "+p.Status,12,p.Cached?sub:green),T("›",18,sub));
+   var dev=p;var row=Columns(widths,T(DeviceName(p),14,fg,true),T(p.Ip,13),T(p.Mac,13,sub),T("●  "+p.Status,12,p.Cached?sub:green),T("›",18,sub));
    var item=new Border{Child=row,Padding=new Thickness(8,7,8,7),BorderThickness=new Thickness(0,1,0,0),BorderBrush=B(edge),Background=B(card),Cursor=Cursors.Hand,Focusable=true};
    item.MouseEnter+=delegate{item.Background=B(tint);};item.MouseLeave+=delegate{item.Background=B(card);};
    item.MouseLeftButtonUp+=delegate{DeviceInfo(dev);};item.KeyDown+=(o,e)=>{if(e.Key==Key.Enter)DeviceInfo(dev);};
@@ -66,13 +66,14 @@ internal partial class MainWindow {
   try{Clipboard.SetText(value);b.Content="Скопировано";}catch{b.Content="Повторить";}
  }
  void DeviceInfo(Device d){
-  StackPanel p;var w=Popup(Label(d),out p);
-  p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",d.Status));
-  if(firstSeen.ContainsKey(d.Mac))p.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
-  p.Children.Add(Btn("Проверить порты",()=>DevicePorts(d.Ip),false,"Пять TCP-портов своего устройства в текущей подсети."));
-  p.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));
+  StackPanel p;var w=Popup(DeviceName(d),out p);
+  var extra=Stack();
+  p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",DeviceState(d)));
+  if(firstSeen.ContainsKey(d.Mac))extra.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
+  extra.Children.Add(Btn("Проверить порты",()=>DevicePorts(d.Ip),false,"Пять TCP-портов своего устройства в текущей подсети."));
+  extra.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));
   if(d.Mac!="—"){
-   var vendor=T("Производитель · "+LanScanner.Vendor(d.Mac),13,sub);
+   var vendor=T(IdentityHint(d),13,sub);
    vendor.ToolTip=vendor.Text;p.Children.Add(vendor);
    if(d.Ip!=now.Ip&&d.Ip!=now.Gateway){
     var source=now.Ip;
@@ -80,22 +81,25 @@ internal partial class MainWindow {
      if(now==null||now.Ip!=source||!now.Devices.Any(x=>x.Mac==d.Mac)){MessageBox.Show(w,"Запись изменилась.");return;}
      try{LanScanner.Wake(d.Mac,source);MessageBox.Show(w,"Пакет отправлен. Пробуждение зависит от настроек устройства.");}catch{MessageBox.Show(w,"Не удалось отправить пакет.");}
     });
-    p.Children.Add(wake);
+    extra.Children.Add(wake);
    }
   }
   p.Children.Add(Desc(Bi("Имя хранится на этом ПК. Очисти поле, чтобы забыть его.","Names stay on this PC. Clear the field to forget a name.")));
-  var field=Field(Label(d));field.MaxLength=48;field.IsEnabled=d.Mac!="—";p.Children.Add(field);
+  var field=Field(labels.ContainsKey(d.Mac)?Label(d):"");field.MaxLength=48;field.IsEnabled=d.Mac!="—";
   if(d.Mac!="—"&&d.Ip!=now.Ip&&d.Ip!=now.Gateway){
-   var names=Line();
+   var names=new ContextMenu();
+   var presets=Btn(Bi("Выбрать имя  ▾","Choose name  ▾"),()=>names.IsOpen=true);
+   names.PlacementTarget=presets;
    foreach(string item in new[]{Bi("Телефон","Phone"),Bi("ТВ","TV"),Bi("Принтер","Printer"),Bi("Ноутбук","Laptop"),Bi("Камера","Camera")}){
-    var name=item;var key=Btn(name,()=>{field.Text=name;field.Focus();field.SelectAll();});
-    key.Padding=new Thickness(6,5,6,5);names.Children.Add(key);
+    var name=item;var key=new MenuItem{Header=name};
+    key.Click+=delegate{field.Text=name;field.Focus();field.SelectAll();};names.Items.Add(key);
    }
-   p.Children.Add(names);
-  }
+   p.Children.Add(Between(field,presets));
+  }else p.Children.Add(field);
+  p.Children.Add(new Expander{Header=Bi("Дополнительно","More"),Content=extra,Foreground=B(sub),Margin=M(9,0)});
   Button copy=null;copy=Btn("Копировать IP",()=>Copy(d.Ip,copy));
   var buttons=Line(copy,Btn("Сохранить",()=>{
-   if(d.Mac=="—"||field.Text.Trim().Length==0||field.Text.Trim()==d.Name)labels.Remove(d.Mac);else labels[d.Mac]=field.Text.Trim();
+   if(d.Mac!="—"){if(field.Text.Trim().Length==0)labels.Remove(d.Mac);else labels[d.Mac]=field.Text.Trim();}
    Persist();w.Close();Draw();
   },true));buttons.Margin=M(15);p.Children.Add(buttons);w.ShowDialog();
  }

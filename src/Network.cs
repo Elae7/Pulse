@@ -9,8 +9,11 @@ using System.Text;
 
 namespace Pulse {
 internal class Device {
- public string Ip,Mac,Name,Status;
+ public string Ip,Name,Status;
  public bool Cached,Recent;
+ string mac;
+ public string Mac{get{return mac;}set{mac=value;Identity=DeviceIdentity.Lookup(value);}}
+ internal DeviceIdentity Identity{get;private set;}
  public Device(string ip,string mac,string name,string status,bool cached=false){Ip=ip;Mac=mac;Name=name;Status=status;Cached=cached;}
 }
 internal class Sample {

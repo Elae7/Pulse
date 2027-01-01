@@ -3,16 +3,16 @@
  const t=(ru,enText)=>en?enText:ru;
  const section=document.createElement('section');
  section.className='live-demo';section.id='network-demo';
- section.setAttribute('aria-label',t('Возможности Pinglo 2.23','Pinglo 2.23 features'));
+ section.setAttribute('aria-label',t('Возможности Pinglo 2.24','Pinglo 2.24 features'));
  section.innerHTML='<h2>'+t('Кто занят сетью?','Who is using the network?')+'</h2>'+
  '<div class="live-tabs" role="group"><button aria-pressed="true" data-live="traffic">'+t('Трафик','Traffic')+'</button><button aria-pressed="false" data-live="devices">'+t('Моя сеть','My network')+'</button><button aria-pressed="false" data-live="wifi">'+t('Знакомый Wi-Fi','Familiar Wi-Fi')+'</button></div>'+
- '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.23.1','Sample data · Pinglo 2.23.1')+'</small>';
+ '<div class="live-surface"></div><small>'+t('Демоданные · Pinglo 2.24.0','Sample data · Pinglo 2.24.0')+'</small>';
  document.querySelector('.graph-first').after(section);
  let view='traffic',tick=0;
  const surface=section.querySelector('.live-surface');
  const apps=[['Steam',31.4,.8],['Discord',.4,1.3],['Edge',2.1,.2]];
  function shot(id,label){
-  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=2230" alt="'+label+'">';
+  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=2240" alt="'+label+'">';
  }
  function render(){
   if(view==='traffic'){
@@ -27,7 +27,7 @@
    surface.querySelectorAll('[data-lan]').forEach((btn,i)=>btn.onclick=()=>{
     surface.querySelectorAll('[data-lan]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
     example.innerHTML=i===3?'<div class="live-row leader"><strong>'+t('Телевизор','TV')+' · 192.168.1.24</strong><code>↓ 842 MiB</code></div><div class="live-row"><strong>'+t('Телефон','Phone')+' · 192.168.1.36</strong><code>↓ 31 MiB</code></div><p>'+t('Пример записи с роутера. В приложении объём показан по IP.','Sample router recording. The app shows totals by IP.')+'</p>':
-     shot(examples[i],labels[i])+'<p>'+[t('Дай устройству имя. Включи «Следить», чтобы узнать, когда оно снова ответит.','Name a device. Choose Monitor to hear when it responds again.'),t('Схема по записям Windows. Устройство может быть офлайн.','Windows cache. A device may be offline.'),t('Зелёные точки — новые записи за 10 минут.','Green dots mark new records in the last 10 minutes.')][i]+'</p>';
+     shot(examples[i],labels[i])+'<p>'+[t('По MAC виден производитель. Тип устройства — подсказка. Имя можно изменить.','MAC prefixes suggest a vendor. Device types are estimates. You can rename devices.'),t('Схема по записям Windows. Устройство может быть офлайн.','Windows cache. A device may be offline.'),t('Зелёные точки — новые записи Windows.','Green dots mark new Windows records.')][i]+'</p>';
    });
    surface.querySelector('[data-lan]').click();
   }else{

@@ -30,7 +30,7 @@ internal partial class MainWindow {
   BlockProgram(this,picker.FileName);
  }
  UIElement Radar(){
-  var devices=now==null?new Device[0]:Neighbours(now).OrderByDescending(IsFresh).ThenBy(x=>x.Ip).ToArray();
+  var devices=now==null?new Device[0]:OrderedDevices().Where(CurrentDevice).ToArray();
   var radar=new Canvas{Width=174,Height=174,HorizontalAlignment=HorizontalAlignment.Center,Margin=M(5,5)};
   foreach(int r in new[]{26,52,78}){
    var ring=new Ellipse{Width=r*2,Height=r*2,Stroke=B(blue),Opacity=.24,Fill=B(tint)};
@@ -39,13 +39,13 @@ internal partial class MainWindow {
   var center=Mono("ПК",13,green);Canvas.SetLeft(center,79);Canvas.SetTop(center,78);radar.Children.Add(center);
   for(int j=0;j<Math.Min(24,devices.Length);j++){
    var d=devices[j];double a=j*2.39996,r=36+j%3*18;
-   var dot=Btn("●",()=>SelectDevice(d),false,Label(d)+" · "+d.Ip+" · "+d.Mac);
+   var dot=Btn("●",()=>SelectDevice(d),false,DeviceName(d)+" · "+d.Ip+" · "+IdentityHint(d));
    dot.Padding=new Thickness(0);dot.Margin=M();dot.Width=22;dot.Height=22;dot.FontSize=16;
    dot.Foreground=B(IsFresh(d)?green:blue);dot.MouseLeave+=delegate{dot.Foreground=B(IsFresh(d)?green:blue);};
    Canvas.SetLeft(dot,76+r*Math.Cos(a));Canvas.SetTop(dot,76+r*Math.Sin(a));radar.Children.Add(dot);
   }
   var left=Stack(Between(T(Bi("Радар · ","Radar · ")+devices.Length,15,fg,true),Btn(Bi("Все","All"),()=>NetworkTab(0),false,"Показывает устройства из кэша Windows.")),radar,
-   T(Bi("До 24 из кэша Windows","Up to 24 cached devices"),12,sub),T(Bi("Зелёные — новые за 10 мин","Green · new in last 10 min"),12,green));
+   T(Bi("До 24 из кэша Windows","Up to 24 cached devices"),12,sub),T(Bi("Зелёные — новые записи","Green · new records"),12,green));
   left.ToolTip=Bi("Нажми точку для деталей. Положение условное. Устройство может быть офлайн.","Select a dot for details. Positions are illustrative. Devices may be offline.");
   return PanelBox(left,8);
  }

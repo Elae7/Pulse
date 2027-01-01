@@ -14,7 +14,9 @@ To reduce motion, open **••• → Settings → Motion**. Pinglo also follow
 - **Check internet access.** Click to check DNS and HTTPS for example.org. A reply is evidence that this one site was reachable at the time. The button reports HTTPS response time separately from the router chart. Automatic readings stay local.
 - **History.** Disruptions shows recent episodes from the current session. Events shows connection changes.
 
-**My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change or exit. If a record disappears, Pinglo waits for its MAC. With alerts enabled, a reply after three missed checks or absences triggers one notification if the device previously replied. Map and Radar use the same Windows cache. Positions are illustrative. Name devices under Name & more. A randomized address may change.
+**My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change or exit. If a record disappears, Pinglo waits for its MAC. With alerts enabled, a reply after three missed checks or absences triggers one notification if the device previously replied. Map and Radar use the same Windows cache. Positions are illustrative. Name devices under Details. Pinglo reads the Windows neighbor list on launch and about every two seconds while My Network is open. Older records are collapsed. New records without recent activity move there after a minute. Active records keep their new badge for up to ten minutes. Search includes older records.
+
+Vendor matching runs locally against the embedded IEEE MA-L, MA-M and MA-S registries. A match may identify the adapter maker. Device types are estimates. Locally assigned addresses are excluded. A randomized address may change.
 
 **Traffic → Open PCAP** shows up to 24 busiest IPs in your current private subnet from a router LAN capture. Classic PCAP only, up to 64 MiB and 200,000 packets, IPv4 only. Both ends of local transfers are counted. Address assignments may have changed. A WAN capture may hide clients behind NAT.
 

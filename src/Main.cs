@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.23.1.0")]
+[assembly:AssemblyVersion("2.24.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -98,7 +98,7 @@ internal partial class MainWindow:Window {
  }
  void Note(string label,string info){log.Insert(0,Tuple.Create(DateTime.Now,label,info));if(log.Count>250)log.RemoveAt(log.Count-1);}
  void AdjustInterval(){
-  var interval=TimeSpan.FromSeconds(IsVisible&&page==0&&WindowState!=WindowState.Minimized?1:4);
+  var interval=TimeSpan.FromSeconds(IsVisible&&WindowState!=WindowState.Minimized?(page==0?1:page==9?2:4):4);
   if(timer.Interval!=interval)timer.Interval=interval;
  }
  async void SampleNow(){
@@ -128,8 +128,9 @@ internal partial class MainWindow:Window {
     foreach(var p in s.Devices)if(!previous[p.Ip].Contains(p.Mac))Note("Новая запись",p.Ip+"   "+p.Mac);
    }
    TrackCache(s);
+   now=s;
    if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){if(string.IsNullOrEmpty(s.Tunnel))Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
-   CountWeek(s,false);now=s;history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
+   CountWeek(s,false);history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
   }
   TrackSelectedDevice();
   RefreshTray();if(!IsVisible||WindowState==WindowState.Minimized)return;
@@ -181,7 +182,15 @@ internal partial class MainWindow:Window {
   if(hint!=null){b.ToolTip=L(hint);ToolTipService.SetInitialShowDelay(b,300);}
   AnimateButton(b);b.Click+=delegate{act();};return b;
  }
- void Navigate(int n){if(n==3){networkView=1;n=9;}bool changed=page!=n;revealNetwork=false;page=n;Draw();view.ScrollToTop();if(changed){FadeIn(body);if(n==0)TracePlot(currentPlot);}}
+ void Navigate(int n){
+  if(n==3){networkView=1;n=9;}
+  bool changed=page!=n;revealNetwork=false;page=n;Draw();view.ScrollToTop();
+  if(changed){
+   FadeIn(body);
+   if(n==0)TracePlot(currentPlot);
+   if(n==9&&!previewOnly&&IsVisible&&now!=null&&(DateTime.Now-now.At).TotalSeconds>=2)SampleNow();
+  }
+ }
  void TracePlot(Plot graph){
   if(graph!=null&&MotionEnabled&&(graph.IsVisible||IsVisible&&WindowState!=WindowState.Minimized))graph.Trace();
  }

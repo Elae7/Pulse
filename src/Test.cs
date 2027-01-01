@@ -21,14 +21,14 @@ internal partial class MainWindow{
   foreach(var item in history)RememberIncidentPoint(item);
   now.Devices.Add(new Device(now.Ip,"02:00:00:00:00:01","Этот компьютер","Адаптер"));
   now.Devices.Add(new Device(now.Gateway,"02:00:00:00:00:02","Шлюз","Отвечает"));
-  now.Devices.Add(new Device("192.0.2.24","02:00:00:00:00:03",Bi("Телевизор","TV"),"В кэше",true));
-  now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04",Bi("Принтер","Printer"),"В кэше",true));
+  now.Devices.Add(new Device("192.0.2.24","D0:4D:2C:00:00:03","Без имени","В кэше",true));
+  now.Devices.Add(new Device("192.0.2.36","00:80:77:00:00:04","Без имени","В кэше",true));
   now.Devices[2].Recent=true;
   initialCache=start;firstSeen[now.Devices[3].Mac]=now.At;
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,Bi("Устройство ","Device ")+i,"В кэше",true));
   for(int j=0;j<30;j++)for(int k=8;k<21;k++)if(k%7!=2&&(j>0||k<=DateTime.Now.Hour))hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Observed=140,Signals=140,MinSignal=53,Slow=(j+k)%9==0?1:0,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
-  foreach(string capture in new[]{"health","network","radar","netmap","capture","pro","settings","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"health","network","device","radar","netmap","capture","pro","settings","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="week")historyTab=2;
    if(screen=="lab"){
@@ -48,7 +48,9 @@ internal partial class MainWindow{
    }
    if(screen=="pro"){labTab=4;initialCache=start;firstSeen[now.Devices[2].Mac]=start.AddSeconds(12);}else if(screen=="lab")labTab=0;
    networkView=screen=="radar"?2:screen=="netmap"?1:0;
-   page=networkView>0?9:screen=="health"?8:screen=="network"?9:screen=="pro"?5:screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light"||screen=="graphite-light";graphite=screen=="graphite"||screen=="graphite-light";mode=screen=="ping"||screen.StartsWith("graphite")?1:0;Draw();
+   if(screen=="device"){watchNetwork=now.Id;watchMac=now.Devices[3].Mac;watchIp=now.Devices[3].Ip;}
+   else ClearWatch();
+   page=networkView>0||screen=="device"?9:screen=="health"?8:screen=="network"?9:screen=="pro"?5:screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=screen=="light"||screen=="graphite-light";graphite=screen=="graphite"||screen=="graphite-light";mode=screen=="ping"||screen.StartsWith("graphite")?1:0;Draw();
    if(screen=="wifi"||screen=="compact"){
     for(int key=0;key<4;key++){
      tiles[key].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -175,7 +177,15 @@ internal partial class MainWindow{
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.23.2"))||IsNewerRelease(new Version("2.23.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.24.1"))||IsNewerRelease(new Version("2.24.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
+     DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
+     DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||
+     DeviceIdentity.Lookup("C85CE2700001").Make!="SYNERGY SYSTEMS AND SOLUTIONS"||
+     !DeviceIdentity.Lookup("8C1F64AFA001").Make.StartsWith("DATA ELECTRONIC")||
+     !DeviceIdentity.Lookup("02:80:77:00:00:01").Local||
+     DeviceIdentity.Lookup("FF:FF:FF:FF:FF:FF").Make!=""||
+     DeviceIdentity.Lookup("bad-mac").Make!="")return 116;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
@@ -214,7 +224,7 @@ internal partial class MainWindow{
   pulseKey.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
   if(oldPing==widgetOptions.ShowPing)return 40;
   var packet=LanScanner.Packet("00:11:22:33:44:55");
-  if(packet.Length!=102||packet[5]!=255||packet[101]!=85||LanScanner.Vendor("00:00:0C:00:00:00")=="Неизвестно")return 41;
+  if(packet.Length!=102||packet[5]!=255||packet[101]!=85||!DeviceIdentity.Lookup("00:00:0C:00:00:00").Make.StartsWith("Cisco",StringComparison.OrdinalIgnoreCase))return 41;
   if(!Stats(new[]{new Sample{Probe=true,Ping=9},new Sample{Probe=true,Ping=13}}).StartsWith("4 мс"))return 42;
   var first=new Sample{Gateway="192.0.2.1",AdapterId="nic",Ssid="example",Bssid="sample"};
   first.Devices.Add(new Device(first.Gateway,"00:01:02:03:04:05","router",""));
@@ -297,6 +307,16 @@ internal partial class MainWindow{
   if(lanRows[0].Tag!=extra||lanRows[1].Tag!=null||!IsFresh(extra))return false;
   now.Id="B";now.At=now.At.AddSeconds(4);TrackCache(now);RefreshMini();
   if(onlyNew||IsFresh(extra)||Neighbours(now).Count()!=2)return false;
+  var demo=new Sample{Id="fresh",Ssid="test-cache",At=now.At};
+  var old=new Device("192.168.1.3","00:80:77:00:00:01","Без имени","",true);
+  demo.Devices.Add(old);labels[WifiKey(demo)+"-devices"]="known";
+  var savedSample=now;now=demo;TrackCache(now);
+  if(IsFresh(old)||CurrentDevice(old))return false;
+  demo.At=demo.At.AddSeconds(3);old.Recent=true;TrackCache(now);
+  if(!IsFresh(old)||!CurrentDevice(old))return false;
+  old.Recent=false;demo.At=demo.At.AddSeconds(61);
+  if(CurrentDevice(old))return false;
+  now=savedSample;TrackCache(now);
   widgetOptions.Lan=false;
   return true;
  }
