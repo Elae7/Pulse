@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
   <script defer src="diagnostics.js?v=instrument7"></script>
-  <link rel="stylesheet" href="monolith.css?v=instrument9">
-<script defer src="report.js?v=2212"></script><link rel="stylesheet" href="polish.css?v=1"><script defer src="polish.js?v=1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script></head>
+  <link rel="stylesheet" href="monolith.css?v=instrument10">
+<script defer src="report.js?v=2213b"></script><link rel="stylesheet" href="polish.css?v=1"><script defer src="polish.js?v=1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script></head>
 <body>
   <nav aria-label="Main menu">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" focusable="false"><defs><linearGradient id="mark-sky-1" x2=".45" y2="1"><stop stop-color="#2099ff"/><stop offset="1" stop-color="#4a31e8"/></linearGradient></defs><rect width="34" height="34" rx="10" fill="url(#mark-sky-1)"/><g stroke="white" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="mark-gaze"><path class="mark-eyes" d="M11 12v3 M23 12v3" stroke-width="3.8"/></g><path d="M7 21H11L14 24L18 18L21 21H27" stroke-width="2.7"/></g></svg></span>Pinglo</a>
@@ -53,12 +53,12 @@
       </section>
     </div>
     <section id="report" aria-labelledby="reportTitle">
-  <div class="reportHead"><div class="serial">PINGLO PRO &nbsp; / &nbsp; WINDOWS + WEB</div>
-  <h2 id="reportTitle">30 days in one PDF.</h2>
-  <p>Monitor → History → Pro · PDF.</p>
+  <div class="reportHead"><h2 id="reportTitle">A chart for your provider</h2>
+  <p>Pick the time your connection dropped and save the chart as a PDF.</p>
+  <details class="more-tools"><summary>Advanced</summary><small>In Pinglo: Ctrl + K → report → Замеры (readings).</small>
   <button id="openMetrics">Open CSV ↗</button>
   <input type="file" id="metricsFile" accept=".csv" hidden>
-  <details><summary>Where is my file?</summary>In Pinglo press Ctrl + K → report → Замеры (readings). Open Pinglo-metrics.csv here. Your file stays in the browser.</details>
+  </details>
   <output id="reportError" role="alert"></output></div>
   <article class="paper">
     <div class="receipt"><b>Pinglo</b><span id="source"></span></div>
@@ -70,14 +70,15 @@
     <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
   </article>
 </section>
-    <section class="view"><h2>Inside Pinglo.</h2><button id="switchView"><img src="ping-en.png?v=2212" alt="Pinglo dashboard"><span>Smart Diagnostics ↔</span></button></section>
+    <section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Ping</button><button data-shot="flow">Traffic</button><button data-shot="network">Devices</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><img id="insideShot" src="ping-en.png" alt="Ping dashboard"></section>
     <section id="start">
       <h2>Get started</h2>
     <details><summary>Is Pinglo free?</summary>Yes, including Pro on Windows and the web. No account or installation needed.</details>
+      <details><summary>Does Pinglo need administrator rights?</summary>Daily use needs no administrator rights. Windows asks for permission to capture traffic. Changing firewall rules requires running Pinglo as administrator.</details>
       <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
       <details>
         <summary>Why might Windows show a warning?</summary>
-        Pinglo.exe is currently unsigned. SmartScreen may warn you when Windows has little information about the file. Download Pinglo.exe from the <a href="https://github.com/Elae7/Pulse/releases/latest">official GitHub release</a>.
+        Pinglo is free and distributed without a paid signing certificate. You can inspect the source on <a href="https://github.com/Elae7/Pulse">GitHub</a>. If you downloaded the official release and want to run it, select “More info” → “Run anyway” when available.
         <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">How SmartScreen works</a>
       </details>
     </section>

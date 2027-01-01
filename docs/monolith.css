@@ -279,3 +279,17 @@ footer > a {display:flex;align-items:center;min-height:40px}
  footer > span {margin:0;justify-self:end}
  footer > a:last-child {justify-self:end}
 }
+.view #insideShot {display:block;width:min(100%,614px);margin:18px auto;height:auto}
+#gallery {align-items:baseline;gap:6px}
+#gallery .more-tools {flex:1 0 100%;text-align:left}
+#gallery .more-tools button {margin:3px;min-width:0}
+.more-tools summary,#console .demo-more summary {width:fit-content;font-size:13px;color:var(--dim);gap:8px;min-height:36px}
+.more-tools summary::after,#console .demo-more summary::after {content:"▾";color:var(--acc)}
+.more-tools[open] summary::after,#console .demo-more[open] summary::after {transform:rotate(180deg)}
+#gallery details {padding:0;border:0}
+.reportHead .more-tools {max-width:none}
+.reportHead .more-tools small {display:block;margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) .more-tools[open] button {animation:arrive .18s ease-out}
+}
+.view #insideShot {aspect-ratio:614/392;object-fit:contain}
