@@ -15,8 +15,8 @@
 if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+location.hash)
 try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
 </script>
-<script defer src="landing.js?v=instrument7"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
-<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument7"></script><link rel="stylesheet" href="monolith.css?v=instrument10"><script defer src="report.js?v=2"></script><link rel="stylesheet" href="polish.css?v=1"><script defer src="polish.js?v=1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script></head>
+<script defer src="landing.js?v=2220"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
+<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=instrument7"></script><link rel="stylesheet" href="monolith.css?v=instrument10"><script defer src="report.js?v=2"></script><link rel="stylesheet" href="polish.css?v=1"><script defer src="polish.js?v=1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2220"><script defer src="live-demo.js?v=2220"></script></head>
 <body>
 <nav aria-label="Главное меню"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" focusable="false"><defs><linearGradient id="mark-sky-1" x2=".45" y2="1"><stop stop-color="#2099ff"/><stop offset="1" stop-color="#4a31e8"/></linearGradient></defs><rect width="34" height="34" rx="10" fill="url(#mark-sky-1)"/><g stroke="white" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="mark-gaze"><path class="mark-eyes" d="M11 12v3 M23 12v3" stroke-width="3.8"/></g><path d="M7 21H11L14 24L18 18L21 21H27" stroke-width="2.7"/></g></svg></span>Pinglo</a><a href="en.html" lang="en" hreflang="en">EN</a><a href="#diagnostics">Демо</a><a class="pro-link" href="#report">Pro</a><button type="button" data-material-toggle>Graphite</button><button id="theme" aria-label="Сменить светлую или тёмную палитру">☼</button></nav>
 <main id="top">
@@ -87,7 +87,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 </div></div></div></section>
 <section id="inside-app"><div class="version">ГЛАВНОЕ ОКНО</div><h2>Загляни в Pinglo</h2><p id="galleryHint" role="status">Нажми на показатель.</p>
 <div class="shots"><div id="gallery"><button data-img="ping">Пинг</button><button data-img="flow">Трафик</button><button data-img="network">Устройства</button><details class="more-tools"><summary>Ещё</summary><button data-img="health">Диагностика</button><button data-img="week">Pro</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></details></div>
-<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2212" loading="lazy" alt="Окно Pinglo"></button>
+<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=2220" loading="lazy" alt="Окно Pinglo"></button>
 <div id="chartChoice" role="group" aria-label="Показатель графика">
 <button data-plot="ping" aria-label="Пинг" aria-pressed="true"></button>
 <button data-plot="receive" aria-label="Загрузка"></button>
@@ -105,12 +105,12 @@ try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-
 </section>
 <section id="faq"><h2>Запуск и вопросы</h2>
     <details><summary>Сколько стоит?</summary>Pinglo Pro бесплатен и в приложении, и на сайте. Установка и аккаунт не нужны.</details>
-<details><summary>Когда Windows попросит разрешение?</summary>Для обычной работы права администратора не нужны. Windows попросит разрешение при захвате трафика. Чтобы менять правила брандмауэра, запусти Pinglo от администратора.</details>
+<details><summary>Когда Windows попросит разрешение?</summary>Для обычной работы права администратора не нужны. Windows попросит разрешение для скорости по программам и захвата трафика. Чтобы менять правила брандмауэра, запусти Pinglo от администратора.</details>
 <details><summary>Как запустить Pinglo?</summary>Скачай и открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. При обновлении закрой старую версию через значок у часов. Если значок скрыт, загляни в меню ↑.</details>
 <details id="smartscreen"><summary>Почему Windows показывает предупреждение?</summary>Pinglo бесплатен и распространяется без платной цифровой подписи. Исходный код доступен на <a href="https://github.com/Elae7/Pulse">GitHub</a>. Если скачал официальный релиз и хочешь запустить файл, выбери «Подробнее» → «Выполнить в любом случае», если кнопка доступна.</details>
 <details><summary>Почему игра лагает, а пинг низкий?</summary>Pinglo измеряет путь до роутера. Задержка может быть дальше, например на пути к серверу игры.</details>
-<details><summary>Виден ли трафик в реальном времени?</summary><p>Да, для всего ПК. Расход по программам за сутки Windows показывает с задержкой, если данные доступны.</p></details>
-<details><summary>Видны ли все устройства в сети?</summary><p>Только те, которые запомнила Windows. Отключённые устройства могут остаться в списке.</p></details>
+<details><summary>Виден ли трафик в реальном времени?</summary><p>Да. В «Трафике» нажми «Скорость сейчас». Windows запросит разрешение. Главная программа выделена звездой. Сбор идёт, пока открыт трафик.</p></details>
+<details><summary>Видны ли все устройства в сети?</summary><p>Windows показывает недавно активные устройства. Новые отмечены зелёным, старые спрятаны под «Видели раньше». Полнота списка зависит от Windows.</p></details>
 <details><summary>Какие изменения заметит Pinglo?</summary><p>Смену DNS, шлюза или появление VPN-адаптера. Это может произойти при обычной смене сети.</p></details>
 </section>
 <div class="extras" role="group" aria-label="Демо и справка">

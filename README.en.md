@@ -10,6 +10,8 @@ Network monitoring and diagnostics for Windows. See how your router responds and
 - [**Smart Diagnostics**](docs/health-en.png) checks the connection in one click. Copy the summary or expand the technical details.
 - [**My Network**](docs/network-en.png) lists known devices. Select one to check it, view its addresses or monitor it for this session.
 
+**New in 2.22.0** — live app speeds on demand, recent devices first and quieter alerts for familiar Wi-Fi. Windows requests permission for live speeds. Collection stops when the traffic view closes. Local traffic is included.
+
 Open **•••** for the widget, tools and settings.
 
 ## Get started

@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 const root=document.documentElement
 const tabs=[...document.querySelectorAll('[data-mode]')]
-const data=[['Steam',2290,38],['Edge',506,15],['Discord',257,178],['Spotify',89,8]]
+const data=[['Steam',31.4,.8],['Edge',2.1,.2],['Discord',.4,1.3],['Spotify',.1,.01]]
 const items=[['19:41:35','Пик пинга','245 мс'],['19:41:30','Запись LAN','192.0.2.24'],['19:40:00','Сеть подключена','Wi-Fi']]
 const devices=[['Телевизор','24','19:41:30'],['Принтер','36','19:40:00'],['Планшет','61','19:40:00']]
 let mode=5,upload=false,vpn=false,alpha=60,fold=false,onlyNew=false,selected=-1,tick=0,filter=false
@@ -59,11 +59,11 @@ function render(){
   body=visible.slice(0,5).map(e=>'<div class="row"><small>'+e[0]+'</small><b>'+e[1]+'</b><code>'+e[2]+'</code></div>').join('')||'<p>Нажми «+ Событие», чтобы увидеть смену DNS.</p>'
   hint='Смоделируй событие. Лента обновится сразу.'
  }else if(mode===1){
-  title='За 24 часа'
+  title='Скорость сейчас'
   tools=action('down','↓ Загрузка',!upload)+action('up','↑ Отдача',upload)
   const k=upload?2:1,rows=[...data].sort((a,b)=>b[k]-a[k])
-  body=rows.map(e=>'<div class="row flow"><b>'+e[0]+'</b><div class="track"><div style="width:'+100*e[k]/rows[0][k]+'%"></div></div><code>'+e[k]+' МБ</code></div>').join('')
-  hint=rows[0][0]+(upload?' отправил':' загрузил')+' больше всех за сутки.'
+  body=rows.map(e=>'<div class="row flow"><b>'+e[0]+'</b><div class="track"><div style="width:'+100*e[k]/rows[0][k]+'%"></div></div><code>'+e[k]+' Мбит/с</code></div>').join('')
+  hint=rows[0][0]+(upload?' отправляет':' загружает')+' больше всех. Демоданные · включая локальную сеть.'
  }else if(mode===2){
   title='Настройки сети'
   tools=action('vpn',vpn?'Убрать VPN':'Имитировать VPN',vpn)
@@ -78,7 +78,7 @@ function render(){
   title='Устройства'
   tools=action('new',onlyNew?'Все':'Новые +1',onlyNew)+action('fold',fold?'Развернуть':'Свернуть',fold)
   body=fold?'<button class="strip" id="expand">LAN 03　 +1　 192.0.2.24 ▾</button>':devices.slice(0,onlyNew?1:3).map((e,i)=>'<button class="row host" id="host'+i+'"><b>'+(i?'':'+ ')+e[0]+'</b><code>192.0.2.'+e[1]+'</code><small>'+e[2]+'</small></button>').join('')+(selected>=0?'<p>'+devices[selected][0]+' · MAC 02:00:00:00:00:'+devices[selected][1]+' · Впервые в '+devices[selected][2]+'</p>':'')
-  hint='Из кэша Windows. Нажми на устройство, чтобы увидеть MAC.'
+  hint='Данные Windows · новая запись может быть знакомым устройством.'
  }
  screen.innerHTML='<div class="tools"><h3>'+title+'</h3><div>'+tools+'</div></div>'+body
  $('hint').textContent=hint

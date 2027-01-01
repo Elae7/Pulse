@@ -1,0 +1,17 @@
+.live-demo{max-width:760px;margin:0 auto 100px}
+.live-demo h2{margin-bottom:20px}
+.live-tabs,.live-wifi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.live-tabs button,.live-wifi button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;font-size:14px}
+.live-demo button[aria-pressed=true]{background:var(--tile);color:var(--acc)}
+.live-surface{padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel);min-height:240px}
+.live-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.live-row.leader{color:var(--mint)}
+.live-meter{flex:1;max-width:200px;height:5px;background:var(--line)}
+.live-meter i{display:block;height:100%;border-radius:0;background:var(--acc);box-shadow:none}
+.live-surface p,.live-demo>small{font-size:12px;color:var(--dim);line-height:1.55}
+.live-demo>small{display:block;margin-top:12px}
+.live-note{padding:18px 0;color:var(--acc)}
+.live-row code{white-space:nowrap;font-size:13px}
+@media(max-width:520px){.live-surface{padding:12px}.live-row{gap:9px}.live-meter{max-width:60px}.live-tabs button{font-size:12px;padding:7px 10px}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) .live-meter i{transition:width .6s ease}}
+
