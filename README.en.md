@@ -20,4 +20,4 @@ Open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. No installation
 
 **License.** A license file has yet to be published.
 
-Created by **Elae7** with AI assistance.
+Created by **Elae7**.

@@ -6,6 +6,8 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 
 ## Understand your connection
 
+To reduce motion, open **••• → Settings → More options → Motion**. Pinglo also follows the Windows animation setting.
+
 - **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
 - **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
 - **Smart Diagnostics.** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
