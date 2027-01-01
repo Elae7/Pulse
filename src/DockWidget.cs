@@ -69,8 +69,8 @@ internal partial class MainWindow {
   var warn=DateTime.Now<warningUntil;
   var unavailable=s==null||double.IsNaN(s.Ping);
   var label=warn?"!":paused?"Ⅱ":unavailable?"–":s.Ping>=100?"99+":s.Ping.ToString("0");
-  var tip=warn?L(warningText):paused?L("Пауза"):s==null?L("Нет сети"):F(s.Ping)+" "+Locale.Ms+" · ↓ "+F(s.Down)+" ↑ "+F(s.Up)+" "+Locale.Mbps;
-  tray.Update(label,warn||(!paused&&!unavailable&&s.Ping>widgetOptions.AlertThreshold),"Pinglo · "+tip);
+  var tip=warn?ConnectionText+" · "+L(warningText):ConnectionText;
+  tray.Update(label,warn||LiveConnection.IsProblem(CurrentDiagnosis()),"Pinglo · "+tip);
  }
  void DockCommand(){
   if(tray==null||!tray.Ready){MessageBox.Show(this,"Значок Windows недоступен. Попробуй перезапустить Pinglo.");return;}

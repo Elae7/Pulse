@@ -1,11 +1,11 @@
-В «Мониторе» видно главное — задержку, трафик и состояние связи. В «Диагностике» одна кнопка запуска. Открой «Подробности», чтобы увидеть и скопировать технические результаты.
+Текущий статус связи теперь над графиком. Главная, диагностика, виджет и уведомления используют одну оценку. Одиночный пропуск остаётся в истории. Повторяющаяся проблема меняет статус, а после трёх нормальных замеров Pinglo показывает восстановление.
 
-В «Моей сети» выбери устройство и нажми «Проверить» или «Следить». IP, MAC и задержка раскрываются в сведениях об устройстве.
+Последний сбой открывается под графиком. Результат проверки сайта виден отдельно. DNS, HTTPS и замеры роутера доступны в «Подробностях».
 
-Закрой предыдущую версию через значок у часов и открой Pinglo.exe. Windows 10/11, .NET Framework 4.8. Файл без цифровой подписи.
+Перед запуском закрой прошлую версию через значок у часов. Windows 10/11, .NET Framework 4.8. EXE без цифровой подписи.
 
 ---
 
-Monitor shows latency, traffic and a connection status. Diagnostics starts with one button. Expand Details to include the technical readings when you copy the result. Select a device in My Network to check it, monitor it or see its addresses.
+The live connection status now appears above the chart and is shared by Diagnostics, the widget and notifications. The latest disruption opens separately. Website checks have a separate result, with technical readings under Details.
 
-Quit the previous version before launching Pinglo.exe. Windows 10/11, .NET Framework 4.8. Unsigned.
+Quit the previous version from the tray before running Pinglo.exe. Windows 10/11, .NET Framework 4.8. The EXE is unsigned.

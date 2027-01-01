@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Pulse {
-internal enum Diagnosis { Starting, NoAdapter, ReadUnavailable, NoProbe, WeakWifi, WifiAndDelay, RouterSilent, RouterSlow, RouterSteady }
+internal enum Diagnosis { Starting, NoAdapter, ReadUnavailable, NoProbe, WeakWifi, WifiAndDelay, RouterSilent, RouterSlow, RouterSteady, Recovered, Paused }
 
 // Pure rules. The caller supplies observations from the selected interface.
 internal static class Diagnostics {

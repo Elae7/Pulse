@@ -154,7 +154,9 @@ internal partial class MainWindow {
   int first=Array.FindIndex(incident.Segment,x=>x.At==incident.Start);
   int last=Array.FindLastIndex(incident.Segment,x=>x.IsBad);
   var diagnosis=Diagnostics.Assess(incident.Segment,first,last);
-  panel.Children.Add(T(DiagnosisTitle(diagnosis),16,purple,true));
+  string summary=diagnosis==Diagnosis.RouterSilent?"Роутер пропускал ответы":
+   diagnosis==Diagnosis.RouterSlow?"Роутер отвечал медленно":DiagnosisTitle(diagnosis);
+  panel.Children.Add(T(summary,16,purple,true));
   panel.Children.Add(Desc(DiagnosisAdvice(diagnosis)));
   panel.Children.Add(Desc("Цветом выделен сбой. Маркер можно двигать мышью или стрелками."));
  }

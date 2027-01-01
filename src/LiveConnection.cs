@@ -1,0 +1,79 @@
+using System;
+
+namespace Pulse {
+// Tracks current conditions. Incident cards keep their own history of individual spikes.
+internal sealed class LiveConnection {
+ const int RequiredSamples = 3;
+ Diagnosis status, candidate;
+ int consecutive;
+ DateTime lastAt, recoveredAt;
+ string connection;
+ bool wasDisconnected;
+
+ internal Diagnosis Status {
+  get {
+   if(status==Diagnosis.Recovered&&lastAt-recoveredAt>=TimeSpan.FromSeconds(45))
+    return Diagnosis.RouterSteady;
+   return status;
+  }
+ }
+
+ internal static bool IsProblem(Diagnosis value){
+  return value==Diagnosis.NoAdapter||value==Diagnosis.WeakWifi||value==Diagnosis.WifiAndDelay||
+    value==Diagnosis.RouterSilent||value==Diagnosis.RouterSlow;
+ }
+
+ internal void Reset(){
+  status=candidate=Diagnosis.Starting;
+  connection=null;
+  lastAt=recoveredAt=DateTime.MinValue;
+  consecutive=0;
+  wasDisconnected=false;
+ }
+
+ internal void Observe(Sample sample, bool readFailed, int threshold){
+  if(sample==null){
+   wasDisconnected=(!readFailed&&connection!=null)||wasDisconnected;
+   status=readFailed?Diagnosis.ReadUnavailable:Diagnosis.NoAdapter;
+   candidate=Diagnosis.Starting;
+   consecutive=0;
+   lastAt=DateTime.MinValue;
+   return;
+  }
+  bool changed=connection!=null&&sample.Id!=connection;
+  bool gap=lastAt!=DateTime.MinValue&&(sample.At<=lastAt||sample.At-lastAt>TimeSpan.FromSeconds(15));
+  if(changed||gap)Reset();
+  connection=sample.Id;
+  lastAt=sample.At;
+
+  if(!sample.Probe){
+   candidate=status=Diagnosis.NoProbe;
+   consecutive=0;
+   return;
+  }
+
+  if(status==Diagnosis.NoAdapter||status==Diagnosis.ReadUnavailable||status==Diagnosis.NoProbe)
+   status=Diagnosis.Starting;
+
+  bool weak=sample.Wifi&&sample.Signal>=0&&sample.Signal<45;
+  bool silent=double.IsNaN(sample.Ping);
+  bool slow=sample.Ping>threshold;
+  var observed=weak&&(silent||slow)?Diagnosis.WifiAndDelay:
+   silent?Diagnosis.RouterSilent:slow?Diagnosis.RouterSlow:weak?Diagnosis.WeakWifi:Diagnosis.RouterSteady;
+
+  if(candidate!=observed){candidate=observed;consecutive=1;}
+  else if(consecutive<RequiredSamples)consecutive++;
+  if(consecutive<RequiredSamples)return;
+  if(observed==Diagnosis.RouterSteady){
+   if(IsProblem(status)||wasDisconnected){
+    recoveredAt=sample.At;
+    status=Diagnosis.Recovered;
+    wasDisconnected=false;
+   }else if(status!=Diagnosis.Recovered)status=observed;
+  }else{
+   status=observed;
+   wasDisconnected=false;
+  }
+ }
+}
+}

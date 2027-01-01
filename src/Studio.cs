@@ -95,8 +95,10 @@ internal partial class MainWindow {
   top.Margin=M(0,6);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
-  paused=!paused;Draw();
-  if(paused){slow=loss=0;RefreshTray();}else SampleNow();
+  paused=!paused;
+  connectionStatus.Reset();notifiedConnectionIssue=false;
+  Draw();RefreshTray();
+  if(!paused)SampleNow();
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;

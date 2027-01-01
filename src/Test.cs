@@ -12,8 +12,13 @@ internal partial class MainWindow{
   var start=new DateTime(2026,1,1,15,37,0);
   for(int j=0;j<=75;j++){
    now=new Sample{At=start.AddSeconds(4*j),Id="demo",Ip="192.0.2.18",Gateway="192.0.2.1",Adapter="Пример данных",Wifi=true,Probe=true,Link=300,Down=6+3*Math.Sin(j/3.0)+22*Math.Pow(Math.Sin(j/8.0),8)+24*Math.Pow(Math.Sin(j/5.3),16)+j%4,Up=1.6+5*Math.Pow(Math.Sin(j/3.0),8)+j%3,Ping=14+Math.Round(5*Math.Sin(j*.9))+j%3,Signal=81+j%6};
-   history.Add(now);RememberIncidentPoint(now);
+   history.Add(now);RememberIncidentPoint(now);connectionStatus.Observe(now,false,widgetOptions.AlertThreshold);
   }
+  history[64].Ping=173;
+  history[65].Ping=245;
+  history[66].Ping=187;
+  incidentPoints.Clear();
+  foreach(var item in history)RememberIncidentPoint(item);
   now.Devices.Add(new Device(now.Ip,"02:00:00:00:00:01","Этот компьютер","Адаптер"));
   now.Devices.Add(new Device(now.Gateway,"02:00:00:00:00:02","Шлюз","Отвечает"));
   now.Devices.Add(new Device("192.0.2.24","02:00:00:00:00:03",Bi("Телевизор","TV"),"В кэше",true));
@@ -141,7 +146,7 @@ internal partial class MainWindow{
   slowWave.Move(1);
   if(marker.X>0)return 19;
   if(!TestIncidents())return 24;
-  if(!TestRecovery())return 29;
+  if(!TestLiveConnection())return 29;
   var qualityAt=new DateTime(2026,1,1);
   var quality=LinkQuality.Measure(new[]{
    new Sample{At=qualityAt,Id="A",Probe=true,Ping=8},
@@ -152,16 +157,14 @@ internal partial class MainWindow{
   if(quality.Attempts!=4||quality.MissedPercent!=25||quality.Jitter!=6||
    !double.IsNaN(LinkQuality.Measure(new Sample[0]).Jitter))return 30;
   var reached=new ExternalCheck{Result=ExternalResult.SiteReached,DnsMilliseconds=12};
-  var stable=new LinkQuality{Attempts=6,Missed=0};
-  if(HealthConclusion(reached,Diagnosis.RouterSteady,stable,10)!="Соединение стабильно")return 102;
-  if(HealthConclusion(reached,Diagnosis.RouterSteady,quality,10)=="Соединение стабильно")return 103;
+  if(WebsiteSummary(reached)!="Тестовый сайт ответил")return 102;
   reached.DnsMilliseconds=600;
-  if(!HealthConclusion(reached,Diagnosis.RouterSteady,stable,10).Contains("0,5"))return 104;
+  if(!WebsiteSummary(reached).Contains("адреса"))return 104;
   reached.Result=ExternalResult.DnsUnavailable;
-  if(!HealthConclusion(reached,Diagnosis.RouterSteady,stable,10).Contains("адрес"))return 105;
+  if(!WebsiteSummary(reached).Contains("адрес"))return 105;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.21.2"))||IsNewerRelease(new Version("2.21.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.21.3"))||IsNewerRelease(new Version("2.21.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
@@ -242,8 +245,12 @@ internal partial class MainWindow{
 
   widgetOptions.Lan=false;widgetOptions.ShowPing=true;widgetOptions.AlertThreshold=150;
   now=new Sample{Ping=151,Probe=true,Wifi=true,Signal=73};
+  connectionStatus.Reset();
+  for(int i=0;i<3;i++)connectionStatus.Observe(new Sample{Id="widget-test",At=now.At.AddSeconds(i),Probe=true,Ping=151},false,widgetOptions.AlertThreshold);
   MiniBody();
-  if(miniFirst.Text!="151 мс"||miniSecond.Text!="Wi-Fi 73%"||!pulseKey.ToolTip.ToString().Contains("150 мс"))return false;
+  if(miniFirst.Text!="151 мс"||miniSecond.Text!="Wi-Fi 73%"||miniStatus.Text!="Медленный ответ"||
+     !pulseKey.ToolTip.ToString().StartsWith(ConnectionText+" · "))return false;
+  connectionStatus.Reset();
   widgetOptions.ShowPing=false;
   RefreshMini();
   if(!miniFirst.Text.StartsWith("↓")||!miniSecond.Text.StartsWith("↑"))return false;
@@ -266,37 +273,36 @@ internal partial class MainWindow{
   now.Id="B";now.At=now.At.AddSeconds(4);TrackCache(now);RefreshMini();
   if(onlyNew||IsFresh(extra)||Neighbours(now).Count()!=2)return false;
   widgetOptions.Lan=false;
-  slow=loss=0;lastWarning=DateTime.MinValue;
-  var at=new DateTime(2026,1,1,10,0,0);
-  var atLimit=new Sample{Ping=150,Probe=true};
-  for(int second=0;second<12;second+=4)if(SampleWarning(atLimit,at.AddSeconds(second))!=null)return false;
-  if(SampleWarning(now,at.AddSeconds(12))!=null||SampleWarning(now,at.AddSeconds(16))!=null)return false;
-  string warning=SampleWarning(now,at.AddSeconds(20));
-  if(warning==null||!warning.Contains("150 мс"))return false;
-  SampleWarning(atLimit,at.AddSeconds(24));
-  for(int second=28;second<40;second+=4)if(SampleWarning(now,at.AddSeconds(second))!=null)return false;
-  var missed=new Sample{Probe=true};
-  if(SampleWarning(new Sample{Probe=false},at.AddMinutes(6))!=null||
-     SampleWarning(missed,at.AddSeconds(364))!=null||SampleWarning(missed,at.AddSeconds(368))!=null)return false;
-  warning=SampleWarning(missed,at.AddSeconds(372));
-  return warning!=null&&warning.Contains("не ответил");
+  return true;
  }
- bool TestRecovery(){
-  var prior=now;
-  var at=new DateTime(2026,1,1,10,0,0);
-  now=null;
-  var bad=new Sample{Id="test-recovery",At=at,Probe=true,Ping=double.NaN};
-  RecordRecovery(bad);now=bad;
-  for(int i=1;i<=3;i++){
-   var good=new Sample{Id=bad.Id,At=at.AddSeconds(i*4),Probe=true,Ping=9};
-   RecordRecovery(good);now=good;
-   if(i<3&&recoveredAt!=DateTime.MinValue)return false;
-  }
-  bool result=recoveredAt==now.At&&log[0].Item2=="Связь с роутером восстановилась";
-  RecordRecovery(new Sample{Id="other",At=at.AddSeconds(16),Probe=true,Ping=8});
-  result=result&&recoveredAt==DateTime.MinValue;
-  now=prior;
-  return result;
+ static bool TestLiveConnection(){
+  var tracker=new LiveConnection();
+  var start=new DateTime(2026,1,1);
+  int seconds=0;
+  Action<double,string> feed=(ping,id)=>tracker.Observe(new Sample{
+   Id=id,At=start.AddSeconds(seconds++),Probe=true,Ping=ping},false,150);
+  for(int i=0;i<3;i++)feed(150,"A");
+  if(tracker.Status!=Diagnosis.RouterSteady)return false;
+  feed(double.NaN,"A");feed(9,"A");
+  if(tracker.Status!=Diagnosis.RouterSteady)return false;
+  for(int i=0;i<3;i++)feed(151,"A");
+  if(tracker.Status!=Diagnosis.RouterSlow)return false;
+  feed(9,"A");feed(9,"A");
+  if(tracker.Status!=Diagnosis.RouterSlow)return false;
+  feed(9,"A");
+  if(tracker.Status!=Diagnosis.Recovered)return false;
+  for(int i=0;i<46;i++)feed(9,"A");
+  if(tracker.Status!=Diagnosis.RouterSteady)return false;
+  for(int i=0;i<3;i++)feed(double.NaN,"A");
+  if(tracker.Status!=Diagnosis.RouterSilent)return false;
+  feed(9,"B");
+  if(tracker.Status!=Diagnosis.Starting)return false;
+  tracker.Observe(null,false,150);
+  if(tracker.Status!=Diagnosis.NoAdapter)return false;
+  for(int i=0;i<3;i++)feed(9,"B");
+  if(tracker.Status!=Diagnosis.Recovered)return false;
+  seconds+=16;feed(9,"B");
+  return tracker.Status==Diagnosis.Starting;
  }
  bool TestIncidents(){
   var at=new DateTime(2026,1,1,15,37,0);

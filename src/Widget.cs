@@ -157,6 +157,22 @@ internal partial class MainWindow {
   return button;
  }
 
+ TextBlock miniStatus;
+ string MiniConnectionText(){
+  switch(CurrentDiagnosis()){
+   case Diagnosis.RouterSteady:return Bi("Роутер в норме","Router OK");
+   case Diagnosis.RouterSlow:return Bi("Медленный ответ","Slow reply");
+   case Diagnosis.RouterSilent:return Bi("Нет ответа","No reply");
+   case Diagnosis.WeakWifi:
+   case Diagnosis.WifiAndDelay:return Bi("Слабый Wi-Fi","Weak Wi-Fi");
+   case Diagnosis.NoAdapter:return Bi("Нет подключения","Disconnected");
+   case Diagnosis.NoProbe:
+   case Diagnosis.ReadUnavailable:return Bi("Нет замеров","No readings");
+   case Diagnosis.Recovered:return Bi("Снова в норме","Router recovered");
+   case Diagnosis.Paused:return Bi("На паузе","Paused");
+   default:return Bi("Проверяю…","Checking…");
+  }
+ }
  Border MiniBody(){
   miniPinButton=MiniButton("",()=>{
    if(DockVisible){sticky=!sticky;if(!sticky)leaveDelay.Start();RefreshMini();return;}
@@ -166,10 +182,10 @@ internal partial class MainWindow {
   });
   var settings=MiniButton("•••",()=>OpenWidgetSettings(mini),"Прозрачность, положение и уведомления");
   var close=MiniButton("×",()=>Collapse(true),"Закрыть виджет");
-  var dragLabel=T("Pinglo",17,fg,true);dragLabel.ToolTip=L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
+  var dragLabel=T(MiniConnectionText(),12,ConnectionColor,true);miniStatus=dragLabel;dragLabel.ToolTip=L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
   dragLabel.Cursor=DockVisible?Cursors.Arrow:Cursors.SizeAll;
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
-  var title=Between(Line(symbol,dragLabel),Line(miniPinButton,settings,close));
+  var title=Between(Columns(new[]{-1.0,1},symbol,dragLabel),Line(miniPinButton,settings,close));
 
   foreach(var b in new[]{settings,miniPinButton,close}){b.Padding=new Thickness(7,3,7,3);ToolTipService.SetInitialShowDelay(b,250);}
   var content=ConsoleBody();
@@ -190,6 +206,9 @@ internal partial class MainWindow {
  }
  void RefreshMini(){
   if(miniFirst==null)return;
+  if(miniStatus!=null){miniStatus.Text=MiniConnectionText();miniStatus.Foreground=B(ConnectionColor);
+   miniStatus.ToolTip=ConnectionText+" · "+L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
+   System.Windows.Automation.AutomationProperties.SetName(miniStatus,ConnectionText);}
   var ping=widgetOptions.ShowPing;
   miniPinButton.Content=(DockVisible?sticky:widgetOptions.Pinned)?L("●  Закреплён"):L("Закрепить");
   System.Windows.Automation.AutomationProperties.SetName(miniPinButton,(DockVisible?sticky:widgetOptions.Pinned)?L("Открепить"):L("Закрепить"));
@@ -197,9 +216,9 @@ internal partial class MainWindow {
   UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);
   miniFirst.FontSize=ping?17:13;
   miniFirst.Text=paused?L("Пауза"):now==null?L("Нет сети"):ping?F(now.Ping)+" "+Locale.Ms:"↓ "+F(now.Down)+" "+Locale.Mbps;
-  miniFirst.Foreground=B(!paused&&ping&&now!=null&&now.Ping>widgetOptions.AlertThreshold?amber:green);
+  miniFirst.Foreground=B(ConnectionColor);
   miniSecond.Text=now==null?"—":!ping?"↑ "+F(now.Up)+" "+Locale.Mbps:now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet";
-  pulseKey.ToolTip=L("Нажми для смены графика · Порог: ")+widgetOptions.AlertThreshold+" "+Locale.Ms;
+  pulseKey.ToolTip=ConnectionText+" · "+L("Переключить пинг и трафик");
   System.Windows.Automation.AutomationProperties.SetName(pulseKey,miniFirst.Text+" "+miniSecond.Text+L(". Переключить график"));
   RenderConsole();
   var recent=history.Skip(Math.Max(history.Count-24,0));
@@ -219,7 +238,7 @@ internal partial class MainWindow {
   panel.Children.Add(Desc("При наведении виджет становится непрозрачным. 100 % отключает эффект."));
   var checkbox=new CheckBox{Content=L("Показывать уведомления Windows"),IsChecked=notify,Foreground=B(fg),Margin=M(14,3)};
   panel.Children.Add(checkbox);
-  var label=T("Порог уведомлений о пинге",14,fg,true);
+  var label=T(Bi("Когда считать ответ роутера медленным","When to flag a slow router reply"),14,fg,true);
   label.Margin=M(13,5);panel.Children.Add(label);
   var threshold=Field(widgetOptions.AlertThreshold.ToString(CultureInfo.InvariantCulture));
   threshold.Width=90;threshold.MaxLength=4;
@@ -235,7 +254,7 @@ internal partial class MainWindow {
    if(!WidgetOptions.TryThreshold(threshold.Text,out value)){
     error.Visibility=Visibility.Visible;threshold.Focus();threshold.SelectAll();return;
    }
-   if(widgetOptions.AlertThreshold!=value){widgetOptions.AlertThreshold=value;slow=loss=0;}
+   if(widgetOptions.AlertThreshold!=value){widgetOptions.AlertThreshold=value;connectionStatus.Reset();notifiedConnectionIssue=false;}
    reveal=widgetOptions.OpacityPercent!=(int)slider.Value;
    widgetOptions.OpacityPercent=(int)slider.Value;
    if(mini!=null&&!mini.IsMouseOver)mini.Opacity=slider.Value/100.0;

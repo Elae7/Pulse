@@ -13,8 +13,6 @@ internal partial class MainWindow{
  ShellMeter tray;
  Forms.ToolStripMenuItem notificationMenu;
  bool notify=true,exiting;
- DateTime lastWarning=DateTime.MinValue;
- int slow,loss;
  string dnsResult="Ещё не проверяли";
  bool dnsRunning;
  readonly System.Windows.Threading.DispatcherTimer idle=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};
@@ -51,7 +49,7 @@ internal partial class MainWindow{
    if(IsVisible||exiting||configuringMini)return;
    if(Content!=null&&page==0){
     Content=null;body=null;view=null;signal=null;tiles.Clear();
-    liveDown=liveUp=null;currentPlot=null;diagnosisHistory=null;externalButton=null;
+    liveDown=liveUp=null;currentPlot=null;externalButton=null;
    }
    try{using(var proc=System.Diagnostics.Process.GetCurrentProcess())WinApiHelper.EmptyWorkingSet(proc.Handle);}catch(System.ComponentModel.Win32Exception){}
   };
@@ -68,7 +66,7 @@ internal partial class MainWindow{
  }
  void SetNotifications(bool enabled){
   if(notify==enabled)return;
-  notify=enabled;slow=loss=0;
+  notify=enabled;notifiedConnectionIssue=false;
   if(notificationMenu!=null&&notificationMenu.Checked!=enabled)notificationMenu.Checked=enabled;
  }
  void Alert(string msg){
@@ -77,14 +75,6 @@ internal partial class MainWindow{
  void RefreshTray(){
   RefreshMeter();
   if(mini!=null&&mini.IsVisible)RefreshMini();
- }
- string SampleWarning(Sample sample,DateTime at){
-  int threshold=widgetOptions.AlertThreshold;
-  slow=sample!=null&&sample.Probe&&sample.Ping>threshold?slow+1:0;
-  loss=sample!=null&&sample.Probe&&double.IsNaN(sample.Ping)?loss+1:0;
-  if((slow!=3&&loss!=3)||(at-lastWarning).TotalMinutes<5)return null;
-  lastWarning=at;
-  return slow==3?L("Пинг до роутера выше ")+threshold+L(" мс три замера подряд."):"Роутер не ответил три раза подряд. Если сайты тоже недоступны, проверь Wi-Fi или кабель.";
  }
  string Firewall(){
   object policy=null;

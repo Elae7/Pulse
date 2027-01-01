@@ -16,6 +16,8 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 
 Expand **Device details** for IP, MAC and the latest measured latency. Open **Details** in Diagnostics to see and copy the full readings.
 
+The current router status is shared by the dashboard, widget and notifications. It takes three matching readings to change the router assessment. The last disruption opens separately. On-demand website checks show their own result and time. DNS, HTTPS and recent jitter readings are under **Details**.
+
 ## Free Pro
 
 Select **Monitor → History → Pro · PDF** for hourly summaries across all connections. Hover over an hour for details. The report flags weak Wi-Fi (below 45%) coinciding with router latency of at least 100 ms or a missed reply. Try comparing closer to the router. Earlier totals carry over. New measurements start after the update.

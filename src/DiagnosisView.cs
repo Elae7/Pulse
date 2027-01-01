@@ -1,34 +1,40 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Automation;
+using System.Linq;
 
 namespace Pulse {
 internal partial class MainWindow {
- bool firstRun,readUnavailable;
- Button diagnosisHistory;
- int externalEpoch,externalCheckedEpoch=-1,goodReplies;
- bool lostRouter,externalRunning;
- DateTime recoveredAt,externalAt;
+ bool firstRun;
+ readonly LiveConnection connectionStatus=new LiveConnection();
+ bool notifiedConnectionIssue;
+ DateTime lastConnectionNotice;
+ int externalEpoch,externalCheckedEpoch=-1;
+ bool externalRunning;
+ DateTime externalAt;
  ExternalCheck externalCheck;
 
- void RecordRecovery(Sample sample){
-  if(sample==null||!sample.Probe||(now!=null&&sample.Id!=now.Id)){
-   lostRouter=false;goodReplies=0;recoveredAt=DateTime.MinValue;
-   if(sample==null&&!readUnavailable)lostRouter=true;
-   return;
-  }
-  if(now!=null&&(sample.At-now.At).TotalSeconds>15){
-   lostRouter=false;goodReplies=0;recoveredAt=DateTime.MinValue;
-  }
-  if(double.IsNaN(sample.Ping)||sample.Ping>=100){
-   lostRouter=true;goodReplies=0;recoveredAt=DateTime.MinValue;
-  }else if(lostRouter&&++goodReplies>=3){
-   lostRouter=false;recoveredAt=sample.At;
-   Note("Связь с роутером восстановилась","");
+ Diagnosis CurrentDiagnosis(){
+  return paused?Diagnosis.Paused:connectionStatus.Status;
+ }
+ void ObserveConnection(Sample sample, bool readFailed){
+  if(now!=null&&sample!=null&&now.Id!=sample.Id)notifiedConnectionIssue=false;
+  var before=connectionStatus.Status;
+  connectionStatus.Observe(sample,readFailed,widgetOptions.AlertThreshold);
+  var status=connectionStatus.Status;
+  if(before==status)return;
+  if(status==Diagnosis.Recovered){
+   Note(DiagnosisTitle(status),"");
+   if(notifiedConnectionIssue)Alert(DiagnosisTitle(status));
+   notifiedConnectionIssue=false;
+  }else if(LiveConnection.IsProblem(status)&&!LiveConnection.IsProblem(before)&&notify&&
+   (status!=Diagnosis.NoAdapter||now!=null)&&
+   (DateTime.UtcNow-lastConnectionNotice).TotalMinutes>=5){
+   Alert(DiagnosisTitle(status));
+   notifiedConnectionIssue=true;
+   lastConnectionNotice=DateTime.UtcNow;
   }
  }
-
  async void CheckExternal(){
   if(externalRunning||now==null||paused)return;
   int startedEpoch=externalEpoch;
@@ -55,12 +61,14 @@ internal partial class MainWindow {
   switch(diagnosis) {
    case Diagnosis.NoAdapter:return "Подключение не найдено";
    case Diagnosis.ReadUnavailable:return "Замеры недоступны";
-   case Diagnosis.NoProbe:return "Пинг до роутера недоступен";
+   case Diagnosis.NoProbe:return Bi("Ответ роутера неизвестен","Router response unknown");
    case Diagnosis.WeakWifi:return "Слабый сигнал Wi-Fi";
    case Diagnosis.WifiAndDelay:return "Wi-Fi мог замедлить связь";
-   case Diagnosis.RouterSilent:return "Роутер пропускал ответы";
-   case Diagnosis.RouterSlow:return "Роутер отвечал медленно";
-   case Diagnosis.RouterSteady:return "До роутера без сбоев";
+   case Diagnosis.RouterSilent:return Bi("Роутер не отвечает","Router is not replying");
+   case Diagnosis.RouterSlow:return Bi("Роутер отвечает медленнее","Router is responding slowly");
+   case Diagnosis.RouterSteady:return Bi("Роутер отвечает нормально","Router replies look normal");
+   case Diagnosis.Recovered:return "Связь с роутером восстановилась";
+   case Diagnosis.Paused:return "Замеры на паузе";
    default:return "Собираю замеры…";
   }
  }
@@ -68,64 +76,62 @@ internal partial class MainWindow {
  static string DiagnosisAdvice(Diagnosis diagnosis) {
   switch(diagnosis) {
    case Diagnosis.NoAdapter:return "Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";
-   case Diagnosis.ReadUnavailable:return "Windows не вернула данные адаптера. Pinglo повторит замер.";
-   case Diagnosis.NoProbe:return "Pinglo проверяет ответ частного IPv4-шлюза. Можно отдельно проверить ответ сайта.";
+   case Diagnosis.ReadUnavailable:return Bi("Pinglo повторит проверку автоматически.","Pinglo will try again automatically.");
+   case Diagnosis.NoProbe:return Bi("Попробуй открыть сайт или запусти проверку связи.","Try opening a website or run a connection check.");
    case Diagnosis.WeakWifi:return "Сигнал за последние замеры был слабым. Сравни его ближе к роутеру.";
    case Diagnosis.WifiAndDelay:return "Слабый сигнал совпал со скачком или пропуском ответа. Повтори замер ближе к роутеру.";
-   case Diagnosis.RouterSilent:return "Роутер мог пропустить или фильтровать пинг. Если сайты тоже не открываются, проверь Wi-Fi или кабель.";
-   case Diagnosis.RouterSlow:return "Задержка выросла уже на пути до роутера. При повторении сравни с подключением по кабелю.";
-   case Diagnosis.RouterSteady:return "Если тормозит игра, задержка может быть дальше.";
+   case Diagnosis.RouterSilent:return Bi("Если сайты тоже не открываются, проверь Wi-Fi или кабель.","If websites also fail to load, check Wi-Fi or the cable.");
+   case Diagnosis.RouterSlow:return Bi("Если это повторяется, сравни связь по Wi-Fi и по кабелю.","If it keeps happening, compare Wi-Fi and Ethernet.");
+   case Diagnosis.RouterSteady:
+   case Diagnosis.Recovered:return "";
+   case Diagnosis.Paused:return Bi("Чтобы снова проверять связь, возобнови замеры.","Resume monitoring to check your connection again.");
    default:return "Для оценки нужны несколько замеров. Они появятся автоматически.";
   }
  }
 
- Diagnosis CurrentDiagnosis() {
-  if(now==null)return readUnavailable?Diagnosis.ReadUnavailable:missing?Diagnosis.NoAdapter:Diagnosis.Starting;
-  int last=incidentPoints.Count-1;
-  return Diagnostics.Assess(incidentPoints,Math.Max(0,last-4),last);
+ string ConnectionText {get{return L(DiagnosisTitle(CurrentDiagnosis()));}}
+ string ConnectionColor {
+  get{
+   var status=CurrentDiagnosis();
+   if(LiveConnection.IsProblem(status))return amber;
+   return status==Diagnosis.RouterSteady||status==Diagnosis.Recovered?green:sub;
+  }
  }
 
  FrameworkElement DiagnosisPanel() {
-  var diagnosis=CurrentDiagnosis();
-  bool recovered=!paused&&now!=null&&now.At-recoveredAt<TimeSpan.FromSeconds(45);
-  var title=T(paused?"Замеры на паузе":recovered?"Связь с роутером восстановилась":DiagnosisTitle(diagnosis),14,(diagnosis==Diagnosis.RouterSteady||recovered)&&!paused?green:fg,true);
+  var status=CurrentDiagnosis();
+  var title=T("●  "+ConnectionText,15,ConnectionColor,true);
   title.TextWrapping=TextWrapping.Wrap;
-  var action=Btn("Сбои",()=>OpenHistory(0),false,"Открыть карточки сбоев");
-  action.Padding=new Thickness(9,4,9,4);
-  action.Tag="diagnosis-history";diagnosisHistory=action;
-  var actions=Line();
-  action.HorizontalAlignment=HorizontalAlignment.Left;action.Content=title;action.Padding=new Thickness(0);action.Margin=new Thickness(0);action.Background=System.Windows.Media.Brushes.Transparent;
-  var advice=Desc(paused?"Возобнови замеры через настройки, чтобы увидеть текущее состояние.":
-   recovered?"Роутер трижды ответил в пределах обычного порога. Сбой можно открыть на графике.":DiagnosisAdvice(diagnosis));
-  advice.Margin=M(2,1);
-  advice.FontSize=12;
-  var content=Stack(Between(action,actions),advice);
-  if(now!=null&&!paused){
-   var check=Btn(externalRunning?"Проверяю сайт…":Bi("Проверить","Run check"),()=>{Navigate(8);CheckExternal();},false,"Запрашивает адрес и HTTPS-ответ example.org");
-   check.Tag="check-internet";check.IsEnabled=!externalRunning;
-   externalButton=check;
-   check.Padding=new Thickness(9,4,9,4);
-   actions.Children.Insert(0,check);
-  }
-  bool hasExternal=!paused&&externalCheck!=null&&externalCheckedEpoch==externalEpoch&&DateTime.UtcNow-externalAt<TimeSpan.FromMinutes(2);
-  if(hasExternal){
-   string text=externalCheck.Result==ExternalResult.DnsUnavailable
-    ?L("DNS не вернул адрес example.org. Возможна проблема с DNS или доступом к нему.")
-    :externalCheck.Result==ExternalResult.SiteUnavailable
-    ?L("DNS нашёл адрес, но HTTPS не ответил. Возможна проблема на пути к сайту.")
-    :externalCheck.Result==ExternalResult.SiteReached
-    ?L("Сайт example.org ответил по HTTPS за ")+externalCheck.Milliseconds+" "+Locale.Ms+"."
-    :L("Проверка сайта недоступна. Попробуй ещё раз.");
-   var external=Desc(text);AutomationProperties.SetLiveSetting(external,AutomationLiveSetting.Polite);
-   content.Children.Add(external);
-  }
-  if(firstRun) {
-   var guide=Desc("Нажми на показатель, чтобы открыть его график. Значок у часов показывает пинг, даже когда окно свёрнуто.");
+  var check=Btn(paused?Bi("Возобновить","Resume"):externalRunning?Bi("Проверяю…","Checking…"):
+   Bi("Проверить связь","Check connection"),()=>{
+    if(paused){TogglePause();return;}
+    Navigate(8);
+    if(now!=null)CheckExternal();
+   });
+  check.Tag="check-internet";check.IsEnabled=!externalRunning||paused;
+  check.Padding=new Thickness(9,4,9,4);externalButton=check;
+  var content=Stack(Between(title,check));
+  var advice=DiagnosisAdvice(status);
+  if(advice.Length>0)content.Children.Add(Desc(advice));
+  if(firstRun){
+   var guide=Desc(Bi("Нажми на показатель, чтобы сменить график.","Select a reading to change the chart."));
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
-   content.Children.Add(PanelBox(Between(guide,close),8));
+   content.Children.Add(Between(guide,close));
   }
-  content.Margin=M(5,1);
+  content.Margin=M(0,4);
   return content;
+ }
+
+ FrameworkElement RecentIncidentLink(){
+  var recent=ConnectionIncident.Find(incidentPoints).FirstOrDefault(i=>!i.Open);
+  if(recent==null)return null;
+  var link=Btn(Bi("Последний сбой · ","Last disruption · ")+recent.Start.ToString("HH:mm"),()=>{
+   OpenHistory(0);
+   OpenIncident(recent);
+  });
+  link.Margin=M(0,0);link.Padding=new Thickness(8,3,8,3);
+  link.HorizontalAlignment=HorizontalAlignment.Left;
+  return link;
  }
  Button externalButton;
 }

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.21.1.0")]
+[assembly:AssemblyVersion("2.21.2.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -107,19 +107,18 @@ internal partial class MainWindow:Window {
   try{s=await Task.Run(()=>Network.Read(preferred));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){failed=true;message="Windows не вернула данные адаптера. Повторю автоматически.";}
   running=false;if(paused||exiting)return;
-  readUnavailable=failed;
   if(now!=null&&(s==null||s.Id!=now.Id))externalEpoch++;
-  RecordRecovery(s);
+  ObserveConnection(s,failed);
   SecurityMonitor(s);WatchPrivacy(s);
   RememberIncidentPoint(s);
   if(s==null){
-   if(now!=null&&!failed){Note("Связь потеряна","Нет данных сетевого адаптера");Alert("Нет активного сетевого подключения.");CountWeek(null,true);}
-   now=null;missing=!failed;slow=loss=0;
+   if(now!=null&&!failed){Note("Связь потеряна","Нет данных сетевого адаптера");CountWeek(null,true);}
+   now=null;missing=!failed;
   }else{
    if(now==null||s.Id!=now.Id){
-    baseline=null;history.Clear();mapPage=0;slow=loss=0;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;if(missing)Alert("Сетевое подключение восстановлено.");Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
+    baseline=null;history.Clear();mapPage=0;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
-    if((s.At-now.At).TotalSeconds>15){history.Clear();slow=loss=0;}else s.Rates(now);
+    if((s.At-now.At).TotalSeconds>15){history.Clear();}else s.Rates(now);
     if(s.Ping>=100&&!(now.Ping>=100))Note("Высокая задержка",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
     if(now.Ping>=100&&s.Ping<100)Note("Задержка снизилась",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
     if(s.Probe&&double.IsNaN(s.Ping)!=double.IsNaN(now.Ping))Note(double.IsNaN(s.Ping)?"Нет ответа от шлюза":"Шлюз снова отвечает","ICMP");
@@ -130,7 +129,6 @@ internal partial class MainWindow:Window {
    if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
    CountWeek(s,false);now=s;history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
   }
-  if(notify&&tray!=null){var warning=SampleWarning(s,DateTime.Now);if(warning!=null)Alert(warning);}
   TrackSelectedDevice();
   RefreshTray();if(!IsVisible)return;
   if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
@@ -192,7 +190,7 @@ internal partial class MainWindow:Window {
   root.Children.Add(view);Content=root;
   if(page==0||page==8||page==9){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
-  diagnosisHistory=null;externalButton=null;
+  externalButton=null;
   if(page==0){if(now!=null)Overview();else body.Children.Add(Lens(DiagnosisPanel()));}
   if(page==8)HealthView();else if(page==9)MyNetwork();else if(page==5)Lab(incidentCardTime);else if(page==4)HistoryView(incidentCardTime);else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3)Map();else if(now!=null&&page==1)Inventory();
   else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Виджет",ToggleMini)));
@@ -202,7 +200,6 @@ internal partial class MainWindow:Window {
    currentPlot.RestoreMarker(focusedPlot.SelectedTime);
    currentPlot.Focus();
   }
-  if(diagnosisHistory!=null&&tile=="diagnosis-history")diagnosisHistory.Focus();
   if(externalButton!=null&&tile=="check-internet"&&externalButton.IsEnabled)externalButton.Focus();
   if(restoreIncidentFocus&&incidentPlot!=null)incidentPlot.Focus();
   view.ScrollToVerticalOffset(scroll);
@@ -253,7 +250,7 @@ internal partial class MainWindow:Window {
   var get=values[index];var unit=units[index];var color=colors[index];
   var readout=T("",12,purple,true);readout.FontFamily=new FontFamily("Consolas");
   var graph=new Plot(data.Select(get).ToArray(),data.Select(z=>mode==0?z.Up:double.NaN).ToArray(),color,blue,sub,edge){
-   Height=134,Times=data.Select(z=>z.At).ToArray(),UseSpectrum=UseGlass&&!light&&mode==1,PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
+   Height=126,Times=data.Select(z=>z.At).ToArray(),UseSpectrum=UseGlass&&!light&&mode==1,PingMode=mode==1,Readout=readout,Unit=mode==0?null:unit};
   currentPlot=graph;
   var valid=data.Where(x=>!double.IsNaN(get(x))).OrderBy(get).ToList();
   bool low=mode==4&&now.Wifi;
@@ -304,7 +301,10 @@ internal partial class MainWindow:Window {
   var caption=Between(primaryName,options);caption.Margin=M(5,0);
   var details=new Viewbox{StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,Child=readout,HorizontalAlignment=HorizontalAlignment.Right};
   var valueLine=Columns(new[]{-1.0,1},primary,details);
-  var surface=Lens(Stack(strip,caption,valueLine,graph,DiagnosisPanel()));
+  var layout=Stack(DiagnosisPanel(),strip,caption,valueLine,graph);
+  var past=RecentIncidentLink();
+  if(past!=null)layout.Children.Add(past);
+  var surface=Lens(layout);
   body.Children.Add(surface);
  }
  Grid Pair(string name,string value){var g=Between(T(name,13,sub),T(value,13,fg,true));g.Margin=M(7,7);return g;}

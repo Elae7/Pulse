@@ -95,7 +95,7 @@
     toggle.onclick = () => {
       view = (view+1)%5;
       const shot = toggle.querySelector('img');
-      shot.src = ['ping-en.png','health-en.png','network-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2211';
+      shot.src = ['ping-en.png','health-en.png','network-en.png','mini-feed-en.png','week-en.png'][view]+'?v=2212';
       shot.alt = ['Monitor','Smart Diagnostics','My Network','Pinglo widget','Pinglo Pro history'][view];
       toggle.querySelector('span').textContent = ['Smart Diagnostics ↔','My Network ↔','Widget ↔','Pro ↔','Monitor ↔'][view];
     };
