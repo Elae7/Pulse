@@ -48,15 +48,24 @@ internal partial class MainWindow {
  }
 
  Border Mark(){
-  var eyes=new System.Windows.Shapes.Path{Data=Geometry.Parse("M11 12V15 M23 12V15"),Stroke=Brushes.White,StrokeThickness=3.8,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
-  var blink=new ScaleTransform(1,1,17,13.5);
-  eyes.RenderTransform=blink;
-  var face=new Grid{Width=34,Height=34};
-  face.Children.Add(eyes);
-  face.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M7 21 H11 L14 24 L18 18 L21 21 H27"),Stroke=Brushes.White,StrokeThickness=2.7,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round});
-  var logo=new Border{Width=34,Height=34,CornerRadius=new CornerRadius(10),Background=new LinearGradientBrush(Color.FromRgb(32,153,255),Color.FromRgb(74,49,232),65),Child=face};
+  var gradient=new LinearGradientBrush{MappingMode=BrushMappingMode.Absolute,StartPoint=new Point(23,5),EndPoint=new Point(50,91)};
+  gradient.GradientStops.Add(new GradientStop(light?Color.FromRgb(54,157,255):Color.FromRgb(149,221,255),0));
+  gradient.GradientStops.Add(new GradientStop(light?Color.FromRgb(40,112,255):Color.FromRgb(57,149,255),.5));
+  gradient.GradientStops.Add(new GradientStop(light?Color.FromRgb(48,71,238):Color.FromRgb(65,98,255),1));
+  var symbol=new Canvas{Width=100,Height=100};
+  symbol.Children.Add(new System.Windows.Shapes.Path{
+   Data=Geometry.Parse("M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z"),
+   Fill=SystemParameters.HighContrast?SystemColors.WindowTextBrush:(Brush)gradient
+  });
+  var travel=new TranslateTransform();
+  symbol.Children.Add(new System.Windows.Shapes.Path{
+   Data=Geometry.Parse("M46 30 L54.5 38.5 L46 47 L37.5 38.5 Z"),
+   Fill=SystemParameters.HighContrast?SystemColors.WindowTextBrush:B(light?"#4162FF":"#95DDFF"),
+   RenderTransform=travel
+  });
+  var logo=new Border{Width=34,Height=34,Background=Brushes.Transparent,Child=new Viewbox{Child=symbol}};
   logo.MouseEnter+=delegate{
-   if(MotionEnabled)blink.BeginAnimation(ScaleTransform.ScaleYProperty,new System.Windows.Media.Animation.DoubleAnimation(1,.08,TimeSpan.FromMilliseconds(95)){AutoReverse=true});
+   if(MotionEnabled)travel.BeginAnimation(TranslateTransform.XProperty,new System.Windows.Media.Animation.DoubleAnimation(0,-16,TimeSpan.FromMilliseconds(175)){AutoReverse=true});
   };
   return logo;
  }
