@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -10,7 +10,7 @@ using System.Text;
 namespace Pulse {
 internal class Device {
  public string Ip,Mac,Name,Status;
- public bool Cached;
+ public bool Cached,Recent;
  public Device(string ip,string mac,string name,string status,bool cached=false){Ip=ip;Mac=mac;Name=name;Status=status;Cached=cached;}
 }
 internal class Sample {
@@ -38,7 +38,8 @@ internal class Sample {
  }
 }
 internal static partial class Network {
- [DllImport("iphlpapi.dll")] static extern int GetIpNetTable(IntPtr table,ref int length,bool sort);
+ [DllImport("iphlpapi.dll")] static extern int GetIpNetTable2(ushort family,out IntPtr table);
+ [DllImport("iphlpapi.dll")] static extern void FreeMibTable(IntPtr table);
  [DllImport("iphlpapi.dll")] static extern int GetBestInterface(uint address,out int index);
  [DllImport("wlanapi.dll")] static extern int WlanOpenHandle(uint ver,IntPtr unused,out uint actual,out IntPtr handle);
  [DllImport("wlanapi.dll")] static extern int WlanQueryInterface(IntPtr handle,ref Guid id,int opcode,IntPtr unused,out int size,out IntPtr data,IntPtr type);
@@ -58,24 +59,28 @@ internal static partial class Network {
  }
  static string Mac(byte[] bytes){return BitConverter.ToString(bytes).Replace('-',':');}
  static List<Device> Neighbors(int index,Sample s) {
-  var rows=new List<Device>();int len=0;
-  GetIpNetTable(IntPtr.Zero,ref len,true);
-  if(len<4||len>16000000)return rows;
-  IntPtr buf=Marshal.AllocHGlobal(len);
+  var rows=new List<Device>();
+  IntPtr table;
+  if(GetIpNetTable2(2,out table)!=0)return rows;
   try{
-   if(GetIpNetTable(buf,ref len,true)!=0)return rows;
-   int count=Math.Min(Marshal.ReadInt32(buf),(len-4)/24);
+   // MIB_IPNET_TABLE2: aligned count followed by 88-byte MIB_IPNET_ROW2 entries.
+   int count=Marshal.ReadInt32(table);
    for(int i=0;i<count;i++){
-    var p=IntPtr.Add(buf,4+i*24);
-    if(Marshal.ReadInt32(p)!=index||Marshal.ReadInt32(p,4)!=6||Marshal.ReadInt32(p,20)<3)continue;
-    byte[] b=new byte[6];Marshal.Copy(IntPtr.Add(p,8),b,0,6);
-    if((b[0]&1)!=0||b.All(v=>v==0))continue;
-    string ip=new IPAddress((long)(uint)Marshal.ReadInt32(p,16)).ToString();
+    var row=IntPtr.Add(table,8+i*88);
+    if(Marshal.ReadInt32(row,28)!=index||Marshal.ReadInt32(row,72)!=6)continue;
+    int state=Marshal.ReadInt32(row,76);
+    if(state<2)continue;
+    var bytes=new byte[6];Marshal.Copy(IntPtr.Add(row,40),bytes,0,6);
+    if((bytes[0]&1)!=0||bytes.All(v=>v==0))continue;
+    string ip=new IPAddress((long)(uint)Marshal.ReadInt32(row,4)).ToString();
     if(ip==s.Ip)continue;
     bool gateway=ip==s.Gateway;
-    rows.Add(new Device(ip,Mac(b),gateway?"Шлюз":"Без имени",gateway&&!double.IsNaN(s.Ping)?"Отвечает":"В кэше",!gateway||double.IsNaN(s.Ping)));
+    bool replied=gateway&&!double.IsNaN(s.Ping);
+    rows.Add(new Device(ip,Mac(bytes),gateway?"Шлюз":"Без имени",replied?"Отвечает":"В кэше",!replied){
+     Recent=state==5||replied
+    });
    }
-  }finally{Marshal.FreeHGlobal(buf);}
+  }finally{FreeMibTable(table);}
   return rows;
  }
  static bool Local(IPAddress ip){
@@ -119,7 +124,7 @@ internal static partial class Network {
   var router=s.Devices.FirstOrDefault(x=>x.Ip==s.Gateway);
   if(router==null)s.Devices.Insert(0,new Device(s.Gateway,"—","Шлюз",double.IsNaN(s.Ping)?"Нет данных":"Отвечает",double.IsNaN(s.Ping)));
   s.Devices.Insert(0,new Device(s.Ip,s.Mac,"Этот компьютер","Адаптер"));
-  s.Id=a.Id+"|"+s.Ip+"|"+s.Gateway+"|"+(router==null?"":router.Mac);
+  s.Id=a.Id+"|"+s.Ssid+"|"+s.Ip+"|"+s.Gateway+"|"+(router==null?"":router.Mac);
   return s;
  }
 }

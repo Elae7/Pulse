@@ -8,6 +8,7 @@ internal partial class MainWindow {
  bool firstRun;
  readonly LiveConnection connectionStatus=new LiveConnection();
  bool notifiedConnectionIssue;
+ int disconnectedSamples;
  DateTime lastConnectionNotice;
  int externalEpoch,externalCheckedEpoch=-1;
  bool externalRunning;
@@ -22,13 +23,21 @@ internal partial class MainWindow {
   var before=connectionStatus.Status;
   connectionStatus.Observe(sample,readFailed,widgetOptions.AlertThreshold);
   var status=connectionStatus.Status;
-  if(before==status)return;
+  if(status==Diagnosis.NoAdapter){
+   if(now!=null)disconnectedSamples=1;
+   else if(disconnectedSamples>0)disconnectedSamples++;
+   if(disconnectedSamples!=3)return;
+   before=Diagnosis.Starting;
+  }else{
+   disconnectedSamples=0;
+   if(before==status)return;
+  }
   if(status==Diagnosis.Recovered){
    Note(DiagnosisTitle(status),"");
    if(notifiedConnectionIssue)Alert(DiagnosisTitle(status));
    notifiedConnectionIssue=false;
   }else if(LiveConnection.IsProblem(status)&&!LiveConnection.IsProblem(before)&&notify&&
-   (status!=Diagnosis.NoAdapter||now!=null)&&
+   !notifiedConnectionIssue&&
    (DateTime.UtcNow-lastConnectionNotice).TotalMinutes>=5){
    Alert(DiagnosisTitle(status));
    notifiedConnectionIssue=true;

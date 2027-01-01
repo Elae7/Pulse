@@ -67,9 +67,13 @@ internal partial class MainWindow {
   var bar=ModeBar(false);bar.Margin=M(0,12);body.Children.Add(bar);
   var panel=Stack();body.Children.Add(PanelBox(panel));
   if(page==6){
+   if(rateSession!=null){RatesPanel(panel);return;}
+   var live=Btn(Bi("Скорость сейчас","Live speed"),StartRates,true,Bi("Windows может попросить разрешение","Windows may ask for permission"));
+   live.IsEnabled=!paused&&!rateBusy;
+   panel.Children.Add(Between(T(rateError!=""?rateError:Bi("По программам","By app"),15,fg,true),live));
    var update=Btn("Обновить",LoadFlows);update.IsEnabled=!flowBusy;
-   panel.Children.Add(Between(T("Трафик за 24 часа",20,fg,true),Line(Btn("↓ Загрузка",()=>{byUpload=false;Draw();},!byUpload),Btn("↑ Отдача",()=>{byUpload=true;Draw();},byUpload),update)));
-   panel.Children.Add(Desc("Интернет-профиль Windows · Данные поступают с задержкой. "+flowTime));
+   panel.Children.Add(Between(T(Bi("За сутки","24 hours"),15,sub,true),Line(Btn("↓ Загрузка",()=>{byUpload=false;Draw();},!byUpload),Btn("↑ Отдача",()=>{byUpload=true;Draw();},byUpload),update)));
+   panel.Children.Add(Desc(L(flowTime)));
    var sorted=flows.OrderByDescending(row=>byUpload?row.Up:row.Down).ToList();
    double max=sorted.Count==0?1:Math.Max(1,byUpload?sorted[0].Up:sorted[0].Down);
    foreach(var row in sorted){
@@ -78,7 +82,8 @@ internal partial class MainWindow {
     track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(fraction,GridUnitType.Star)});
     track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1-fraction,GridUnitType.Star)});
     track.Children.Add(new Border{Background=B(byUpload?blue:purple)});
-    var line=Columns(new[]{2.1,2.4,1.3,1.3},T(row.App,14,fg,true),track,Mono("↓ "+Volume(row.Down),13,purple),Mono("↑ "+Volume(row.Up),13,blue));
+    bool leader=row==sorted[0]&&fraction>0;
+    var line=Columns(new[]{2.1,2.4,1.3,1.3},T((leader?"★  ":"")+row.App,14,leader?green:fg,true),track,Mono("↓ "+Volume(row.Down),13,purple),Mono("↑ "+Volume(row.Up),13,blue));
     line.Margin=M(9,9);line.ToolTip=row.App;panel.Children.Add(line);
    }
    return;

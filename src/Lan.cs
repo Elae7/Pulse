@@ -31,11 +31,27 @@ internal partial class MainWindow {
   if(!initialCache.HasValue||cacheNetwork!=s.Id){
    firstSeen.Clear();initialCache=s.At;cacheNetwork=s.Id;lanOffset=0;onlyNew=false;
   }
-  foreach(var d in s.Devices)if(!firstSeen.ContainsKey(d.Mac))firstSeen[d.Mac]=s.At;
+  string key=string.IsNullOrEmpty(s.Ssid)?null:WifiKey(s)+"-devices";
+  string stored=null;
+  bool familiar=key!=null&&labels.TryGetValue(key,out stored);
+  HashSet<string> known=null;
+  bool changed=false;
+  foreach(var d in Neighbours(s)){
+   if(firstSeen.ContainsKey(d.Mac))continue;
+   if(known==null)known=new HashSet<string>((stored??"").Split(',').Where(x=>x.Length>0));
+   bool seen=known.Contains(d.Mac);
+   firstSeen[d.Mac]=seen?initialCache.Value:s.At;
+   if(familiar&&!seen&&s.At==initialCache.Value)firstSeen[d.Mac]=s.At.AddTicks(1);
+   if(!seen&&known.Count<256){known.Add(d.Mac);changed=true;}
+  }
+  if(key!=null&&(changed||!familiar)){
+   labels[key]=known==null?"":string.Join(",",known);
+   Persist();
+  }
  }
  bool IsFresh(Device d){
   DateTime seen;
-  return initialCache.HasValue&&firstSeen.TryGetValue(d.Mac,out seen)&&seen>initialCache.Value;
+  return initialCache.HasValue&&firstSeen.TryGetValue(d.Mac,out seen)&&seen>initialCache.Value&&now!=null&&(now.At-seen).TotalMinutes<10;
  }
  void OpenLan(){
   widgetOptions.Lan=true;Persist();
@@ -74,7 +90,7 @@ internal partial class MainWindow {
   return panel;
  }
  void RefreshLan(){
-  var list=now==null?new List<Device>():Neighbours(now).OrderByDescending(d=>firstSeen.ContainsKey(d.Mac)?firstSeen[d.Mac]:DateTime.MinValue).ThenBy(d=>d.Ip).ToList();
+  var list=now==null?new List<Device>():Neighbours(now).OrderByDescending(d=>d.Recent).ThenByDescending(d=>firstSeen.ContainsKey(d.Mac)?firstSeen[d.Mac]:DateTime.MinValue).ThenBy(d=>d.Ip).ToList();
   int added=list.Count(IsFresh);
   lanCount.Text=now==null?L("НЕТ СЕТИ"):L(paused?"ПАУЗА":"КЭШ")+" / "+list.Count.ToString("D2");
   lanCount.ToolTip=L("Записи Windows без ПК и шлюза. Наличие записи не означает, что устройство онлайн.");

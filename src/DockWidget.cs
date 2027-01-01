@@ -21,7 +21,7 @@ internal partial class MainWindow {
  void SetupDock(){
   leaveDelay.Tick+=delegate{
    if(!DockVisible||sticky||mini==null||!mini.IsVisible){leaveDelay.Stop();return;}
-   if(!configuringMini&&!mini.IsMouseOver&&!mini.IsMouseCaptureWithin&&!OverMeter())Collapse(false);
+   if(!configuringMini&&!(rateBusy&&!ratesReady)&&!mini.IsMouseOver&&!mini.IsMouseCaptureWithin&&!OverMeter())Collapse(false);
   };
   enterDelay.Tick+=delegate{
    enterDelay.Stop();

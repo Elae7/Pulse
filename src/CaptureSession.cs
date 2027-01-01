@@ -53,6 +53,14 @@ internal static class CaptureSession {
     stop.ContinueWith(t=>{if(t.IsFaulted)GC.KeepAlive(t.Exception);try{cancel.Cancel();}catch(ObjectDisposedException){}},TaskScheduler.Default);
     using(var writer=new BinaryWriter(pipe,Encoding.UTF8,true)){
      try{
+      if(args[0]=="--rates-worker"){
+       new AppRates().Run(cancel.Token,rows=>{
+        writer.Write(rows.Count);
+        foreach(var row in rows){writer.Write(row.App);writer.Write(row.Down);writer.Write(row.Up);}
+        writer.Flush();
+       });
+       return 0;
+      }
       var stats=PacketSummary.Capture(ip,cancel.Token,(count,bytes)=>{
        writer.Write((byte)1);writer.Write(count);writer.Write(bytes);writer.Flush();
       });
@@ -76,13 +84,14 @@ internal static class CaptureSession {
   if(e is InvalidDataException)return e.Message;
   return "Не удалось получить сводку. Проверь подключение или выбери другой файл.";
  }
- internal static PacketSummary Run(IPAddress ip,CancellationToken cancel,Action<long,long> progress,bool admin,IntPtr owner){
+ internal static PacketSummary Run(IPAddress ip,CancellationToken cancel,Action<long,long> progress,bool admin,IntPtr owner,Action<System.Collections.Generic.List<FlowRow>> rates=null){
+  if(admin&&rates!=null){new AppRates().Run(cancel,rates);return null;}
   if(admin)return PacketSummary.Capture(ip,cancel,progress);
   var id=Guid.NewGuid();
   using(var server=new NamedPipeServerStream(Name(id),PipeDirection.InOut,1,PipeTransmissionMode.Byte,PipeOptions.Asynchronous,4096,4096,Access()))
   using(var host=Process.GetCurrentProcess()){
    var ready=server.WaitForConnectionAsync();
-   var info=new ProcessStartInfo(Executable,"--capture-worker "+id.ToString("N")+" "+host.Id+" "+ip){
+   var info=new ProcessStartInfo(Executable,(rates==null?"--capture-worker ":"--rates-worker ")+id.ToString("N")+" "+host.Id+" "+ip){
     UseShellExecute=true,Verb="runas",WorkingDirectory=Environment.SystemDirectory,ErrorDialogParentHandle=owner
    };
    cancel.ThrowIfCancellationRequested();
@@ -99,10 +108,20 @@ internal static class CaptureSession {
      if(!GetNamedPipeClientProcessId(server.SafePipeHandle,out pid)||pid!=worker.Id)throw new UnauthorizedAccessException();
      cancel.ThrowIfCancellationRequested();
      server.WriteByte(1);server.Flush();
-     using(var deadline=new Timer(o=>{try{server.Dispose();}catch{}},null,41000,Timeout.Infinite))
+     using(var deadline=new Timer(o=>{try{server.Dispose();}catch{}},null,rates==null?41000:Timeout.Infinite,Timeout.Infinite))
      using(cancel.Register(()=>{try{server.WriteByte(0);server.Flush();}catch{}}))
      using(var reader=new BinaryReader(server,Encoding.UTF8,true)){
       while(true){
+       if(rates!=null){
+        int count;
+        try{count=reader.ReadInt32();}
+        catch(EndOfStreamException){if(cancel.IsCancellationRequested)return null;throw;}
+        if(count<0||count>1024)throw new IOException();
+        var rows=new System.Collections.Generic.List<FlowRow>(count);
+        for(int i=0;i<count;i++)rows.Add(new FlowRow(reader.ReadString(),reader.ReadDouble(),reader.ReadDouble()));
+        rates(rows);
+        continue;
+       }
        byte code=reader.ReadByte();
        if(code==1){progress(reader.ReadInt64(),reader.ReadInt64());continue;}
        if(code==3)throw new SocketException(reader.ReadInt32());

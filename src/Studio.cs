@@ -73,13 +73,14 @@ internal partial class MainWindow {
  UIElement Header(){
   var logo=Mark();
   logo.ToolTip=L("Быстрые действия · Ctrl + K");logo.Cursor=Cursors.Hand;logo.MouseLeftButtonUp+=delegate{Commands();};
-  var left=Line(logo,Btn(Bi("Монитор","Monitor"),()=>Navigate(0),page==0||page==4||page==2),
+  var left=Line(logo,Btn(Bi("Монитор","Monitor"),()=>Navigate(0),page==0||page==4||page==2||page==6),
    Btn(Bi("Диагностика","Diagnostics"),()=>Navigate(8),page==8||page==5),
    Btn(Bi("Моя сеть","My Network"),()=>Navigate(9),page==9||page==1||page==3));
   var menu=Btn("•••",()=>{},false,L("Дополнительно"));
   menu.Click+=delegate{
    var items=new ContextMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
+   add(Bi("Трафик программ","App traffic"),()=>OpenConsole(6));
    add("Pro · PDF",()=>OpenHistory(2));add("Инструменты",()=>{labTab=4;Navigate(5);});
    add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
    items.PlacementTarget=menu;items.IsOpen=true;

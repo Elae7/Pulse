@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.21.3.0")]
+[assembly:AssemblyVersion("2.22.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -32,7 +32,7 @@ internal partial class MainWindow:Window {
  string bg,card,fg,sub,edge,tint,purple,blue,green,amber;
  readonly string config;
  [STAThread] public static int Main(string[] args){
-  if(args.Length>0&&args[0]=="--capture-worker")return CaptureSession.Worker(args);
+  if(args.Length>0&&(args[0]=="--capture-worker"||args[0]=="--rates-worker"))return CaptureSession.Worker(args);
   // Keep the compact dashboard off persistent GPU surfaces.
   RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
   if(args.Length==1&&args[0]=="--flow-check"){try{return FlowRow.Read().Count>0?0:8;}catch{return 9;}}
@@ -59,7 +59,7 @@ internal partial class MainWindow:Window {
   System.Windows.Shell.WindowChrome.SetWindowChrome(this,new System.Windows.Shell.WindowChrome{
    CaptionHeight=39,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),
    CornerRadius=new CornerRadius(12),UseAeroCaptionButtons=false});
-  StateChanged+=delegate{if(WindowState!=WindowState.Minimized)Draw();};
+  StateChanged+=delegate{SyncRates();if(WindowState!=WindowState.Minimized)Draw();};
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{firstRun=!File.Exists(config);}catch{}
@@ -79,7 +79,8 @@ internal partial class MainWindow:Window {
    }
   }catch{}
   timer.Tick+=delegate{SampleNow();};
-  IsVisibleChanged+=delegate{AdjustInterval();};
+  IsVisibleChanged+=delegate{AdjustInterval();SyncRates();};
+  Closed+=delegate{StopRates();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();EndCanary("Выход");NetworkChangeCleanup();};
   PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is Button)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
@@ -116,7 +117,7 @@ internal partial class MainWindow:Window {
    now=null;missing=!failed;
   }else{
    if(now==null||s.Id!=now.Id){
-    baseline=null;history.Clear();mapPage=0;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
+    baseline=null;history.Clear();mapPage=0;olderExpanded=false;dnsResult="Ещё не проверяли";firstSeen.Clear();initialCache=null;Note(missing?"Подключение восстановлено":"Сеть подключена",s.Wifi?"Wi-Fi":"Ethernet");missing=false;
    }else{
     if((s.At-now.At).TotalSeconds>15){history.Clear();}else s.Rates(now);
     if(s.Ping>=100&&!(now.Ping>=100))Note("Высокая задержка",F(s.Ping)+" "+Locale.Ms+" "+L("до роутера"));
@@ -126,11 +127,12 @@ internal partial class MainWindow:Window {
     foreach(var p in s.Devices.Where(p=>!now.Devices.Any(q=>q.Mac==p.Mac&&q.Ip==p.Ip)))Note("Новая запись",p.Ip+"   "+p.Mac);
    }
    TrackCache(s);
-   if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
+   if(Neighbours(s).Any(d=>IsFresh(d)&&firstSeen[d.Mac]==s.At)){if(string.IsNullOrEmpty(s.Tunnel))Chirp();Anomaly("Новая запись LAN","Кэш Windows обновлён",false);}
    CountWeek(s,false);now=s;history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
   }
   TrackSelectedDevice();
   RefreshTray();if(!IsVisible)return;
+  if(page==6&&rateSession!=null)return;
   if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
   if(page==4&&historyTab==2&&DateTime.UtcNow<nextReportRefresh)return;
@@ -185,7 +187,7 @@ internal partial class MainWindow:Window {
  Plot currentPlot;
  string lastDrawnNetwork;
  void Draw(){
-  AdjustInterval();
+  AdjustInterval();SyncRates();
   var focusedPlot=Keyboard.FocusedElement as Plot;
   var focusedCard=Keyboard.FocusedElement as Button;
   var tile=focusedCard==null?null:focusedCard.Tag as string;
@@ -201,7 +203,7 @@ internal partial class MainWindow:Window {
   body=new StackPanel();box=null;
   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
   root.Children.Add(view);Content=root;
-  if(page==0||page==8||page==9){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
+  if(page==0||page==6||page==8||page==9){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
   externalButton=null;
   if(page==0){if(now!=null)Overview();else body.Children.Add(Lens(DiagnosisPanel()));}

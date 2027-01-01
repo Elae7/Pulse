@@ -13,7 +13,9 @@ using System.Windows.Threading;
 namespace Pulse {
 internal partial class MainWindow{
  bool sonar,exportAnomalies;
- string routerKey,routerMac,radioId,warningText="";
+ string pendingProfile,warningText="";
+ int profileSamples;
+ readonly HashSet<string> reportedProfiles=new HashSet<string>();
  DateTime lastSound;
  bool measuring;
  Sample quick;
@@ -79,24 +81,33 @@ internal partial class MainWindow{
    File.AppendAllText(file,DateTime.Now.ToString("s")+","+Cell(title)+","+Cell(text)+Environment.NewLine,Encoding.UTF8);
   }catch{exportAnomalies=false;Note("Журнал","Ошибка записи CSV");}
  }
+ static string WifiKey(Sample s){
+  return "wifi-"+BitConverter.ToString(Encoding.UTF8.GetBytes(s.Ssid));
+ }
  void SecurityMonitor(Sample s){
-  if(s==null){routerKey=routerMac=radioId=null;return;}
-  string key=s.AdapterId+"|"+s.Gateway+"|"+s.Ssid;
-  if(routerKey!=key){routerKey=key;routerMac=null;}
-  var gateway=s.Devices.FirstOrDefault(d=>d.Ip==s.Gateway&&d.Mac!="—");
-  if(gateway!=null){
-   if(routerMac!=null&&routerMac!=gateway.Mac)Anomaly("Смена MAC шлюза","Проверь роутер. Это может быть штатная замена.",true);
-   routerMac=gateway.Mac;
+  if(s==null||!s.Wifi||string.IsNullOrEmpty(s.Ssid)||!string.IsNullOrEmpty(s.Tunnel)){
+   pendingProfile=null;return;
   }
-  if(now!=null&&now.AdapterId==s.AdapterId&&now.PrivacyDns!=s.PrivacyDns)Anomaly("DNS изменён","Проверь настройки подключения",true);
-  if(string.IsNullOrEmpty(s.Ssid)){radioId=null;return;}
-  string label="wifi-"+BitConverter.ToString(Encoding.UTF8.GetBytes(s.Ssid));
-  string token=s.Bssid+"/"+s.Auth+"/"+s.Cipher;
-  if(label+token==radioId)return;
-  radioId=label+token;
+  var router=s.Devices.FirstOrDefault(d=>d.Ip==s.Gateway&&d.Mac!="—");
+  if(router==null||string.IsNullOrWhiteSpace(s.PrivacyDns)){pendingProfile=null;return;}
+  string key=WifiKey(s);
+  string dns=string.Join(",",s.PrivacyDns.Split(',').Select(v=>v.Trim()).OrderBy(v=>v));
+  string profile=s.Auth+"/"+s.Cipher+"|"+s.Gateway+"|"+router.Mac+"|"+dns;
+  string candidate=key+"|"+profile;
+  if(pendingProfile!=candidate){pendingProfile=candidate;profileSamples=1;return;}
+  if(++profileSamples!=3)return;
   string known;
-  if(!labels.TryGetValue(label,out known)){labels[label]=token;if(!previewOnly)Persist();}
-  else if(known!=token)Anomaly("Другая точка Wi-Fi","Изменились BSSID или защита. Возможен роуминг.",true);
+  // Older releases stored only the radio address and security mode.
+  if(!labels.TryGetValue(key,out known)||known.Split('|').Length!=4){
+   labels[key]=profile;Persist();return;
+  }
+  if(known==profile||!reportedProfiles.Add(candidate))return;
+  var before=known.Split('|');
+  var after=profile.Split('|');
+  string change=before[0]!=after[0]?Bi("Изменилась защита Wi-Fi","Wi-Fi security changed"):
+   before[1]!=after[1]||before[2]!=after[2]?Bi("Изменился роутер","Router changed"):
+   Bi("Изменились настройки адресов сайтов","Website address settings changed");
+  Anomaly(change,Bi("Если ты ничего не менял, проверь эту сеть.","Check this network if the change was unexpected."),true);
  }
  static string AuthName(int a){
   switch(a){case 1:return "Open";case 2:return "Shared";case 3:return "WPA";case 4:return "WPA-PSK";case 6:return "WPA2";case 7:return "WPA2-PSK";case 8:case 11:return "WPA3 Enterprise";case 9:return "WPA3 SAE";case 10:return "OWE";default:return "Auth "+a;}
@@ -113,11 +124,11 @@ internal partial class MainWindow{
    p.Children.Add(Pair("Канал / частота",(s.Channel>0?s.Channel.ToString():"—")+" / "+(s.MHz>0?s.MHz+" МГц":"—")));
    p.Children.Add(Pair("Защита",s.Auth==0?"—":AuthName(s.Auth)+" · "+CipherName(s.Cipher)));
   }
-  p.Children.Add(Desc("До 60 замеров роутера. Смена DNS, точки Wi-Fi или MAC шлюза — повод проверить сеть, а не доказательство атаки."));
+  p.Children.Add(Desc(Bi("Запоминаю настройки Wi-Fi на этом ПК. Предупрежу, если они изменятся и изменение подтвердится.","Wi-Fi settings stay on this PC. Pinglo alerts you after a change persists.")));
   var sound=new CheckBox{Content="Звук при новом устройстве или скачке отдачи",IsChecked=sonar,Foreground=B(fg)};
   var csv=new CheckBox{Content="Запись аномалий в локальный CSV",IsChecked=exportAnomalies,Foreground=B(fg),Margin=M(10,12)};
   p.Children.Add(sound);p.Children.Add(csv);
-  p.Children.Add(Line(Btn("Сохранить",()=>{sonar=sound.IsChecked==true;exportAnomalies=csv.IsChecked==true;Persist();dialog.Close();},true),Btn("Забыть точки Wi-Fi",()=>{foreach(var k in labels.Keys.Where(k=>k.StartsWith("wifi-")).ToArray())labels.Remove(k);radioId=null;Persist();dialog.Close();})));
+  p.Children.Add(Line(Btn("Сохранить",()=>{sonar=sound.IsChecked==true;exportAnomalies=csv.IsChecked==true;Persist();dialog.Close();},true),Btn("Забыть точки Wi-Fi",()=>{foreach(var k in labels.Keys.Where(k=>k.StartsWith("wifi-")).ToArray())labels.Remove(k);pendingProfile=null;reportedProfiles.Clear();Persist();dialog.Close();})));
   p.Children.Add(Line(Btn("Процессы",()=>{dialog.Close();AuditPage();}),Btn("IP и DNS",()=>ConnectionTests(dialog)),Btn("Правила Pinglo",()=>RulesDialog(dialog))));
   p.Children.Add(Btn(armedTunnel==null?"VPN · Настроить блокировку…":"VPN · Отключить наблюдение",()=>ArmVpn(dialog)));
   dialog.MaxHeight=SystemParameters.WorkArea.Height*.94;

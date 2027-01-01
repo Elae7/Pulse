@@ -23,6 +23,8 @@ internal partial class MainWindow{
   now.Devices.Add(new Device(now.Gateway,"02:00:00:00:00:02","Шлюз","Отвечает"));
   now.Devices.Add(new Device("192.0.2.24","02:00:00:00:00:03",Bi("Телевизор","TV"),"В кэше",true));
   now.Devices.Add(new Device("192.0.2.36","02:00:00:00:00:04",Bi("Принтер","Printer"),"В кэше",true));
+  now.Devices[2].Recent=true;
+  initialCache=start;firstSeen[now.Devices[3].Mac]=now.At;
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,Bi("Устройство ","Device ")+i,"В кэше",true));
   for(int j=0;j<30;j++)for(int k=8;k<21;k++)if(k%7!=2&&(j>0||k<=DateTime.Now.Hour))hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Observed=140,Signals=140,MinSignal=53,Slow=(j+k)%9==0?1:0,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
@@ -53,7 +55,7 @@ internal partial class MainWindow{
     }
    }
    FrameworkElement el=(FrameworkElement)Content;
-   var size=page==8||page==9?new Size(614,392):new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
+   var size=page==8||page==9||page==6?new Size(614,392):new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
    if(screen=="capture"){
     var demo=new PacketSummary{Packets=182,Bytes=147456};
     demo.Flows.Add("TCP  192.0.2.18:54120 → 198.51.100.8:443",new long[]{120,131072});
@@ -164,7 +166,7 @@ internal partial class MainWindow{
   if(!WebsiteSummary(reached).Contains("адрес"))return 105;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.21.4"))||IsNewerRelease(new Version("2.21.3"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.22.1"))||IsNewerRelease(new Version("2.22.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
@@ -207,9 +209,23 @@ internal partial class MainWindow{
   if(!Stats(new[]{new Sample{Probe=true,Ping=9},new Sample{Probe=true,Ping=13}}).StartsWith("4 мс"))return 42;
   var first=new Sample{Gateway="192.0.2.1",AdapterId="nic",Ssid="example",Bssid="sample"};
   first.Devices.Add(new Device(first.Gateway,"00:01:02:03:04:05","router",""));
-  SecurityMonitor(first);int baseCount=log.Count;
-  first.Devices[0].Mac="00:01:02:03:04:06";first.Bssid="other";SecurityMonitor(first);
-  if(log.Count!=baseCount+2)return 43;
+  labels.Remove(WifiKey(first));labels.Remove("wifi-6F-66-66-69-63-65");
+  first.Wifi=true;first.PrivacyDns="192.0.2.1";
+  for(int n=0;n<3;n++)SecurityMonitor(first);
+  int baseCount=log.Count;
+  first.Bssid="other";
+  for(int n=0;n<3;n++)SecurityMonitor(first);
+  first.Ssid="office";first.PrivacyDns="192.0.2.2";
+  for(int n=0;n<3;n++)SecurityMonitor(first);
+  first.Ssid="example";first.Tunnel="vpn";
+  for(int n=0;n<3;n++)SecurityMonitor(first);
+  first.Tunnel="";first.PrivacyDns="192.0.2.1";
+  for(int n=0;n<3;n++)SecurityMonitor(first);
+  first.Devices[0].Mac="00:01:02:03:04:06";
+  SecurityMonitor(first);SecurityMonitor(first);
+  if(log.Count!=baseCount)return 43;
+  SecurityMonitor(first);SecurityMonitor(first);
+  if(log.Count!=baseCount+1)return 43;
   if(!widgetOptions.Read("dock","1")||!widgetOptions.Docked)return 44;
   var area=new System.Drawing.Rectangle(0,0,1920,1032);
   foreach(var icon in new[]{new System.Drawing.Rectangle(1800,1032,24,24),new System.Drawing.Rectangle(340,-30,24,24),new System.Drawing.Rectangle(-32,50,24,24),new System.Drawing.Rectangle(1920,200,24,24)}){

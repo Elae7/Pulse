@@ -107,7 +107,7 @@ internal partial class MainWindow {
   };
   mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();mini.Opacity=widgetOptions.OpacityPercent/100.0;};
   mini.Content=MiniBody();
-  mini.IsVisibleChanged+=delegate{ScheduleIdle();};
+  mini.IsVisibleChanged+=delegate{ScheduleIdle();SyncRates();};
   mini.MouseLeftButtonDown+=(s,e)=>{
    if(DockVisible)return;
    if(e.LeftButton!=MouseButtonState.Pressed||e.ClickCount!=1)return;
@@ -122,7 +122,7 @@ internal partial class MainWindow {
    PositionMini();Persist();
   };
   mini.Deactivated+=delegate{
-   if(!DockVisible&&!exiting&&!widgetOptions.Pinned&&!movingMini&&!configuringMini&&mini.IsVisible)mini.Hide();
+   if(!DockVisible&&!exiting&&!widgetOptions.Pinned&&!movingMini&&!configuringMini&&!(rateBusy&&!ratesReady)&&mini.IsVisible)mini.Hide();
   };
   mini.KeyDown+=(s,e)=>{if(e.Key==Key.Escape)Collapse(true);};
   mini.Closing+=(s,e)=>{if(!exiting){e.Cancel=true;mini.Hide();}};
