@@ -164,7 +164,7 @@ internal partial class MainWindow{
   if(!WebsiteSummary(reached).Contains("адрес"))return 105;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.21.3"))||IsNewerRelease(new Version("2.21.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.21.4"))||IsNewerRelease(new Version("2.21.3"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});

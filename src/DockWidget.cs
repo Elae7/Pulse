@@ -120,20 +120,32 @@ internal partial class MainWindow {
  }
  void AnimateDock(bool open){
   var el=(FrameworkElement)mini.Content;
-  var offset=opensDown?-10:10;
+  var offset=DockVisible&&opensDown?-9:9;
+  // Reverse in place when the pointer comes back during a collapse.
+  var previous=el.RenderTransform as TransformGroup;
+  var matrix=el.RenderTransform.Value;
+  bool resume=previous!=null&&previous.Children.Count==2&&previous.Children[0].HasAnimatedProperties;
+  double from=resume||!open?mini.Opacity:0;
+  double target=DockVisible||mini.IsMouseOver?1:widgetOptions.OpacityPercent/100.0;
   var move=new TranslateTransform();
   el.RenderTransformOrigin=new Point(.5,offset>0?1:0);
   var scale=new ScaleTransform();
   var group=new TransformGroup();group.Children.Add(scale);group.Children.Add(move);
   el.RenderTransform=group;
-  var span=TimeSpan.FromMilliseconds(open?175:125);
-  var ease=new CubicEase{EasingMode=EasingMode.EaseOut};
-  var alpha=new DoubleAnimation(open?0:mini.Opacity,open?1:0,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop};
-  if(!open)alpha.Completed+=delegate{if(closingFold){mini.Hide();closingFold=false;ResetTransition();}};
-  mini.Opacity=1;
-  scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(open?.73:1,open?1:.73,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
-  scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(open?.6:1,open?1:.6,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
-  move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(open?offset:0,open?0:offset,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
+  var span=TimeSpan.FromMilliseconds(open?225:155);
+  var ease=new CubicEase{EasingMode=open?EasingMode.EaseOut:EasingMode.EaseInOut};
+  var alpha=new DoubleAnimation(from,open?target:0,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop};
+  alpha.Completed+=delegate{
+   if(mini==null||mini.Content!=el||el.RenderTransform!=group)return;
+   if(!open&&closingFold){mini.Hide();closingFold=false;}
+   el.RenderTransform=Transform.Identity;
+   mini.BeginAnimation(OpacityProperty,null);
+   if(!open)ResetTransition();
+  };
+  if(open)mini.Opacity=target;
+  scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(resume?matrix.M11:open?.92:1,open?1:.92,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
+  scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(resume?matrix.M22:open?.84:1,open?1:.84,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
+  move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(resume?matrix.OffsetY:open?offset:0,open?0:offset,span){EasingFunction=ease,FillBehavior=FillBehavior.Stop});
   mini.BeginAnimation(OpacityProperty,alpha);
  }
  void ExpandDock(){
@@ -141,9 +153,10 @@ internal partial class MainWindow {
   if(mini==null)CreateMini();
   leaveDelay.Stop();
   if(mini.IsVisible&&!closingFold)return;
-  closingFold=false;ResetTransition();
+  bool resume=closingFold;closingFold=false;
+  if(!resume||!MotionEnabled)ResetTransition();
   RefreshMini();PositionDock();mini.Show();
-  mini.Opacity=1;
+  if(!resume||!MotionEnabled)mini.Opacity=1;
   if(!sticky)leaveDelay.Start();
   if(MotionEnabled)AnimateDock(true);
   if(CurrentMode==1&&!previewOnly)LoadFlows();

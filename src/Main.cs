@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.21.2.0")]
+[assembly:AssemblyVersion("2.21.3.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -33,7 +33,7 @@ internal partial class MainWindow:Window {
  readonly string config;
  [STAThread] public static int Main(string[] args){
   if(args.Length>0&&args[0]=="--capture-worker")return CaptureSession.Worker(args);
-  // This small dashboard only animates one marker. Avoid a persistent GPU surface.
+  // Keep the compact dashboard off persistent GPU surfaces.
   RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
   if(args.Length==1&&args[0]=="--flow-check"){try{return FlowRow.Read().Count>0?0:8;}catch{return 9;}}
   var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
@@ -135,7 +135,10 @@ internal partial class MainWindow:Window {
 
   if(page==4&&historyTab==2&&DateTime.UtcNow<nextReportRefresh)return;
   if(Mouse.LeftButton==MouseButtonState.Pressed&&IsMouseOver||Mouse.Captured is ContextMenu)return;
-  if(now==null||box==null||!box.IsKeyboardFocusWithin)Draw();
+  if(now==null||box==null||!box.IsKeyboardFocusWithin){
+   Draw();
+   if(currentPlot!=null&&IsActive&&!paused&&MotionEnabled)currentPlot.NewReading=true;
+  }
   else UpdateRows();
  }
  static readonly Dictionary<string,Brush> paletteCache=new Dictionary<string,Brush>();
@@ -158,17 +161,27 @@ internal partial class MainWindow:Window {
  }
  Grid Between(UIElement a,UIElement b){return Columns(new double[]{1,-1},a,b);}
  Border PanelBox(UIElement el,int pad=13){return new Border{Child=el,Padding=new Thickness(pad),BorderThickness=new Thickness(1),BorderBrush=B(edge),CornerRadius=new CornerRadius(19),Background=B(card)};}
- Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
-  var b=new Button{Content=L(label),Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
+ // Templates contain only bindings. Share them across dashboard refreshes.
+ static readonly ControlTemplate[] buttonTemplates=new ControlTemplate[2];
+ static ControlTemplate ButtonTemplate(bool stretch){
+  int slot=stretch?1:0;
+  if(buttonTemplates[slot]!=null)return buttonTemplates[slot];
   var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
-  b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
+  return buttonTemplates[slot]=new ControlTemplate(typeof(Button)){VisualTree=border};
+ }
+ Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
+  var b=new Button{Content=L(label),Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
+  b.Template=ButtonTemplate(stretch);
   b.BorderBrush=B(active?purple:edge);b.BorderThickness=new Thickness(0);
   b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
   if(hint!=null){b.ToolTip=L(hint);ToolTipService.SetInitialShowDelay(b,300);}
   AnimateButton(b);b.Click+=delegate{act();};return b;
  }
- void Navigate(int n){bool changed=page!=n;revealNetwork=false;page=n;Draw();view.ScrollToTop();if(changed)FadeIn(body);}
+ void Navigate(int n){bool changed=page!=n;revealNetwork=false;page=n;Draw();view.ScrollToTop();if(changed){FadeIn(body);if(n==0)TracePlot(currentPlot);}}
+ void TracePlot(Plot graph){
+  if(graph!=null&&MotionEnabled&&(graph.IsVisible||IsVisible&&WindowState!=WindowState.Minimized))graph.Trace();
+ }
  Plot currentPlot;
  string lastDrawnNetwork;
  void Draw(){
@@ -207,8 +220,7 @@ internal partial class MainWindow:Window {
 
  readonly List<Button> tiles=new List<Button>();
  void ChooseMetric(int index){
-  mode=index+1;Draw();tiles[index].Focus();
-  FadeIn(currentPlot);
+  SelectPlot(index+1);tiles[index].Focus();
  }
  void Overview(){
   var data=history.Where(x=>x.Id==now.Id&&(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
@@ -289,7 +301,7 @@ internal partial class MainWindow:Window {
   more.Click+=delegate{
    var menu=new ContextMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=label};item.Click+=delegate{action();};menu.Items.Add(item);};
-   foreach(int length in new[]{1,5,15}){int span=length;add(span+" "+L("мин"),()=>{minutes=span;Draw();});}
+   foreach(int length in new[]{1,5,15}){int span=length;add(span+" "+L("мин"),()=>{minutes=span;Draw();TracePlot(currentPlot);});}
    add(L("Загрузка и отдача на одном графике"),()=>SelectPlot(0));
    add(L("Детали сети"),Info);
    menu.PlacementTarget=more;menu.IsOpen=true;

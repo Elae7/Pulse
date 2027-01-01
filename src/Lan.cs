@@ -12,7 +12,7 @@ internal partial class MainWindow {
  Button lanNext,lanBack,lanFilter;
  void FoldLan(bool compact){
   widgetOptions.Compact=compact;RefreshMini();
-  if(mini!=null&&mini.IsVisible)PositionMini();
+  if(mini!=null&&mini.IsVisible){PositionMini();if(compact)FadeIn(compactBar);else FadeIn(lanPanel);}
   Persist();
  }
  TextBlock lanCount,lanPage,lanEmpty;

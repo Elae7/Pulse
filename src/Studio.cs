@@ -122,7 +122,7 @@ internal partial class MainWindow {
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }
- void SelectPlot(int k){mode=k;Draw();}
+ void SelectPlot(int k){bool changed=mode!=k;mode=k;Draw();if(changed)TracePlot(currentPlot);}
 }
 internal class Aurora:FrameworkElement {
  internal bool Stars;

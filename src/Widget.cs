@@ -88,6 +88,7 @@ internal partial class MainWindow {
   RefreshMini();
   PositionMini();
   mini.Show();
+  if(MotionEnabled)AnimateDock(true);
   mini.Activate();
   if(CurrentMode==1&&!previewOnly)LoadFlows();
  }
@@ -99,7 +100,11 @@ internal partial class MainWindow {
    SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.Manual,FontFamily=FontFamily
   };
   mini.Opacity=widgetOptions.OpacityPercent/100.0;
-  mini.MouseEnter+=delegate{leaveDelay.Stop();if(closingFold){closingFold=false;ResetTransition();}mini.Opacity=1;};
+  mini.MouseEnter+=delegate{
+   leaveDelay.Stop();
+   if(closingFold){closingFold=false;if(MotionEnabled)AnimateDock(true);else ResetTransition();}
+   mini.Opacity=1;
+  };
   mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();mini.Opacity=widgetOptions.OpacityPercent/100.0;};
   mini.Content=MiniBody();
   mini.IsVisibleChanged+=delegate{ScheduleIdle();};

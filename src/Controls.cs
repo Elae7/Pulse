@@ -18,23 +18,38 @@ internal partial class MainWindow {
   return b;
  }
  void FadeIn(UIElement element){
-  if(!MotionEnabled||element==null||!IsVisible)return;
+  if(!MotionEnabled||element==null||(!IsVisible&&!element.IsVisible))return;
   var animation=new DoubleAnimation(.68,1,TimeSpan.FromMilliseconds(155)){
    EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop
   };
   element.BeginAnimation(OpacityProperty,animation);
  }
  void AnimateButton(Button b){
-  if(MotionEnabled){
-   var scale=new ScaleTransform(1,1);b.RenderTransform=scale;b.RenderTransformOrigin=new Point(.5,.5);
-   Action<double> animate=v=>{
-    var a=new DoubleAnimation(v,TimeSpan.FromMilliseconds(v<1?80:150)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
-    scale.BeginAnimation(ScaleTransform.ScaleXProperty,a);scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
-   };
-   Action focus=()=>animate(b.IsKeyboardFocused||b.IsMouseOver?1.008:1);
-   b.IsKeyboardFocusedChanged+=delegate{focus();};b.MouseEnter+=delegate{focus();};b.MouseLeave+=delegate{focus();};
-   b.PreviewMouseDown+=(s,e)=>animate(.98);b.PreviewMouseUp+=delegate{focus();};b.LostMouseCapture+=delegate{focus();};
+  if(!MotionEnabled)return;
+  b.MouseEnter+=ButtonMotion;b.MouseLeave+=ButtonMotion;
+  b.IsKeyboardFocusedChanged+=ButtonFocus;
+  b.PreviewMouseLeftButtonDown+=ButtonPress;b.PreviewMouseLeftButtonUp+=ButtonMotion;
+  b.LostMouseCapture+=ButtonMotion;
+ }
+ void ButtonFocus(object sender,DependencyPropertyChangedEventArgs e){ButtonMotion(sender,null);}
+ void ButtonPress(object sender,RoutedEventArgs e){MoveButton((Button)sender,.965);}
+ void ButtonMotion(object sender,RoutedEventArgs e){
+  var b=(Button)sender;
+  MoveButton(b,b.IsMouseOver||b.IsKeyboardFocused?1.012:1);
+ }
+ void MoveButton(Button b,double target){
+  if(!b.IsVisible||!MotionEnabled)return;
+  var scale=b.RenderTransform as ScaleTransform;
+  if(scale==null){
+   if(target==1)return;
+   b.RenderTransform=scale=new ScaleTransform();b.RenderTransformOrigin=new Point(.5,.5);
   }
+  double from=scale.ScaleX;
+  scale.ScaleX=scale.ScaleY=target;
+  var motion=new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(target<1?85:155)){
+   EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop};
+  scale.BeginAnimation(ScaleTransform.ScaleXProperty,motion);
+  scale.BeginAnimation(ScaleTransform.ScaleYProperty,motion);
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
@@ -60,7 +75,7 @@ internal partial class MainWindow {
  void Pro(){
   StackPanel p;var w=Popup("О Pinglo",out p);
   p.Children.Add(Desc(L("Версия ")+ReleaseVersion+L("   ·   Портативное приложение")));
-  p.Children.Add(Desc(Locale.English?"Created by Elae7\nDeveloped with AI assistance.":"Автор проекта · Elae7\nРазработано с помощью ИИ."));
+  p.Children.Add(Desc(Locale.English?"Created by Elae7":"Автор проекта · Elae7"));
   Plan(p,"Pinglo для Windows","Твоя сеть изнутри. Смотри события, расход трафика и изменения подключения.");
   p.Children.Add(Desc("История за 30 дней хранится на этом ПК. Проверки внешнего IP, DNS, HTTPS и обновлений запускаются по кнопке."));
   var status=Desc("Проверка версии на GitHub запускается вручную.");

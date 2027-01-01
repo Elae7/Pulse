@@ -62,7 +62,7 @@ internal partial class MainWindow{
   if(mini!=null&&(!widgetOptions.Pinned||DockVisible))Collapse(true);
   bool wasHidden=!IsVisible;
   Show();WindowState=WindowState.Normal;Activate();Draw();
-  if(wasHidden)FadeIn(body);
+  if(wasHidden){FadeIn(body);if(page==0)TracePlot(currentPlot);}
  }
  void SetNotifications(bool enabled){
   if(notify==enabled)return;

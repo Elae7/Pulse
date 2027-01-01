@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Windows.Media.Animation;
 using System.Windows;
 using System.Windows.Media;
 using System.Globalization;
@@ -7,6 +7,13 @@ using System.Windows.Input;
 namespace Pulse {
 internal class Plot:FrameworkElement {
  double[] a,b;Brush first,second,muted,grid;
+ bool reveal;
+ internal bool NewReading;
+ internal void Trace(){reveal=true;InvalidateVisual();}
+ static double Maximum(double[] values,double result){
+  if(values!=null)foreach(double v in values)if(v>result)result=v;
+  return result;
+ }
  public DateTime[] Times;
  double Fraction(int i){
   if(Times!=null&&Times.Length>1&&Times[Times.Length-1]>Times[0])
@@ -65,8 +72,9 @@ internal class Plot:FrameworkElement {
   if(ActualWidth<55||ActualHeight<12)return;
   bool full=b!=null;double left=full?43:2,top=full?10:3,h=ActualHeight-top-(full?26:3),width=ActualWidth-left-(full?11:3);
   dc.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
-  var vals=a.Concat(b??new double[0]).Where(x=>!double.IsNaN(x)).ToList();
-  double max=vals.Count==0?1:Math.Max(.05,vals.Max()),step=Math.Pow(10,Math.Floor(Math.Log10(max)));
+  double highest=Maximum(b,Maximum(a,double.NegativeInfinity));
+  bool empty=double.IsNegativeInfinity(highest);
+  double max=empty?1:Math.Max(.05,highest),step=Math.Pow(10,Math.Floor(Math.Log10(max)));
   max=Math.Ceiling(max/step*2)*step/2;
   if(full){
    if(HighlightedStart.HasValue&&HighlightedEnd.HasValue){
@@ -82,32 +90,52 @@ internal class Plot:FrameworkElement {
    int count=Math.Min(a.Length-1,4);
    for(int j=0;j<=count&&count>0;j++){double part=j/(double)count;var stamp=Times[0].AddTicks((long)((Times[a.Length-1]-Times[0]).Ticks*part));Text(dc,stamp.ToString("HH:mm:ss"),left-36+width*part,top+h+9);}
    if(count==0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
-   if(vals.Count==0)Text(dc,Locale.Get(PingMode?"Роутер не ответил":"Пока нет данных"),left+12,top+h*.35);
+   if(empty)Text(dc,Locale.Get(PingMode?"Роутер не ответил":"Пока нет данных"),left+12,top+h*.35);
   }
-  foreach(var series in full?new[]{a,b}:new[]{a}){
+  // Clip the retained drawing only on a user-initiated switch. Leave the axes
+  // and hit testing intact. Scrubbing or a new reading shows the full trace.
+  bool trace=reveal&&!empty&&a.Length>1&&IsVisible;
+  reveal=false;
+  if(trace){
+   var mask=new RectangleGeometry(new Rect(RenderSize));
+   mask.BeginAnimation(RectangleGeometry.RectProperty,new RectAnimation(
+    new Rect(0,0,left,ActualHeight),mask.Rect,TimeSpan.FromMilliseconds(full?320:210)){
+    EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+   dc.PushClip(mask);
+  }
+  for(int channel=0;channel<(full?2:1);channel++){
+   var series=channel==0?a:b;
+   if(series.Length==0)continue;
    var ink=(SolidColorBrush)(series==a?first:second);
    Color c=ink.Color;
    var fill=new LinearGradientBrush(Color.FromArgb(102,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
+   Brush stroke=UseSpectrum?(Brush)new LinearGradientBrush(Color.FromRgb(188,146,255),Color.FromRgb(57,213,234),90):ink;
+   var pen=new Pen(stroke,full?2.3:1.6);
    int pos=0;
    while(pos<series.Length){
     if(double.IsNaN(series[pos])){pos++;continue;}
-    var pts=new System.Collections.Generic.List<Point>();
-    while(pos<series.Length&&!double.IsNaN(series[pos])){
-     pts.Add(new Point(left+width*(full?Fraction(pos):pos/(double)Math.Max(1,series.Length-1)),top+h*(1-series[pos]/max)));pos++;
+    int start=pos;
+    Point last=new Point(),origin=new Point();
+    var path=new StreamGeometry();
+    using(var line=path.Open()){
+     while(pos<series.Length&&!double.IsNaN(series[pos])){
+      var q=new Point(left+width*(full?Fraction(pos):pos/(double)Math.Max(1,series.Length-1)),top+h*(1-series[pos]/max));
+      if(pos==start){origin=q;line.BeginFigure(q,true,false);}
+      else if(MarkerChanged!=null)line.LineTo(q,true,false);
+      else{
+       double mid=(last.X+q.X)/2;
+       line.BezierTo(new Point(mid,last.Y),new Point(mid,q.Y),q,true,false);
+      }
+      last=q;pos++;
+     }
+     // Close the fill to the baseline without stroking its sides.
+     line.LineTo(new Point(last.X,top+h),false,false);
+     line.LineTo(new Point(origin.X,top+h),false,false);
     }
-    var line=new PathFigure{StartPoint=pts[0],IsClosed=false};
-    for(int k=1;k<pts.Count;k++){
-     var p=pts[k-1];var q=pts[k];double mid=(p.X+q.X)/2;
-     if(MarkerChanged!=null)line.Segments.Add(new LineSegment(q,true));else line.Segments.Add(new BezierSegment(new Point(mid,p.Y),new Point(mid,q.Y),q,true));
-    }
-    var area=line.Clone();area.Segments.Add(new LineSegment(new Point(pts.Last().X,top+h),false));area.Segments.Add(new LineSegment(new Point(pts[0].X,top+h),false));area.IsClosed=true;
-    dc.DrawGeometry(fill,null,new PathGeometry(new[]{area}));
-    Brush stroke=ink;
-    if(UseSpectrum)
-     stroke=new LinearGradientBrush(Color.FromRgb(188,146,255),Color.FromRgb(57,213,234),90);
-    dc.DrawGeometry(null,new Pen(stroke,full?2.3:1.6),new PathGeometry(new[]{line}));
-    if(pts.Count==1)dc.DrawEllipse(ink,null,pts[0],2,2);
-    if(pos==series.Length)dc.DrawEllipse(ink,null,pts.Last(),full?3:2,full?3:2);
+    path.Freeze();
+    dc.DrawGeometry(fill,pen,path);
+    if(pos==start+1)dc.DrawEllipse(ink,null,last,2,2);
+    if(pos==series.Length)dc.DrawEllipse(ink,null,last,full?3:2,full?3:2);
    }
   }
   if(full&&a.Length>0){
@@ -115,10 +143,21 @@ internal class Plot:FrameworkElement {
    double x=left+width*Fraction(i);
    dc.DrawLine(new Pen(first,1){DashStyle=DashStyles.Dash},new Point(x,0),new Point(x,top+h));
    if(MarkerChanged==null)dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
-   if(!double.IsNaN(a[i]))dc.DrawEllipse(first,new Pen(Brushes.White,1),new Point(x,top+h*(1-a[i]/max)),3.6,3.6);
+   if(!double.IsNaN(a[i])){
+    var marker=new Point(x,top+h*(1-a[i]/max));
+    if(trace||NewReading&&i==a.Length-1&&!IsMouseOver&&cursor<0){
+     var halo=new SolidColorBrush(((SolidColorBrush)first).Color){Opacity=0};
+     halo.BeginAnimation(Brush.OpacityProperty,new DoubleAnimation(trace?.38:.22,0,TimeSpan.FromMilliseconds(340)){
+      BeginTime=TimeSpan.FromMilliseconds(trace?300:0),FillBehavior=FillBehavior.Stop});
+     dc.DrawEllipse(halo,null,marker,8,8);
+    }
+    dc.DrawEllipse(first,new Pen(Brushes.White,1),marker,3.6,3.6);
+   }
    if(MarkerChanged!=null)MarkerChanged(i);
    else if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?Locale.Get("нет ответа"):F(a[i])+" "+Locale.Ms):"↓"+F(a[i])+"  ↑"+F(b[i]));
   }
+  NewReading=false;
+  if(trace)dc.Pop();
  }
 }
 }
