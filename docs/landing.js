@@ -16,7 +16,11 @@ function action(id,text,on=false){return '<button id="'+id+'" class="action" ari
 const samples=[8,9,10,8,7,9,10,12,8,8,12,9,8,9,8,7,10,9,11,8,7,10,9,11,9,8,7,8,12,8,10,9,14,9,12,16,24,55,172,245,156,194,88,48,20,12,10,9,12,8,9,7,8,9,10,7,9,8,10,9,9]
 const peak=samples.indexOf(Math.max(...samples))
 let point=peak
-const path=samples.map((v,i)=>(i?'L':'M')+i*10+' '+(138-v*.49)).join(' ')
+// Horizontal handles keep the interpolated curve within each pair of measurements.
+const path=samples.map((v,i)=>{
+ const y=138-v*.49,x=i*10
+ return i?'C'+(x-5)+' '+(138-samples[i-1]*.49)+' '+(x-5)+' '+y+' '+x+' '+y:'M0 '+y
+}).join(' ')
 function inspect(n){
  point=n
  const chart=$('chart')
@@ -25,16 +29,23 @@ function inspect(n){
  chart.parentElement.style.setProperty('--level',(138-samples[n]*.49)/160*100+'%')
  const stamp='19:'+ (n===60?'42:00':'41:'+String(n).padStart(2,'0'))
  const wifi=n>=37&&n<=44?42:84
+ const plot=chart.parentElement
+ const tip=plot.querySelector('.probe-tip')
+ const x=plot.clientWidth*n/60,y=plot.clientHeight*(138-samples[n]*.49)/160
+ tip.textContent=stamp+' · '+samples[n]+' мс'
+ tip.style.transform='translate3d('+Math.min(Math.max(0,x-64),Math.max(0,plot.clientWidth-128))+'px,'+(y<36?y+12:y-34)+'px,0)'
+ $('console').dataset.health=wifi<50?'attention':'ok'
  $('reading').textContent=samples[n]+' мс'
  $('stamp').textContent=stamp+' · Wi-Fi '+wifi+'%'
  chart.setAttribute('aria-valuetext',stamp+', '+samples[n]+' мс, Wi-Fi '+wifi+'%')
  $('jump').textContent=n===peak?'Сейчас →':'К пику ↑'
- $('hint').textContent=n>=37&&n<=44?'Пинг вырос, Wi-Fi ослаб. Повтори замер ближе к роутеру.':'До роутера меньше 50 мс.'
+ $('hint').textContent=n>=37&&n<=44?'Пинг вырос, Wi-Fi ослаб. Проверь ближе к роутеру.':'До роутера меньше 50 мс.'
 }
 function render(){
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
- document.querySelector('.cap span').textContent='ДЕМО / '+['NET FEED','APP FLOW','PRIVACY','STEALTH','LAN','PING'][mode]
+ document.querySelector('.cap span').textContent='ДЕМО / '+['FEED','FLOW','DNS','GLASS','LAN','PING'][mode]
  const screen=$('screen')
+ $('console').dataset.health='ok'
  const focus=screen.contains(document.activeElement)?document.activeElement.id:null
  let title='',tools='',body='',hint=''
  if(mode===5){
@@ -50,7 +61,7 @@ function render(){
    <path d="${path} V160 H0Z" fill="url(#shade)"/>
    <path d="${path}" fill="none" stroke="url(#ink)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
   </svg>
-  <input id="chart" type="range" min="0" max="60" aria-label="Секунда на графике пинга">
+  <span class="probe-tip" aria-hidden="true"></span><input id="chart" type="range" min="0" max="60" aria-label="Секунда на графике пинга">
   </div><div class="axis"><span>19:41</span><span>↔ Проведи по графику</span><span>19:42</span></div>`
  }else if(mode===0){
   title='Лента событий'
@@ -63,7 +74,7 @@ function render(){
   tools=action('down','↓ Загрузка',!upload)+action('up','↑ Отдача',upload)
   const k=upload?2:1,rows=[...data].sort((a,b)=>b[k]-a[k])
   body=rows.map(e=>'<div class="row flow"><b>'+e[0]+'</b><div class="track"><div style="width:'+100*e[k]/rows[0][k]+'%"></div></div><code>'+e[k]+' Мбит/с</code></div>').join('')
-  hint=rows[0][0]+(upload?' отправляет':' загружает')+' больше всех. Демоданные · включая локальную сеть.'
+  hint=rows[0][0]+(upload?' отправляет':' загружает')+' больше всех. Включая обмен в сети.'
  }else if(mode===2){
   title='Настройки сети'
   tools=action('vpn',vpn?'Убрать VPN':'Имитировать VPN',vpn)
@@ -72,20 +83,20 @@ function render(){
  }else if(mode===3){
   title='Непрозрачность'
   tools='<code id="pct">'+alpha+' %</code>'
-  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=2212"></div>'
+  body='<input id="alpha" aria-label="Непрозрачность" type="range" min="35" max="100" step="5" value="'+alpha+'"><div class="wall"><img id="glass" tabindex="0" style="opacity:'+alpha/100+'" alt="Виджет Pinglo" src="mini-strip.png?v=2241"></div>'
   hint='Двигай ползунок. Наведи курсор на виджет.'
  }else{
   title='Устройства'
   tools=action('new',onlyNew?'Все':'Новые +1',onlyNew)+action('fold',fold?'Развернуть':'Свернуть',fold)
   body=fold?'<button class="strip" id="expand">LAN 03　 +1　 192.0.2.24 ▾</button>':devices.slice(0,onlyNew?1:3).map((e,i)=>'<button class="row host" id="host'+i+'"><b>'+(i?'':'+ ')+e[0]+'</b><code>192.0.2.'+e[1]+'</code><small>'+e[2]+'</small></button>').join('')+(selected>=0?'<p>'+devices[selected][0]+' · MAC 02:00:00:00:00:'+devices[selected][1]+' · Впервые в '+devices[selected][2]+'</p>':'')
-  hint='Данные Windows · новая запись может быть знакомым устройством.'
+  hint='Новым может быть и знакомое устройство.'
  }
  screen.innerHTML='<div class="tools"><h3>'+title+'</h3><div>'+tools+'</div></div>'+body
  $('hint').textContent=hint
  if(mode===5)inspect(point)
  if(focus&&$(focus))$(focus).focus({preventScroll:true})
 }
-tabs.forEach((b,i)=>b.onclick=()=>{mode=+b.dataset.mode;render()})
+tabs.forEach(b=>b.onclick=()=>{if(mode===+b.dataset.mode)return;mode=+b.dataset.mode;render();window.pingloReveal?.($('screen'))})
 $('screen').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  switch(b.id){
@@ -123,7 +134,7 @@ const plotChoices=[...document.querySelectorAll('[data-plot]')]
 const metricHints={ping:'Пинг до роутера',receive:'Скорость загрузки',send:'Скорость отдачи',wifi:'Сигнал Wi-Fi'}
 function previewPlot(name){
  plotChoices.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plot===name)))
- $('shot').src=name+'.png?v=2212'
+ $('shot').src=name+'.png?v=2241'
  $('shot').alt=metricHints[name]+' в Pinglo'
  $('galleryHint').textContent=metricHints[name]+''
 }
@@ -141,7 +152,7 @@ gallery.forEach(b=>b.onclick=()=>{
  $('chartChoice').hidden=b.dataset.img!=='ping'
  if(b.dataset.img==='ping'){previewPlot('ping');return}
  $('galleryHint').textContent='Нажми на снимок, чтобы увеличить.'
- $('shot').src=b.dataset.img+'.png?v=2212';$('shot').alt=b.textContent+' в Pinglo'
+ $('shot').src=b.dataset.img+'.png?v=2241';$('shot').alt=b.textContent+' в Pinglo'
 })
 const dialog=document.querySelector('dialog')
 $('zoom').onclick=()=>{
@@ -155,7 +166,7 @@ const notes=['Последние три события сети.','Три при
 let selectedTab=0,traffic=false
 function miniPreview(){
  miniKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(selectedTab===i)))
- $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=2212'
+ $('miniShot').src='mini-'+miniPanels[selectedTab]+(traffic?'-traffic':'')+'.png?v=2241'
  $('miniShot').alt='Pinglo · '+miniKeys[selectedTab].ariaLabel
  $('miniNote').textContent=notes[selectedTab]
  $('metric').setAttribute('aria-label',traffic?'Переключить график на пинг':'Переключить график на трафик')

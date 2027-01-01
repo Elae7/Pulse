@@ -70,12 +70,20 @@ internal partial class MainWindow {
   return logo;
  }
  Button FrameKey(string glyph,string label,Action action,bool close=false){
-  var key=Btn(glyph,action,false,label);
-  key.FontFamily=new FontFamily("Segoe MDL2 Assets");key.FontSize=12;
-  key.Width=32;key.Height=30;key.Padding=new Thickness(0);key.Margin=new Thickness(2,0,0,0);
-  key.Background=B(card);key.Foreground=B(sub);
-  key.MouseEnter+=delegate{key.Background=B(close?"#C33F50":tint);key.Foreground=B(close?"#FFFFFF":fg);};
-  key.MouseLeave+=delegate{key.Background=Brushes.Transparent;key.Foreground=B(sub);};
+  var key=Btn("",action,false,label);
+  key.Cursor=Cursors.Arrow;key.Tag=close?"close":"frame";
+  key.Width=key.Height=28;key.Padding=new Thickness(0);key.Margin=new Thickness(3,0,0,0);
+  key.Background=Brushes.Transparent;
+  string data=close?"M3 3 L13 13 M13 3 L3 13":glyph=="\uE921"?"M3 8 H13":
+   glyph=="\uE923"?"M3 6 H10 V13 H3 Z M6 4 V3 H13 V10 H12":"M3 3 H13 V13 H3 Z";
+  var geometry=Geometry.Parse(data);geometry.Freeze();
+  var icon=new Grid{Width=16,Height=16};
+  foreach(string color in new[]{sub,light?"#BA2420":"#FF857D"}){
+   icon.Children.Add(new System.Windows.Shapes.Path{Data=geometry,Stroke=B(color),StrokeThickness=1.5,
+    StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round,Opacity=icon.Children.Count==0?1:0});
+   if(!close)break;
+  }
+  key.Content=icon;
   System.Windows.Automation.AutomationProperties.SetName(key,label);
   return key;
  }

@@ -186,13 +186,14 @@ internal partial class MainWindow {
    RefreshMini();Persist();
   });
   var settings=MiniButton("•••",()=>OpenWidgetSettings(mini),"Прозрачность, положение и уведомления");
-  var close=MiniButton("×",()=>Collapse(true),"Закрыть виджет");
+  var close=FrameKey("\uE8BB",L("Закрыть виджет"),()=>Collapse(true),true);
   var dragLabel=T(MiniConnectionText(),12,ConnectionColor,true);miniStatus=dragLabel;dragLabel.ToolTip=L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
   dragLabel.Cursor=DockVisible?Cursors.Arrow:Cursors.SizeAll;
   var symbol=new Viewbox{Width=22,Height=22,Child=Mark(),Margin=new Thickness(0,0,6,0)};
   var title=Between(Columns(new[]{-1.0,1},symbol,dragLabel),Line(miniPinButton,settings,close));
 
-  foreach(var b in new[]{settings,miniPinButton,close}){b.Padding=new Thickness(7,3,7,3);ToolTipService.SetInitialShowDelay(b,250);}
+  foreach(var b in new[]{settings,miniPinButton}){b.Padding=new Thickness(7,3,7,3);ToolTipService.SetInitialShowDelay(b,250);}
+  title.Margin=new Thickness(0,-2,0,-2);
   var content=ConsoleBody();
   RefreshMini();
   return Lens(Stack(title,content));

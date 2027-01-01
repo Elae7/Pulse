@@ -16,6 +16,7 @@
   const get = selector => demo.querySelector(selector);
   const show = index => {
     const sample = samples[index];
+    demo.dataset.health = index===2?"ok":"attention";
     choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     bars.replaceChildren(...sample.ping.map(value => {
       const bar = document.createElement('span');
@@ -42,6 +43,7 @@
     link.hash = 'diagnostics';
     try {
       await navigator.clipboard.writeText(link.href);
+      demo.dispatchEvent(new CustomEvent('pinglo-copy',{bubbles:true}));
       note.textContent = en ? 'Copied' : 'Ссылка скопирована';
     } catch { note.textContent = link.href; }
   });

@@ -37,6 +37,11 @@
       if (r.ping !== null) bins[col] = Math.max(bins[col] || 0,r.ping);
     });
     const width = 480/bins.length;
+    const previous=Array.from(el('trend').children,b=>{
+      const transform=getComputedStyle(b).transform;
+      const scale=transform==='none'?1:new DOMMatrixReadOnly(transform).d;
+      return Number(b.getAttribute('height'))*scale;
+    });
     el('trend').replaceChildren(...bins.map((v,i) => {
       const bar = document.createElementNS('http://www.w3.org/2000/svg','rect');
       const height = v === null ? 0 : 3 + v*88/Math.max(1,peak);
@@ -45,6 +50,12 @@
       bar.setAttribute('width',width*.82);
       bar.setAttribute('height',height);
       bar.setAttribute('fill',v === peak ? '#414af1' : '#3180c3');
+      const from=previous[Math.floor(i*previous.length/bins.length)]||0;
+      if(height && window.pingloMotion?.()){
+        bar.style.transformOrigin='0 94px';
+        bar.animate([{transform:'scaleY('+from/height+')'},{transform:'scaleY(1)'}],
+         {duration:270,easing:'cubic-bezier(.22,1,.36,1)'});
+      }
       return bar;
     }));
   }

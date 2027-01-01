@@ -50,6 +50,9 @@ foreach($i in 1..60){
 }
 Set-ViewValue 'now' $sample
 Invoke-ViewAction 'Draw'
+$frame=$w.Content.Children[0]
+Invoke-ViewAction 'DrawView' @($true)
+if($frame -ne $w.Content.Children[0]){throw 'Sample replaced window controls'}
 $main=New-TestSurface 614
 $mini=New-TestSurface 304
 try{
@@ -59,6 +62,14 @@ try{
  Invoke-ViewAction 'RefreshMini'
  $mini.Show()
  Wait-Frame 120
+ $close=$frame.Children[1].Children[3]
+ if($close.Width -ne 28 -or $close.Cursor -ne [Windows.Input.Cursors]::Arrow){throw 'Caption geometry'}
+ Invoke-ViewAction 'HoverWash' @($close,$true)
+ Wait-Frame 245
+ if($close.Content.Children[1].Opacity -lt .99){throw 'Close hover failed'}
+ Invoke-ViewAction 'HoverWash' @($close,$false)
+ Wait-Frame 245
+ if($close.Content.Children[1].Opacity -gt .01){throw 'Close hover stuck'}
  $plot=Get-ViewValue 'currentPlot'
  $still=Get-ChartPixels $plot
  if($t.GetProperty('MotionEnabled',$private).GetValue($w)){

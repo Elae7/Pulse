@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.24.0.0")]
+[assembly:AssemblyVersion("2.24.1.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -54,6 +54,7 @@ internal partial class MainWindow:Window {
  MainWindow(string settingsPath){
   config=settingsPath;
   SetupSignal();
+  UseLayoutRounding=true;System.Windows.Documents.Typography.SetNumeralAlignment(this,FontNumeralAlignment.Tabular);
   Title="Pinglo";FontFamily=new FontFamily("Segoe UI");FontSize=14;
   Width=Math.Min(614,SystemParameters.WorkArea.Width*.94);Height=Math.Min(392,SystemParameters.WorkArea.Height*.94);MinWidth=600;MinHeight=355;
   System.Windows.Shell.WindowChrome.SetWindowChrome(this,new System.Windows.Shell.WindowChrome{
@@ -140,7 +141,7 @@ internal partial class MainWindow:Window {
   if(page==4&&historyTab==2&&DateTime.UtcNow<nextReportRefresh)return;
   if(Mouse.LeftButton==MouseButtonState.Pressed&&IsMouseOver||Mouse.Captured is ContextMenu)return;
   if(now==null||box==null||!box.IsKeyboardFocusWithin){
-   Draw();
+   DrawView(true);
    if(currentPlot!=null&&IsActive&&!paused&&MotionEnabled)currentPlot.NewReading=true;
   }
   else UpdateRows();
@@ -170,15 +171,20 @@ internal partial class MainWindow:Window {
  static ControlTemplate ButtonTemplate(bool stretch){
   int slot=stretch?1:0;
   if(buttonTemplates[slot]!=null)return buttonTemplates[slot];
-  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
+  var border=new FrameworkElementFactory(typeof(Border));border.SetValue(Border.CornerRadiusProperty,new CornerRadius(11));border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));border.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));border.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));border.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Button.PaddingProperty));
   var child=new FrameworkElementFactory(typeof(ContentPresenter));child.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);child.SetValue(HorizontalAlignmentProperty,stretch?HorizontalAlignment.Stretch:HorizontalAlignment.Center);border.AppendChild(child);
-  return buttonTemplates[slot]=new ControlTemplate(typeof(Button)){VisualTree=border};
+  var layers=new FrameworkElementFactory(typeof(Grid));
+  var wash=new FrameworkElementFactory(typeof(Border),"HoverWash");
+  wash.SetValue(Border.CornerRadiusProperty,new CornerRadius(11));
+  wash.SetValue(IsHitTestVisibleProperty,false);wash.SetValue(OpacityProperty,0d);
+  layers.AppendChild(border);layers.AppendChild(wash);
+  return buttonTemplates[slot]=new ControlTemplate(typeof(Button)){VisualTree=layers};
  }
  Button Btn(string label,Action act,bool active=false,string hint=null,bool stretch=false){
   var b=new Button{Content=L(label),Background=B(active?tint:card),Foreground=B(active?purple:fg),FontSize=13,FontWeight=FontWeights.SemiBold,Padding=new Thickness(11,8,11,8),Margin=new Thickness(5,0,0,0),Cursor=Cursors.Hand};
   b.Template=ButtonTemplate(stretch);
   b.BorderBrush=B(active?purple:edge);b.BorderThickness=new Thickness(0);
-  b.MouseEnter+=delegate{b.Background=B(tint);b.Foreground=B(purple);};b.MouseLeave+=delegate{b.Background=B(active?tint:card);b.Foreground=B(active?purple:fg);};
+  b.MouseEnter+=delegate{HoverWash(b,true);};b.MouseLeave+=delegate{HoverWash(b,false);};
   if(hint!=null){b.ToolTip=L(hint);ToolTipService.SetInitialShowDelay(b,300);}
   AnimateButton(b);b.Click+=delegate{act();};return b;
  }
@@ -196,7 +202,8 @@ internal partial class MainWindow:Window {
  }
  Plot currentPlot;
  string lastDrawnNetwork;
- void Draw(){
+ void Draw(){DrawView(false);}
+ void DrawView(bool sample){
   AdjustInterval();SyncRates();
   var focusedPlot=Keyboard.FocusedElement as Plot;
   var focusedCard=Keyboard.FocusedElement as Button;
@@ -208,11 +215,17 @@ internal partial class MainWindow:Window {
   lastDrawnNetwork=now==null?null:now.Id;
   Palette();
   Background=UseGlass?new LinearGradientBrush(((SolidColorBrush)B(light?"#E8F1FF":winter?"#112645":"#1A2140")).Color,((SolidColorBrush)B(bg)).Color,65):B(bg);double scroll=view==null?0:view.VerticalOffset;
-  var root=new DockPanel{Margin=WindowState==WindowState.Maximized?new Thickness(17,15,17,15):new Thickness(10,7,10,6)};
-  root.Children.Add(Header());
+  // Keep the frame and scroll host alive across readings, including active pointer capture.
+  var root=Content as DockPanel;
   body=new StackPanel();box=null;
-  view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
-  root.Children.Add(view);Content=root;
+  if(sample&&root!=null&&view!=null&&root.Children.Contains(view)){
+   view.Content=body;
+  }else{
+   root=new DockPanel{Margin=WindowState==WindowState.Maximized?new Thickness(17,15,17,15):new Thickness(10,7,10,6)};
+   root.Children.Add(Header());
+   view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+   root.Children.Add(view);Content=root;
+  }
   if(page==0||page==6||page==8||page==9||page==5&&labTab==4){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
   externalButton=null;
@@ -257,12 +270,12 @@ internal partial class MainWindow:Window {
    button.FocusVisualStyle=null;
    System.Windows.Automation.AutomationProperties.SetName(button,L(names[i])+" "+value+" "+units[i]+(active?", "+L("Выбрано"):""));
    Action paint=()=>{
-    bool hot=button.IsKeyboardFocused||button.IsMouseOver;
+    bool hot=button.IsKeyboardFocused;
     shell.BorderBrush=B(hot?fg:active?accent:bg);
     shell.Background=active||hot?(UseGlass?Refract(true):B(tint)):B(bg);
     button.Background=Brushes.Transparent;button.BorderBrush=Brushes.Transparent;
    };
-   paint();button.MouseEnter+=delegate{paint();};button.MouseLeave+=delegate{paint();};
+   paint();
    button.IsKeyboardFocusedChanged+=delegate{paint();};
    button.PreviewKeyDown+=(sender,e)=>{
     if(e.Key!=Key.Left&&e.Key!=Key.Right)return;

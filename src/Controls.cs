@@ -24,6 +24,23 @@ internal partial class MainWindow {
   };
   element.BeginAnimation(OpacityProperty,animation);
  }
+ void HoverWash(Button b,bool hot){
+  if(b.Template==null||!b.IsLoaded)return;
+  var layer=b.Template.FindName("HoverWash",b) as Border;
+  if(layer==null)return;
+  bool frame=b.Cursor==System.Windows.Input.Cursors.Arrow;
+  bool close=frame&&b.Tag as string=="close";
+  layer.Background=B(close?"#26FF3B30":light?"#16005BA6":"#207CC5FF");
+  double duration=frame?180:240;
+  FadeTo(layer,hot?1:0,duration);
+  if(close)FadeTo(((Grid)b.Content).Children[1],hot?1:0,duration);
+ }
+ void FadeTo(UIElement item,double target,double ms){
+  double from=item.Opacity;item.Opacity=target;
+  if(!MotionEnabled||!((FrameworkElement)item).IsLoaded||!item.IsVisible){item.BeginAnimation(OpacityProperty,null);return;}
+  item.BeginAnimation(OpacityProperty,new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(ms)){
+   EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+ }
  void AnimateButton(Button b){
   if(!MotionEnabled)return;
   b.MouseEnter+=ButtonMotion;b.MouseLeave+=ButtonMotion;
@@ -32,21 +49,28 @@ internal partial class MainWindow {
   b.LostMouseCapture+=ButtonMotion;
  }
  void ButtonFocus(object sender,DependencyPropertyChangedEventArgs e){ButtonMotion(sender,null);}
- void ButtonPress(object sender,RoutedEventArgs e){MoveButton((Button)sender,.965);}
+ void ButtonPress(object sender,RoutedEventArgs e){MoveButton((Button)sender,.97);}
  void ButtonMotion(object sender,RoutedEventArgs e){
   var b=(Button)sender;
-  MoveButton(b,b.IsMouseOver||b.IsKeyboardFocused?1.012:1);
+  MoveButton(b,1);
  }
  void MoveButton(Button b,double target){
   if(!b.IsVisible||!MotionEnabled)return;
-  var scale=b.RenderTransform as ScaleTransform;
+  var group=b.RenderTransform as TransformGroup;
+  var scale=group==null?null:group.Children[0] as ScaleTransform;
   if(scale==null){
-   if(target==1)return;
-   b.RenderTransform=scale=new ScaleTransform();b.RenderTransformOrigin=new Point(.5,.5);
+   if(target==1&&!b.IsMouseOver)return;
+   scale=new ScaleTransform();group=new TransformGroup();group.Children.Add(scale);group.Children.Add(new TranslateTransform());b.RenderTransform=group;b.RenderTransformOrigin=new Point(.5,.5);
   }
+  double lift=target==1&&b.IsMouseOver&&b.Cursor!=System.Windows.Input.Cursors.Arrow?-1:0;
+  var translate=(TranslateTransform)group.Children[1];
+  double y=translate.Y;translate.Y=lift;
+  if(y!=lift)translate.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(y,lift,TimeSpan.FromMilliseconds(230)){
+   EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+  if((double)scale.GetAnimationBaseValue(ScaleTransform.ScaleXProperty)==target)return;
   double from=scale.ScaleX;
   scale.ScaleX=scale.ScaleY=target;
-  var motion=new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(target<1?85:155)){
+  var motion=new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(target<1?95:175)){
    EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop};
   scale.BeginAnimation(ScaleTransform.ScaleXProperty,motion);
   scale.BeginAnimation(ScaleTransform.ScaleYProperty,motion);
