@@ -6,7 +6,12 @@ body:has(.digital-squares) { isolation: isolate; }
   height: 100%;
   z-index: -1;
   pointer-events: none;
+  --grid: rgb(63 154 223 / 8.5%);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--step) var(--step);
 }
+:root[data-theme=light] .digital-squares { --grid: rgb(25 112 192 / 7%); }
 @media print, (prefers-reduced-motion: reduce) {
   .digital-squares { display: none; }
 }
