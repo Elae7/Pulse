@@ -65,7 +65,7 @@ internal partial class MainWindow{
   var pdf=Btn(pdfBusy?"…":"↓ PDF",SavePdf,true,Locale.English?"Save in Documents / Pinglo":"Сохранить в Документы / Pinglo");
   pdf.IsEnabled=!pdfBusy&&report.HasData;
   pdf.Opacity=pdf.IsEnabled?1:.5;
-  var p=Stack(Between(Line(T("Pinglo Pro     ",18,fg,true),Btn("7 "+L("дней"),()=>{reportDays=7;Draw();},reportDays==7),Btn("30 "+L("дней"),()=>{reportDays=30;Draw();},reportDays==30)),Line(Btn("CSV",Report,false,Locale.English?"Current session only":"Только текущий сеанс"),pdf)));
+  var p=Stack(Between(Line(T(Bi("До роутера    ","Router ping    "),18,fg,true),Btn("7 "+L("дней"),()=>{reportDays=7;Draw();},reportDays==7),Btn("30 "+L("дней"),()=>{reportDays=30;Draw();},reportDays==30)),Line(Btn("CSV",Report,false,Locale.English?"Current session only":"Только текущий сеанс"),pdf)));
   if(weekError)p.Children.Add(Desc("Не удалось сохранить историю на диске."));
   if(pdfMessage!=null&&DateTime.UtcNow<pdfUntil)p.Children.Add(Desc(pdfMessage));
   var summary=T(report.Summary,13,fg,true);summary.TextWrapping=TextWrapping.Wrap;summary.Margin=M(8,4);

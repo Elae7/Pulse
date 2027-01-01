@@ -11,7 +11,7 @@ internal partial class MainWindow{
   Directory.CreateDirectory(dir);labels.Clear();winter=false;firstRun=false;reduceMotion=true;minutes=5;
   var start=new DateTime(2026,1,1,15,37,0);
   for(int j=0;j<=75;j++){
-   now=new Sample{At=start.AddSeconds(4*j),Id="demo",Ip="192.0.2.18",Gateway="192.0.2.1",Adapter="Пример данных",Wifi=true,Probe=true,Link=300,Down=6+3*Math.Sin(j/3.0)+22*Math.Pow(Math.Sin(j/8.0),8)+24*Math.Pow(Math.Sin(j/5.3),16)+j%4,Up=1.6+5*Math.Pow(Math.Sin(j/3.0),8)+j%3,Ping=14+Math.Round(5*Math.Sin(j*.9))+j%3,Signal=81+j%6};
+   now=new Sample{At=start.AddSeconds(4*j),Id="demo",Ip="192.0.2.18",Gateway="192.0.2.1",Adapter=Bi("Пример данных","Sample data"),Wifi=true,Probe=true,Link=300,Down=6+3*Math.Sin(j/3.0)+22*Math.Pow(Math.Sin(j/8.0),8)+24*Math.Pow(Math.Sin(j/5.3),16)+j%4,Up=1.6+5*Math.Pow(Math.Sin(j/3.0),8)+j%3,Ping=14+Math.Round(5*Math.Sin(j*.9))+j%3,Signal=81+j%6};
    history.Add(now);RememberIncidentPoint(now);connectionStatus.Observe(now,false,widgetOptions.AlertThreshold);
   }
   history[64].Ping=173;
@@ -28,7 +28,7 @@ internal partial class MainWindow{
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,Bi("Устройство ","Device ")+i,"В кэше",true));
   for(int j=0;j<30;j++)for(int k=8;k<21;k++)if(k%7!=2&&(j>0||k<=DateTime.Now.Hour))hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Observed=140,Signals=140,MinSignal=53,Slow=(j+k)%9==0?1:0,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
-  foreach(string capture in new[]{"health","network","capture","pro","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"health","network","capture","pro","settings","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
    var screen=capture.Replace("-traffic","");
    if(screen=="week")historyTab=2;
    if(screen=="lab"){
@@ -55,7 +55,12 @@ internal partial class MainWindow{
     }
    }
    FrameworkElement el=(FrameworkElement)Content;
-   var size=page==8||page==9||page==6?new Size(614,392):new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
+   var size=screen=="pro"||page==8||page==9||page==6?new Size(614,392):new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
+   if(screen=="settings"){
+    var panel=Stack();FillSettings(new Window(),panel,false);
+    el=panel;el.Margin=new Thickness(16);el.Measure(new Size(390,double.PositiveInfinity));
+    size=new Size(390,Math.Ceiling(el.DesiredSize.Height));
+   }
    if(screen=="capture"){
     var demo=new PacketSummary{Packets=182,Bytes=147456};
     demo.Flows.Add("TCP  192.0.2.18:54120 → 198.51.100.8:443",new long[]{120,131072});
@@ -166,7 +171,7 @@ internal partial class MainWindow{
   if(!WebsiteSummary(reached).Contains("адрес"))return 105;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.22.2"))||IsNewerRelease(new Version("2.22.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.22.3"))||IsNewerRelease(new Version("2.22.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(!TestWidget())return 25;
   var before=log.Count;
   WatchPrivacy(new Sample{PrivacyDns="a",Gateway="a"});
@@ -265,7 +270,7 @@ internal partial class MainWindow{
   for(int i=0;i<3;i++)connectionStatus.Observe(new Sample{Id="widget-test",At=now.At.AddSeconds(i),Probe=true,Ping=151},false,widgetOptions.AlertThreshold);
   MiniBody();
   if(miniFirst.Text!="151 мс"||miniSecond.Text!="Wi-Fi 73%"||miniStatus.Text!="Медленный ответ"||
-     !pulseKey.ToolTip.ToString().StartsWith(ConnectionText+" · "))return false;
+     !pulseKey.ToolTip.ToString().StartsWith("Пинг до роутера · "+ConnectionText+" · "))return false;
   connectionStatus.Reset();
   widgetOptions.ShowPing=false;
   RefreshMini();

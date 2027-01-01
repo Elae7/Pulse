@@ -32,7 +32,6 @@ internal partial class MainWindow {
   Action<string,string,Action> add=(key,title,callback)=>commands.Add(Tuple.Create(key,title,callback));
   add("deviceports","Порты своего устройства",()=>DevicePorts());
   add("packets","Посмотреть трафик · пакеты и PCAP",TrafficCapture);
-  add("pro","Pinglo Pro · PDF",()=>OpenHistory(2));
   add("tools","Радар, Canary и защита",()=>OpenLab(4));
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);
@@ -47,8 +46,8 @@ internal partial class MainWindow {
   add("test","Проверить доступ к сайту",Tools);
   add("report","Сводка и экспорт CSV",Report);
   add("map","Карта сети",()=>Navigate(3));
-  add("week","Pinglo Pro · 30 "+L("дней"),()=>OpenHistory(2));
-  add("pdf","Pinglo Pro · PDF",SavePdf);
+  add("week",Bi("Отчёты за 7 и 30 дней","7 and 30 day reports"),()=>OpenHistory(2));
+  add("pdf",Bi("Сохранить PDF","Save PDF"),SavePdf);
   add("feed","Лента событий",()=>OpenConsole(2));
   add("flow","Трафик программ",()=>OpenConsole(6));
   add("privacy","Связь · DNS, роутер и VPN",()=>OpenConsole(7));
@@ -83,7 +82,8 @@ internal partial class MainWindow {
   };
   query.TextChanged+=delegate{
    var needle=query.Text.Trim();
-   matches=commands.Where(c=>(c.Item1+" "+c.Item2).IndexOf(needle,StringComparison.OrdinalIgnoreCase)>=0
+   if(needle.Equals("pro",StringComparison.OrdinalIgnoreCase))needle="week";
+   matches=commands.Where(c=>(c.Item1+" "+c.Item2+" "+L(c.Item2)).IndexOf(needle,StringComparison.OrdinalIgnoreCase)>=0
     ||(c.Item1=="report"&&"отчёт отчет".Contains(needle.ToLowerInvariant()))
     ||(c.Item1=="test"&&"dns днс https интернет сайт".Contains(needle.ToLowerInvariant()))
     ||(c.Item1=="widget"&&"настройки виджета порог оповещения".Contains(needle.ToLowerInvariant()))

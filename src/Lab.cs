@@ -59,13 +59,14 @@ internal partial class MainWindow {
   return "Пик   "+Incident(answered);
  }
  void Lab(DateTime? incidentCardTime){
-  var bar=Between(T("Инструменты",19,fg,true),Line(
-    Btn("Pro",()=>{labTab=4;Draw();},labTab==4,"Радар, подключения и защита ПК"),
+  var tabs=Line(
+    Btn(Bi("Радар","Radar"),()=>{labTab=4;Draw();},labTab==4,"Радар, подключения и защита ПК"),
     Btn("Сбои",()=>{labTab=0;OpenIncident(null);},labTab==0),
     Btn("До и после",()=>{labTab=1;Draw();},labTab==1),
     Btn("Порты ПК",()=>{labTab=2;Draw();},labTab==2),
-    Btn("Подключение",()=>{labTab=3;Draw();},labTab==3)));
-  if(page!=4){bar.Margin=M(5,14);body.Children.Add(bar);}
+    Btn("Подключение",()=>{labTab=3;Draw();},labTab==3));
+  foreach(Button tab in tabs.Children)tab.Padding=new Thickness(7,7,7,7);
+  if(page!=4){var bar=Between(T("Инструменты",16,fg,true),tabs);bar.Margin=M(3,8);body.Children.Add(bar);}
   if(labTab==4){ProTools();return;}
   if(labTab==3){Guard();return;}
   var p=Stack();

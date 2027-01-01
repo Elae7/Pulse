@@ -23,7 +23,7 @@ internal partial class MainWindow{
    tray=new ShellMeter(new System.Windows.Interop.WindowInteropHelper(this).Handle);
    var menu=new Forms.ContextMenuStrip();
    menu.Items.Add("Открыть Pinglo",null,(s,e)=>Restore());
-   menu.Items.Add("Pro · Инструменты",null,(s,e)=>{Restore();OpenLab(4);});
+   menu.Items.Add("Инструменты",null,(s,e)=>{Restore();OpenLab(4);});
    menu.Items.Add("Устройства в сети",null,(s,e)=>OpenLan());
    var dockItem=menu.Items.Add("Виджет",null,(s,e)=>DockCommand());
    menu.Opening+=delegate{

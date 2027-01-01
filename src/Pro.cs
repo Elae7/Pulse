@@ -11,12 +11,12 @@ internal partial class MainWindow {
   if(page==5&&labTab==4&&IsVisible&&WindowState!=WindowState.Minimized)Draw();
  }
  Border ProTool(string title,string note,string glyph,Action run,string tip,bool on=false){
-  var key=Btn(title,run,false,tip,true);key.Margin=M();key.Padding=new Thickness(6,5,6,5);
+  var key=Btn(title,run,false,tip,true);key.Margin=M();key.Padding=new Thickness(6,3,6,3);
   var icon=T(glyph,22,on?green:purple,true);icon.FontFamily=new FontFamily("Segoe MDL2 Assets");icon.Width=43;
   var caption=T(note,13,sub);caption.Margin=M(3);
   key.Content=Columns(new[]{-1.0,1,-1},icon,Stack(T(title,17,fg,true),caption),T("›",24,purple));
-  System.Windows.Automation.AutomationProperties.SetName(key,title);
-  var box=Lens(key);box.Margin=M(0,9);
+  System.Windows.Automation.AutomationProperties.SetName(key,L(title));
+  var box=Lens(key);box.Margin=M(0,6);
   ToolTipService.SetInitialShowDelay(key,270);
   key.Background=Brushes.Transparent;
   key.MouseEnter+=delegate{key.Background=Refract(true);};
@@ -31,28 +31,28 @@ internal partial class MainWindow {
  }
  void ProTools(){
   var devices=now==null?new Device[0]:Neighbours(now).OrderByDescending(IsFresh).ThenBy(x=>x.Ip).ToArray();
-  var radar=new Canvas{Width=194,Height=194,HorizontalAlignment=HorizontalAlignment.Center,Margin=M(5,5)};
-  foreach(int r in new[]{30,60,90}){
+  var radar=new Canvas{Width=174,Height=174,HorizontalAlignment=HorizontalAlignment.Center,Margin=M(5,5)};
+  foreach(int r in new[]{26,52,78}){
    var ring=new Ellipse{Width=r*2,Height=r*2,Stroke=B(blue),Opacity=.24,Fill=B(tint)};
-   Canvas.SetLeft(ring,97-r);Canvas.SetTop(ring,97-r);radar.Children.Add(ring);
+   Canvas.SetLeft(ring,87-r);Canvas.SetTop(ring,87-r);radar.Children.Add(ring);
   }
-  var center=Mono("ПК",13,green);Canvas.SetLeft(center,89);Canvas.SetTop(center,88);radar.Children.Add(center);
+  var center=Mono("ПК",13,green);Canvas.SetLeft(center,79);Canvas.SetTop(center,78);radar.Children.Add(center);
   for(int j=0;j<Math.Min(24,devices.Length);j++){
-   var d=devices[j];double a=j*2.39996,r=42+j%3*20;
+   var d=devices[j];double a=j*2.39996,r=36+j%3*18;
    var dot=Btn("●",()=>DeviceInfo(d),false,Label(d)+" · "+d.Ip+" · "+d.Mac);
    dot.Padding=new Thickness(0);dot.Margin=M();dot.Width=22;dot.Height=22;dot.FontSize=16;
    dot.Foreground=B(IsFresh(d)?green:blue);dot.MouseLeave+=delegate{dot.Foreground=B(IsFresh(d)?green:blue);};
-   Canvas.SetLeft(dot,86+r*Math.Cos(a));Canvas.SetTop(dot,86+r*Math.Sin(a));radar.Children.Add(dot);
+   Canvas.SetLeft(dot,76+r*Math.Cos(a));Canvas.SetTop(dot,76+r*Math.Sin(a));radar.Children.Add(dot);
   }
-  var left=Stack(Between(T("Радар  /  "+devices.Length,17,fg,true),Btn("Все",()=>Navigate(1),false,"Показывает устройства из кэша Windows.")),radar,
-   T("Из памяти Windows · до 24",13,sub),T("Зелёные — новые в сеансе",13,green),T("Нажми точку для подробностей",12,sub));
-  left.ToolTip="Расположение условное. Кэш не подтверждает, что устройство сейчас онлайн.";
+  var left=Stack(Between(T(Bi("Радар · ","Radar · ")+devices.Length,15,fg,true),Btn(Bi("Все","All"),()=>Navigate(1),false,"Показывает устройства из кэша Windows.")),radar,
+   T(Bi("До 24 из кэша Windows","Up to 24 cached devices"),12,sub),T(Bi("Зелёные — новые за 10 мин","Green · new in last 10 min"),12,green));
+  left.ToolTip=Bi("Нажми точку для деталей. Положение условное. Устройство может быть офлайн.","Select a dot for details. Positions are illustrative. Devices may be offline.");
   var right=Stack(
-   ProTool("Проверить устройство","Кто в сети и куда выходят программы","\uE968",()=>ProMenu(0),"Проверка выбранного устройства и локальных подключений."),
-   ProTool("Посмотреть трафик","Записать 30 секунд или открыть файл","\uE9D2",TrafficCapture,"Локальный анализ адресов, портов и байтов."),
-   ProTool("Защита","Доступ программ и контроль VPN","\uEA18",()=>ProMenu(2),"Включай только нужные инструменты."),
-   Mono("Ловушка  "+(canary==null?"выкл":canaryNote)+"    /    VPN  "+(armedTunnel==null?"выкл":"вкл"),12,sub));
-  var cardLeft=PanelBox(left);cardLeft.Margin=new Thickness(0,0,10,0);
+   ProTool("Проверить устройство",Bi("Устройства и программы","Devices and apps"),"\uE968",()=>ProMenu(0),"Проверка выбранного устройства и локальных подключений."),
+   ProTool("Посмотреть трафик",Bi("Запись 30 секунд или файл","Record 30 seconds or open a file"),"\uE9D2",TrafficCapture,"Локальный анализ адресов, портов и байтов."),
+   ProTool("Защита",Bi("Доступ программ и VPN","App access and VPN"),"\uEA18",()=>ProMenu(2),"Включай только нужные инструменты."),
+   Mono(Bi("Ловушка ","Canary ")+(canary==null?Bi("выкл","off"):canaryNote)+"   /   VPN "+(armedTunnel==null?Bi("выкл","off"):Bi("вкл","on")),12,sub));
+  var cardLeft=PanelBox(left,8);cardLeft.Margin=new Thickness(0,0,10,0);
   body.Children.Add(Columns(new double[]{.39,.61},cardLeft,right));
  }
  void VpnOptions(){

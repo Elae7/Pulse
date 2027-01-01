@@ -99,7 +99,7 @@ internal sealed class PeriodReport {
   using(var data=new MemoryStream()){
    g.Clear(Color.White);
    g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-   g.DrawString("Pinglo Pro",title,ink,65,46);
+   g.DrawString("Pinglo",title,ink,65,46);
    g.DrawString(Start.ToString("dd.MM.yyyy")+"  —  "+Start.AddDays(Days.Length-1).ToString("dd.MM.yyyy"),heading,blue,735,70);
    g.DrawString(en?"Router latency  /  All connections on this PC":"До роутера  /  Все подключения этого ПК",heading,blue,66,125);
    g.DrawString(Summary,body,ink,66,182);

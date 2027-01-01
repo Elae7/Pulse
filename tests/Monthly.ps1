@@ -44,7 +44,7 @@ foreach($lang in 'ru','en'){
   Invoke-MonthMethod OpenHistory @(2)
   $pdf=$t.GetField('body',$f).GetValue($w)
   function Find-PdfButton($node){
-   if($node -is [Windows.Controls.Button] -and $node.Content -eq '↓ PDF'){return $node}
+   if($node -is [Windows.Controls.Button] -and $node.Content -eq ([char]0x2193 + " PDF")){return $node}
    if($node -is [Windows.DependencyObject]){
     foreach($child in [Windows.LogicalTreeHelper]::GetChildren($node)){Find-PdfButton $child}
    }

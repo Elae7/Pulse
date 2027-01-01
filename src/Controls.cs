@@ -53,26 +53,38 @@ internal partial class MainWindow {
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
-  AddLanguagePicker(w,p);
-  p.Children.Add(Btn(light?"Тёмная тема":"Светлая тема",()=>{w.Close();SwitchTheme();}));
-  p.Children.Add(Btn(graphite?"Оформление · включить Liquid Glass":"Оформление · включить Graphite",()=>{w.Close();graphite=!graphite;ApplyAppearance();}));
-  p.Children.Add(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}));
-  p.Children.Add(Btn(paused?"Продолжить замеры":"Пауза замеров",()=>{w.Close();TogglePause();}));
+  w.Width=408;p.Margin=new Thickness(16);
+  FillSettings(w,p,false);
+  w.ShowDialog();
+ }
+ void FillSettings(Window w,StackPanel p,bool expanded){
+  p.Children.Clear();w.Background=B(card);
+  var more=new Expander{Header=L("Дополнительно"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
+  Action refresh=()=>{ApplyAppearance();FillSettings(w,p,more.IsExpanded);};
+  p.Children.Add(Between(T("Настройки",19,fg,true),Btn("О приложении",()=>{w.Close();About();})));
+  AddLanguagePicker(refresh,p);
+  Action<string,string,string,bool,Action> pair=(label,a,b,on,change)=>{
+   var row=Between(T(label,13,sub,true),Line(Btn(a,()=>{if(!on){change();refresh();}},on),
+    Btn(b,()=>{if(on){change();refresh();}},!on)));
+   row.Margin=M(2,2);p.Children.Add(row);
+  };
+  pair(Bi("Тема","Theme"),Bi("Тёмная","Dark"),Bi("Светлая","Light"),!light,()=>light=!light);
+  pair(Bi("Стиль","Style"),"Liquid Glass","Graphite",!graphite,()=>graphite=!graphite);
+  pair(Bi("Анимация","Motion"),"Windows",Bi("Меньше","Reduced"),!reduceMotion,()=>reduceMotion=!reduceMotion);
+  var actions=Between(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}),
+   Btn(paused?Bi("Продолжить","Resume"):Bi("Пауза","Pause"),()=>{w.Close();TogglePause();},paused,L(paused?"Продолжить замеры":"Пауза замеров")));
+  actions.Margin=M(8,0);p.Children.Add(actions);
   var extra=Stack();
-  extra.Children.Add(Btn(reduceMotion?"Анимация · по настройкам Windows":"Анимация · уменьшить движение",()=>{w.Close();reduceMotion=!reduceMotion;ApplyAppearance();}));
   if(!graphite)extra.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
-  extra.Children.Add(Btn(DockVisible?"Отделить от панели задач":"Встроить в трей",()=>{w.Close();DockCommand();}));
   extra.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
   extra.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   extra.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));
   extra.Children.Add(Btn("Проверить доступ к сайту",()=>{w.Close();Tools();}));
   if(now!=null)extra.Children.Add(Btn("Сохранить отчёт",()=>{w.Close();Report();}));
   if(now!=null)extra.Children.Add(Btn("Моё подключение",()=>{w.Close();Info();}));
-  p.Children.Add(new Expander{Header=L("Дополнительно"),Foreground=B(fg),Content=extra,Margin=M(9,9)});
-  p.Children.Add(Btn("О приложении",()=>{w.Close();Pro();}));
-  w.ShowDialog();
+  more.Content=extra;p.Children.Add(more);
  }
- void Pro(){
+ void About(){
   StackPanel p;var w=Popup("О Pinglo",out p);
   p.Children.Add(Desc(L("Версия ")+ReleaseVersion+L("   ·   Портативное приложение")));
   p.Children.Add(Desc(Locale.English?"Created by Elae7":"Автор проекта · Elae7"));

@@ -90,7 +90,7 @@ internal partial class MainWindow {
    var items=new ContextMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
    add(Bi("Трафик программ","App traffic"),()=>OpenConsole(6));
-   add("Pro · PDF",()=>OpenHistory(2));add("Инструменты",()=>{labTab=4;Navigate(5);});
+   add(Bi("Отчёты","Reports"),()=>OpenHistory(2));add("Инструменты",()=>{labTab=4;Navigate(5);});
    add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
    items.PlacementTarget=menu;items.IsOpen=true;
   };
