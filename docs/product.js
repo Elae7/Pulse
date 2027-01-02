@@ -7,7 +7,10 @@
   const dark = [...stage.children].map(node => node.srcset || node.getAttribute('src'));
   const video = document.querySelector('#productLoop');
   const frame = document.querySelector('#demoFrame');
-  const progress = document.querySelector('.timeline i');
+  const progress = document.querySelector('.timeline');
+  const film = frame.closest('figure');
+  const timecode = film.querySelector('.timecode');
+  const expand = film.querySelector('#expandDemo');
   const playback = document.querySelector('#loopPlayback');
   const en = root.lang === 'en';
   const menu = document.getElementById('siteMenu');
@@ -48,6 +51,12 @@
   }));
   // A reading band includes the final section even when it cannot reach the top.
   const header = menu.closest('header');
+  if ('IntersectionObserver' in window) {
+    const topObserver = new IntersectionObserver(([entry]) => {
+      header.classList.toggle('floating', entry.intersectionRatio < .99);
+    }, {rootMargin:'-96px 0px 0px',threshold:.99});
+    topObserver.observe(document.querySelector('h1'));
+  }
   let readingObserver;
   function observeSections() {
     if (!('IntersectionObserver' in window)) return;
@@ -97,14 +106,6 @@
     else change();
   };
 
-  const waves = document.querySelector('.waves');
-  for (let i = 0; i < 32; i++) {
-    const line = document.createElementNS(waves.namespaceURI, 'path');
-    line.setAttribute('d', 'M-10 '+(176+i*7)+' C155 '+(115+i*3)+' 130 '+(520-i*7)+' 440 380 S835 '+(480-i*7)+' 925 '+(260-i*3)+' S1070 '+(195+i*5)+' 1120 '+(76+i*6));
-    line.setAttribute('opacity', String(.08 + .26 * Math.sin(i / 31 * Math.PI)));
-    waves.append(line);
-  }
-
   let reduced = false;
   try { reduced = localStorage.getItem('pinglo-reduce') === '1'; } catch {}
   window.pingloMotion = () => !reduced && !system.matches;
@@ -115,6 +116,8 @@
   const canPlay = () => !videoFailed && wantVideo && inView && !document.hidden;
   function updatePlayback() {
     playback.hidden = videoFailed;
+    progress.disabled = videoFailed || !frame.classList.contains('has-video');
+    expand.hidden = progress.disabled || !(document.fullscreenEnabled || video.webkitEnterFullscreen);
     playback.toggleAttribute('data-playing', wantVideo);
     playback.textContent = wantVideo ? (en ? 'Pause' : 'Пауза') : (en ? 'Play' : 'Смотреть');
     playback.setAttribute('aria-label', wantVideo ? (en ? 'Pause demo' : 'Пауза демо')
@@ -139,21 +142,41 @@
       if (id !== attempt) { if (canPlay()) syncVideo(); return; }
       // Autoplay may be blocked by the browser; explicit playback remains available.
       wantVideo = false;
-      updatePlayback();
       frame.classList.remove('has-video');
+      updatePlayback();
     });
   }
-  // Follow the media clock so pauses and background tabs cost no animation loop.
-  let previousTime = 0;
-  video.addEventListener('timeupdate', () => {
-    if (!video.duration || !window.pingloMotion()) return;
-    progress.style.transitionDuration = video.currentTime < previousTime ? '0s' : '';
-    progress.style.transform = 'scaleX(' + video.currentTime / video.duration + ')';
-    previousTime = video.currentTime;
+  // The video clock drives both the scrubber and its keyboard-accessible value.
+  const clock = seconds => '0:' + String(Math.floor(seconds)).padStart(2, '0');
+  function updateTime() {
+    if (!Number.isFinite(video.duration)) return;
+    progress.max = video.duration;
+    progress.value = video.currentTime;
+    progress.style.setProperty('--played', (100 * video.currentTime / video.duration) + '%');
+    const current = clock(video.currentTime), total = clock(video.duration);
+    timecode.textContent = current + ' / ' + total;
+    progress.setAttribute('aria-valuetext', current + (en ? ' of ' : ' из ') + total);
+  }
+  video.addEventListener('timeupdate', updateTime);
+  progress.oninput = () => { video.currentTime = Number(progress.value); updateTime(); };
+  expand.onclick = async () => {
+    try {
+      if (document.fullscreenElement === film) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await film.requestFullscreen();
+      else video.webkitEnterFullscreen();
+    } catch { expand.hidden = true; }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    const active = document.fullscreenElement === film;
+    const label = active ? (en ? 'Exit full screen' : 'Выйти из полноэкранного режима')
+                         : (en ? 'Full screen' : 'На весь экран');
+    expand.setAttribute('aria-label', label);
+    expand.title = label;
   });
   video.addEventListener('playing', () => {
     if (!canPlay()) { video.pause(); return; }
     frame.classList.add('has-video');
+    updatePlayback();
   });
   video.addEventListener('error', () => {
     videoFailed = true;
@@ -162,6 +185,7 @@
     updatePlayback();
   });
   playback.onclick = () => { wantVideo = !wantVideo; syncVideo(); };
+  video.onclick = () => playback.click();
   document.addEventListener('visibilitychange', syncVideo);
   if ('IntersectionObserver' in window) {
     const videoObserver = new IntersectionObserver(entries => {

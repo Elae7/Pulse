@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinglo — Network monitor for Windows</title>
-<meta name="description" content="See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.">
+<meta name="description" content="See your router’s response time, Wi‑Fi signal and which apps are using the network.">
 <link rel="canonical" href="https://elae7.github.io/Pulse/en.html">
 <link rel="alternate" hreflang="ru" href="https://elae7.github.io/Pulse/">
 <link rel="alternate" hreflang="en" href="https://elae7.github.io/Pulse/en.html">
 <meta property="og:title" content="Pinglo — Network monitor for Windows">
-<meta property="og:description" content="See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.">
+<meta property="og:description" content="See your router’s response time, Wi‑Fi signal and which apps are using the network.">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-en.png">
 <meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
 <link rel="icon" href="mark.svg">
 <script>try{if(localStorage.getItem('pinglo-reduce')==='1')document.documentElement.classList.add('quiet');if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="product.css?v=air-3">
-<script defer src="product.js?v=air-3"></script>
-<script defer src="report.js?v=air-3"></script>
+<link rel="stylesheet" href="product.css?v=film-4">
+<script defer src="product.js?v=film-4"></script>
+<script defer src="report.js?v=film-4"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,24 +42,33 @@
 <div class="headline">
 <svg class="trace trace-left" viewBox="0 0 220 96" fill="none" aria-hidden="true">
 <path d="M0 64H220M124 0V96" class="guide"/>
-<path class="signal" pathLength="1" d="M0 64H40L52 58 66 64H90L102 52 110 56 124 19 139 62 151 56 160 64H220"/>
+<path id="pulse-left" class="signal" pathLength="1" d="M0 64H40L52 58 66 64H90L102 52 110 56 124 19 139 62 151 56 160 64H220"/>
+<use class="pulse-light" href="#pulse-left"/>
 <circle cx="124" cy="19" r="10"/><path class="packet" d="M124 14l5 5-5 5-5-5z"/>
 </svg>
 <h1><span>Like Task Manager,</span> <span>for your network.</span></h1>
 <svg class="trace trace-right" viewBox="0 0 220 96" fill="none" aria-hidden="true">
 <path d="M0 64H220M92 0V96" class="guide"/>
-<path class="signal" pathLength="1" d="M0 64H46L56 60 66 64 79 48 85 52 92 30 104 61 119 52 133 64H166L173 59 182 64H220"/>
+<path id="pulse-right" class="signal" pathLength="1" d="M0 64H46L56 60 66 64 79 48 85 52 92 30 104 61 119 52 133 64H166L173 59 182 64H220"/>
+<use class="pulse-light" href="#pulse-right"/>
 <circle cx="92" cy="30" r="10"/><path class="packet" d="M92 25l5 5-5 5-5-5z"/>
 </svg>
 </div>
-<p>See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.</p>
+<p>See your router’s response time, Wi‑Fi signal and which apps are using the network.</p>
 <div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a><a class="secondary" href="#report">Explore a spike <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a></div>
 <small>Free · No installation · Windows 10/11</small>
 <figure class="stage">
-<svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="stage-media" id="demoFrame"><picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
-<video id="productLoop" width="800" height="450" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Demo: Pinglo tray icon, a latency spike on the chart, and opening the application." aria-describedby="demoCaption"><source src="media/pinglo-2.27-loop-en.webm" type="video/webm"><source src="media/pinglo-2.27-loop-en.mp4" type="video/mp4"></video></div>
-<figcaption class="stage-caption"><small id="demoCaption">Demo · 6s muted</small><span class="timeline" aria-hidden="true"><i></i></span><button type="button" class="loop-playback" id="loopPlayback" hidden>Play demo</button></figcaption>
+<video id="productLoop" width="1440" height="900" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Sample readings. Ping rises from 9 to 245 ms, Wi-Fi drops to 32%. Pinglo suggests testing closer to your router." aria-describedby="demoCaption"><source src="media/pinglo-demo-en.mp4" type="video/mp4"></video></div>
+<figcaption class="stage-caption">
+<button type="button" class="loop-playback" id="loopPlayback" hidden>Play</button>
+<small id="demoCaption">Demo · Sample data</small>
+<input class="timeline" type="range" min="0" max="12" value="0" step="0.1" aria-label="Demo position in seconds" disabled>
+<span class="timecode" aria-hidden="true">0:00 / 0:12</span>
+<button type="button" id="expandDemo" aria-label="Full screen" title="Full screen" hidden>
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>
+</button>
+</figcaption>
 </figure>
 </section>
 <section class="proof reveal" id="report">
