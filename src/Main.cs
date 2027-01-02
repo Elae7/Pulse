@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.24.2.0")]
+[assembly:AssemblyVersion("2.25.0.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -37,7 +37,10 @@ internal partial class MainWindow:Window {
   RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
   if(args.Length==1&&args[0]=="--flow-check"){try{return FlowRow.Read().Count>0?0:8;}catch{return 9;}}
   var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
-  var window=new MainWindow();
+  bool offlineTest=args.Length==1&&args[0]=="--self-test"||args.Length==2&&(args[0]=="--preview"||args[0]=="--preview-en");
+  // Synthetic checks must neither read nor write the user's live settings.
+  var window=offlineTest?new MainWindow(Path.Combine(Path.GetTempPath(),"Pinglo-offline-test-"+Guid.NewGuid().ToString("N"),"options.txt")):new MainWindow();
+  if(offlineTest)window.previewOnly=true;
   if(args.Length==1&&args[0]=="--self-test")return window.SelfTest();
   if(args.Length==2&&(args[0]=="--preview"||args[0]=="--preview-en")){
    Locale.Choice=args[0]=="--preview-en"?"en":"ru";
@@ -60,7 +63,7 @@ internal partial class MainWindow:Window {
   System.Windows.Shell.WindowChrome.SetWindowChrome(this,new System.Windows.Shell.WindowChrome{
    CaptionHeight=39,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),
    CornerRadius=new CornerRadius(12),UseAeroCaptionButtons=false});
-  StateChanged+=delegate{SyncRates();if(WindowState!=WindowState.Minimized)Draw();};
+  StateChanged+=delegate{SyncRates();if(WindowState==WindowState.Minimized)CancelAssistant();else Draw();};
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{firstRun=!File.Exists(config);}catch{}
@@ -80,11 +83,11 @@ internal partial class MainWindow:Window {
    }
   }catch{}
   timer.Tick+=delegate{SampleNow();};
-  IsVisibleChanged+=delegate{AdjustInterval();SyncRates();};
-  Closed+=delegate{StopRates();};
+  IsVisibleChanged+=delegate{if(!IsVisible)CancelAssistant();AdjustInterval();SyncRates();};
+  Closed+=delegate{StopRates();CancelAssistant();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();EndCanary("Выход");NetworkChangeCleanup();};
-  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is Button)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
+  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is ButtonBase)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
   Draw();
  }
  bool previewOnly;
@@ -204,6 +207,8 @@ internal partial class MainWindow:Window {
  string lastDrawnNetwork;
  void Draw(){DrawView(false);}
  void DrawView(bool sample){
+  TrackDiscovery();
+  if(page!=8){CancelAssistant();assistantAnswer=null;}
   AdjustInterval();SyncRates();
   var focusedPlot=Keyboard.FocusedElement as Plot;
   var focusedCard=Keyboard.FocusedElement as Button;
@@ -211,7 +216,7 @@ internal partial class MainWindow:Window {
   DateTime? incidentCardTime=focusedCard==null?null:focusedCard.Tag as DateTime?;
   bool restoreMarker=focusedPlot!=null&&focusedPlot==currentPlot&&now!=null&&lastDrawnNetwork==now.Id;
   bool restoreIncidentFocus=focusedPlot!=null&&focusedPlot==incidentPlot;
-  if(!(page==5&&labTab==0||page==4&&historyTab==0)){selectedIncident=null;incidentPlot=null;}
+  if(!(page==5&&labTab==0||page==4&&historyTab==0)){selectedIncident=null;incidentPlot=null;incidentDetailsExpanded=false;selectedIncidentFrozen=false;}
   lastDrawnNetwork=now==null?null:now.Id;
   Palette();
   Background=UseGlass?new LinearGradientBrush(((SolidColorBrush)B(light?"#E8F1FF":winter?"#112645":"#1A2140")).Color,((SolidColorBrush)B(bg)).Color,65):B(bg);double scroll=view==null?0:view.VerticalOffset;
@@ -239,6 +244,11 @@ internal partial class MainWindow:Window {
    currentPlot.Focus();
   }
   if(externalButton!=null&&tile=="check-internet"&&externalButton.IsEnabled)externalButton.Focus();
+  if(page==8&&tile=="health-details"&&healthDetailsToggle!=null)healthDetailsToggle.Focus();
+  if(page==8&&tile=="health-helper"&&healthHelperToggle!=null)healthHelperToggle.Focus();
+  if(page==8&&tile=="health-copy"&&healthCopy!=null&&healthCopy.IsEnabled)healthCopy.Focus();
+  if(page==8&&tile=="assistant-ai"&&assistantAction!=null&&assistantAction.IsEnabled)assistantAction.Focus();
+  if(page==8&&tile=="assistant-cancel"&&assistantCancel!=null&&assistantCancel.IsEnabled)assistantCancel.Focus();
   if(restoreIncidentFocus&&incidentPlot!=null)incidentPlot.Focus();
   view.ScrollToVerticalOffset(scroll);
  }

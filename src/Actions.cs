@@ -69,6 +69,12 @@ internal partial class MainWindow {
   StackPanel p;var w=Popup(DeviceName(d),out p);
   var extra=Stack();
   p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",DeviceState(d)));
+  p.Children.Add(Pair(Bi("Тип","Type"),DeviceTypeName(d)));
+  var observed=DiscoveryObservation(d);
+  if(observed!=null){
+   p.Children.Add(Pair(Bi("Проверка адреса","Address check"),observed.At.ToString("HH:mm:ss")));
+   p.Children.Add(Desc(Bi("Ответ адреса измерен Pinglo; MAC взят из записей Windows. Отсутствие ответа не означает отключение.","Pinglo measured the address response; MAC is from Windows records. No reply does not mean offline.")));
+  }
   if(firstSeen.ContainsKey(d.Mac))extra.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
   extra.Children.Add(Btn("Проверить порты",()=>DevicePorts(d.Ip),false,"Пять TCP-портов своего устройства в текущей подсети."));
   extra.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));

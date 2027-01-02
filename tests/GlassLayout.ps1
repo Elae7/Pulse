@@ -4,8 +4,8 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 Add-Type -AssemblyName PresentationFramework
 $a=[Reflection.Assembly]::LoadFrom((Resolve-Path dist/Pinglo.exe))
 $t=$a.GetType('Pulse.MainWindow')
-$w=[Activator]::CreateInstance($t,$true)
 $private=[Reflection.BindingFlags]'NonPublic,Instance'
+$w=$t.GetConstructor($private,$null,[type[]]@([string]),$null).Invoke([object[]]@([string](Join-Path $PWD ("dist/layout-"+[Guid]::NewGuid().ToString("N")+"/options.txt"))))
 function Set-ViewValue($name,$value){$t.GetField($name,$private).SetValue($w,$value)}
 function Get-ViewValue($name){$t.GetField($name,$private).GetValue($w)}
 function Invoke-ViewAction([string]$name,[object[]]$values=@()){$t.GetMethod($name,$private).Invoke($w,$values)}
@@ -57,16 +57,41 @@ foreach($locale in "ru","en"){
    if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}
   }
  }
+ # Current normal readings with a recent spike and current warning, in both languages and themes.
  Set-ViewValue 'page' 8
- Invoke-ViewAction 'Draw'
- Measure-View $w.Content 600 355
- $details=(Get-ViewValue 'body').Children[1]
- $toggle=[Windows.Media.VisualTreeHelper]::GetChild($details,0).Children[0]
- $toggle.IsChecked=$true
- Measure-View $w.Content 600 355
- if(!$details.IsExpanded -or $details.Content.ActualHeight -le 0){throw 'Checks did not open'}
- $toggle.IsChecked=$false
- if($details.IsExpanded){throw 'Checks did not close'}
+ foreach($warning in $false,$true){
+  $history.Clear()
+  $tracker=Get-ViewValue 'connectionStatus'
+  $tracker.GetType().GetMethod('Reset',$private).Invoke($tracker,$null)
+  for($sampleNo=0;$sampleNo -lt 12;$sampleNo++){
+   $reading=[Activator]::CreateInstance($a.GetType('Pulse.Sample'),$true)
+   $reading.At=$sample.At.AddSeconds(-4*(11-$sampleNo));$reading.Id=$sample.Id;$reading.Wifi=$true;$reading.Probe=$true
+   $reading.Adapter='Local';$reading.Ip=$sample.Ip;$reading.Gateway=$sample.Gateway
+   $reading.Ping=if(($warning -and $sampleNo -ge 9) -or $sampleNo -eq 6){245}else{12}
+   $reading.Signal=if($warning -and $sampleNo -ge 9){32}else{76}
+   $history.Add($reading)
+   $tracker.GetType().GetMethod('Observe',$private).Invoke($tracker,[object[]]@($reading,$false,100))
+  }
+  Set-ViewValue 'now' $reading
+  Set-ViewValue 'healthExpanded' $false;Set-ViewValue 'assistantExpanded' $false
+  Invoke-ViewAction 'Draw'
+  foreach($width in 600,614){
+   $height=if($width -eq 600){355}else{392};Measure-View $w.Content $width $height
+   if((Get-ViewValue 'view').ScrollableHeight -gt 0.5){throw "Default diagnostics scrolls at $width x $height, warning=$warning"}
+   if((Get-ViewValue 'healthDetailsToggle').ActualWidth -lt 40 -or (Get-ViewValue 'healthHelperToggle').ActualWidth -lt 40){throw 'Diagnostics actions clipped'}
+  }
+ }
+ Invoke-ViewButton (Get-ViewValue 'healthDetailsToggle');Measure-View $w.Content 600 355
+ if(!(Get-ViewValue 'healthExpanded') -or $null -eq (Get-ViewValue 'healthCopy')){throw 'Details report action missing'}
+ $checks=Get-ViewValue 'healthMoreChecks';$toggle=[Windows.Media.VisualTreeHelper]::GetChild($checks,0).Children[0]
+ $toggle.IsChecked=$true;Measure-View $w.Content 600 355
+ if(!$checks.IsExpanded -or $checks.Content.ActualHeight -le 0){throw 'Other checks did not open'}
+ $toggle.IsChecked=$false;if($checks.IsExpanded){throw 'Other checks did not close'}
+ Invoke-ViewButton (Get-ViewValue 'healthHelperToggle');Measure-View $w.Content 600 355
+ if(!(Get-ViewValue 'assistantExpanded') -or (Get-ViewValue 'healthExpanded') -or $null -eq (Get-ViewValue 'assistantAction')){throw 'Optional helper did not open exclusively'}
+ Invoke-ViewButton (Get-ViewValue 'healthHelperToggle');Measure-View $w.Content 600 355
+ if((Get-ViewValue 'assistantExpanded') -or (Get-ViewValue 'view').ScrollableHeight -gt 0.5){throw 'Helper did not collapse to compact view'}
+ $history.Clear();foreach($i in 1..16){$history.Add($sample)};Set-ViewValue 'now' $sample
  $mini=Invoke-ViewAction 'MiniBody'
  $height=0
  foreach($k in 0..4){
@@ -88,7 +113,7 @@ foreach($locale in "ru","en"){
    if((Get-ViewValue 'miniPlot').ActualWidth -lt 55){throw 'Mini chart clipped'}
   }
  }
- Write-Output "Passed $locale, theme $material, light $light, 3 widths, 4 metrics, 5 tabs, pin + metric toggle, mini height $height"
+ Write-Output "Passed $locale, theme $material, light $light, 3 widths, 4 metrics, normal/warning diagnostics, details/helper, 5 tabs, pin + metric toggle, mini height $height"
  }
  }
 }

@@ -90,15 +90,33 @@ internal partial class MainWindow {
   }
   bool privacy=page==7;
   if(privacy){
-   panel.Children.Add(T("Что изменилось",20,fg,true));
+   var diff=NetworkDiff.Recent(incidentPoints);
+   panel.Children.Add(T(Bi("Что изменилось","What changed"),20,fg,true));
+   panel.Children.Add(CompactNote(Bi("Последние 5 минут · автоматически","Last 5 minutes · automatic")));
+   panel.Children.Add(CompactNote(NetworkDiffSummary(diff)));
+   panel.Children.Add(CompactNote(Bi("Pinglo только читает настройки. Изменения сами по себе не означают проблему.","Pinglo only reads settings. Changes alone do not indicate a problem.")));
+   var technical=NetworkDiffDetails(diff);
+   technical.Children.Add(T(Bi("Текущие параметры","Current settings"),14,fg,true));
    if(now!=null){
     foreach(var item in new[]{new[]{"DNS",now.PrivacyDns},new[]{"Шлюз",now.Gateway},new[]{"VPN / туннель",now.Tunnel}}){
      var val=T(string.IsNullOrEmpty(item[1])?"—":item[1],14,purple,true);val.TextWrapping=TextWrapping.Wrap;
-     var info=Columns(new[]{1.0,4},T(item[0],13,sub),val);info.Margin=M(6,5);panel.Children.Add(info);
+     var info=Columns(new[]{1.0,4},T(item[0],13,sub),val);info.Margin=M(6,5);technical.Children.Add(info);
     }
-   }else panel.Children.Add(Desc("Нет подключения"));
-   panel.Children.Add(Desc("DNS и шлюз выбранного адаптера. Туннели определяются по типу и имени. Это не проверка защиты VPN."));
-  }else panel.Children.Add(Between(T("Лента сеанса",20,fg,true),Btn(privacyOnly?"Все события":"Только связь",()=>{privacyOnly=!privacyOnly;Draw();},privacyOnly)));
+   }else technical.Children.Add(Desc("Нет подключения"));
+   technical.Children.Add(Desc("DNS и шлюз выбранного адаптера. Туннели определяются по типу и имени. Это не проверка защиты VPN."));
+   technical.Children.Add(T(Bi("Журнал изменений","Change log"),14,fg,true));
+   var privacyItems=log.Where(e=>PrivacyEvent(e.Item2)).ToList();
+   if(privacyItems.Count==0)technical.Children.Add(Desc(Bi("Нет записей за текущий сеанс.","No entries this session.")));
+   foreach(var e in privacyItems){
+    var val=T(e.Item3,13,fg);val.TextWrapping=TextWrapping.Wrap;
+    var line=Columns(new[]{1.0,2.4,4},Mono(e.Item1.ToString("HH:mm:ss"),13,sub),T(e.Item2,14,blue,true),val);
+    line.Margin=M(10,10);technical.Children.Add(line);
+   }
+   var details=new Expander{Template=disclosure.Value,Header=Bi("Подробности","Details"),Foreground=B(fg),IsExpanded=automaticNetworkDetails,Content=technical};
+   details.Expanded+=delegate{automaticNetworkDetails=true;FadeIn(technical);};details.Collapsed+=delegate{automaticNetworkDetails=false;};
+   panel.Children.Add(details);return;
+  }
+  panel.Children.Add(Between(T("Лента сеанса",20,fg,true),Btn(privacyOnly?"Все события":"Только связь",()=>{privacyOnly=!privacyOnly;Draw();},privacyOnly)));
   var items=log.Where(e=>!(privacy||privacyOnly)||PrivacyEvent(e.Item2)).ToList();
   if(items.Count==0)panel.Children.Add(Desc("Пока без изменений."));
   foreach(var e in items){

@@ -114,6 +114,7 @@ internal partial class MainWindow {
  }
  void TogglePause(){
   paused=!paused;
+  if(paused)CancelDiscovery();
   connectionStatus.Reset();notifiedConnectionIssue=false;
   Draw();RefreshTray();
   if(!paused)SampleNow();

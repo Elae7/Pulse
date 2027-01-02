@@ -115,23 +115,26 @@ internal partial class MainWindow {
  }
  void FillSettings(Window w,StackPanel p,bool expanded){
   p.Children.Clear();w.Background=B(card);
-  var more=new Expander{Template=disclosure.Value,Header=L("Дополнительно"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
+  var more=new Expander{Template=disclosure.Value,Header=Bi("Дополнительные настройки","More settings"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
   Action refresh=()=>{ApplyAppearance();FillSettings(w,p,more.IsExpanded);};
   p.Children.Add(Between(T("Настройки",19,fg,true),Btn("О приложении",()=>{w.Close();About();})));
-  AddLanguagePicker(refresh,p);
-  Action<string,string,string,bool,Action> pair=(label,a,b,on,change)=>{
+  Action<StackPanel,string,string,string,bool,Action> pair=(target,label,a,b,on,change)=>{
    var row=Between(T(label,13,sub,true),Line(Btn(a,()=>{if(!on){change();refresh();}},on),
     Btn(b,()=>{if(on){change();refresh();}},!on)));
-   row.Margin=M(2,2);p.Children.Add(row);
+   row.Margin=M(2,2);target.Children.Add(row);
   };
-  pair(Bi("Тема","Theme"),Bi("Тёмная","Dark"),Bi("Светлая","Light"),!light,()=>light=!light);
-  pair(Bi("Стиль","Style"),"Liquid Glass","Graphite",!graphite,()=>graphite=!graphite);
-  pair(Bi("Анимация","Motion"),"Windows",Bi("Меньше","Reduced"),!reduceMotion,()=>reduceMotion=!reduceMotion);
+  // The common everyday controls are visible immediately; other settings are one disclosure away.
+  pair(p,Bi("Тема","Theme"),Bi("Тёмная","Dark"),Bi("Светлая","Light"),!light,()=>light=!light);
   var actions=Between(Btn("Виджет и уведомления",()=>{w.Close();OpenWidgetSettings(this);}),
    Btn(paused?Bi("Продолжить","Resume"):Bi("Пауза","Pause"),()=>{w.Close();TogglePause();},paused,L(paused?"Продолжить замеры":"Пауза замеров")));
   actions.Margin=M(8,0);p.Children.Add(actions);
   var extra=Stack();
+  var appearance=T(Bi("Оформление","Appearance"),13,sub,true);appearance.Margin=M(8,2);extra.Children.Add(appearance);
+  AddLanguagePicker(refresh,extra);
+  pair(extra,Bi("Стиль","Style"),"Liquid Glass","Graphite",!graphite,()=>graphite=!graphite);
+  pair(extra,Bi("Анимация","Motion"),"Windows",Bi("Меньше","Reduced"),!reduceMotion,()=>reduceMotion=!reduceMotion);
   if(!graphite)extra.Children.Add(Btn(winter?"Выключить зимнее оформление":"Включить зимнее оформление",()=>{w.Close();winter=!winter;ApplyAppearance();}));
+  var tools=T(Bi("Быстрые действия и инструменты","Quick actions and tools"),13,sub,true);tools.Margin=M(12,2);extra.Children.Add(tools);
   extra.Children.Add(Btn("Карта",()=>{w.Close();Navigate(3);}));
   extra.Children.Add(Btn("Быстрые действия   ·   Ctrl + K",()=>{w.Close();Commands();}));
   extra.Children.Add(Btn("Контроль сети",()=>{w.Close();MonitorPage();}));

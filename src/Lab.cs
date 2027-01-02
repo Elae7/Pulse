@@ -72,6 +72,7 @@ internal partial class MainWindow {
   var p=Stack();
   Button focusedCard=null;
   if(labTab==0&&selectedIncident!=null){
+   RefreshSelectedIncident();
    IncidentGraph(selectedIncident,p);
    body.Children.Add(PanelBox(p,16));
    return;
@@ -99,7 +100,7 @@ internal partial class MainWindow {
     bool hasRecentProbes=incidentPoints.Count>0&&incidentPoints.Any(point=>point.Probe&&point.At>=incidentPoints.Last().At.AddMinutes(-5));
     if(incidents.Count==0)p.Children.Add(Desc(hasRecentProbes?
      "Сбоев не было. Здесь появятся скачки пинга и пропуски ответов роутера.":"Жду замеров. Сбои появятся здесь."));
-    else p.Children.Add(Desc("Нажми на карточку, чтобы увидеть этот момент на графике."));
+    else p.Children.Add(Desc("Нажми на карточку, чтобы узнать, что произошло."));
     foreach(var item in incidents){
      var button=IncidentCard(item);p.Children.Add(button);
      if(item.Start==incidentCardTime)focusedCard=button;

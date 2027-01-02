@@ -1,4 +1,4 @@
-# Using Pinglo
+# Using Pinglo 2.25.0
 
 ## Get started
 
@@ -16,7 +16,7 @@ To reduce motion, open **••• → Settings → Motion**. Pinglo also follow
 
 **My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change or exit. If a record disappears, Pinglo waits for its MAC. With alerts enabled, a reply after three missed checks or absences triggers one notification if the device previously replied. Map and Radar use the same Windows cache. Positions are illustrative. Name devices under Details. Pinglo reads the Windows neighbor list on launch and about every two seconds while My Network is open. Older records are collapsed. New records without recent activity move there after a minute. Active records keep their new badge for up to ten minutes. Search includes older records.
 
-Vendor matching runs locally against the embedded IEEE MA-L, MA-M and MA-S registries. A match may identify the adapter maker. Device types are estimates. Locally assigned addresses are excluded. A randomized address may change.
+Find devices runs a bounded private-subnet search only after confirmation. [Details](local-network-refresh.md). Vendor matching runs locally against the embedded IEEE MA-L, MA-M and MA-S registries. A match may identify the adapter maker. Device types are estimates. Locally assigned addresses are excluded. A randomized address may change.
 
 **Traffic → Open PCAP** shows up to 24 busiest IPs in your current private subnet from a router LAN capture. Classic PCAP only, up to 64 MiB and 200,000 packets, IPv4 only. Both ends of local transfers are counted. Address assignments may have changed. A WAN capture may hide clients behind NAT.
 
@@ -25,7 +25,9 @@ Vendor matching runs locally against the embedded IEEE MA-L, MA-M and MA-S regis
 
 Expand **Device details** for IP, MAC and the latest measured latency. Open **Details** in Diagnostics to see and copy the full readings.
 
-The current router status is shared by the dashboard, widget and notifications. It takes three matching readings to change the router assessment. The last disruption opens separately. On-demand website checks show their own result and time. DNS, HTTPS and recent jitter readings are under **Details**.
+The current router status is shared by the dashboard, widget and notifications. It takes three matching readings to change the router assessment. The last disruption opens with available 30-second context before and after the event, plus observed network changes (not proven causes). On-demand website checks show their own result and time. DNS, HTTPS and recent jitter readings are under **Details**.
+
+The Diagnostics advice uses local rules. Helper offers an optional request to an installed local Ollama after confirmation. [Details](assistant.md).
 
 ## Reports
 

@@ -133,9 +133,9 @@ internal partial class MainWindow {
  }
 
  FrameworkElement RecentIncidentLink(){
-  var recent=ConnectionIncident.Find(incidentPoints).FirstOrDefault(i=>!i.Open);
+  var recent=ConnectionIncident.Find(incidentPoints).FirstOrDefault();
   if(recent==null)return null;
-  var link=Btn(Bi("Последний сбой · ","Last disruption · ")+recent.Start.ToString("HH:mm"),()=>{
+  var link=Btn(Bi("Посмотреть сбой · ","View disruption · ")+recent.Start.ToString("HH:mm"),()=>{
    OpenHistory(0);
    OpenIncident(recent);
   });

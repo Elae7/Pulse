@@ -33,7 +33,7 @@ internal partial class MainWindow {
    .ThenByDescending(d=>firstSeen.ContainsKey(d.Mac)?firstSeen[d.Mac]:DateTime.MinValue).ThenBy(d=>d.Ip);
  }
  bool CurrentDevice(Device d){
-  return d.Ip==now.Ip||d.Ip==now.Gateway||d.Recent||IsFresh(d)||(watchPinned&&watchMac==d.Mac);
+  return d.Ip==now.Ip||d.Ip==now.Gateway||RecentlyReplied(d)||d.Recent||IsFresh(d)||(watchPinned&&watchMac==d.Mac);
  }
  void TrackCache(Sample s){
   if(!initialCache.HasValue||cacheNetwork!=s.Id){
