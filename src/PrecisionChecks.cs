@@ -38,7 +38,7 @@ internal static class PrecisionChecks {
    !NetworkDiff.Compare(jumped,0,1).Incomplete||
    Point(jumpNew).IsContinuousWith(Point(jumpOld))||Point(Reading(-120,4000,200)).IsContinuousWith(Point(jumpOld)))return false;
   var adjusted=Reading(-30,4000,152,150);
-  if(!MeasurementTiming.Continuous(good,adjusted)||good.Measurement().CounterTick!=good.CounterTick||
+  if(MeasurementTiming.Continuous(good,adjusted)||good.Measurement().CounterTick!=good.CounterTick||
    MeasurementTiming.Continuous(good,Reading(1,16000,1)))return false;
   var quality=LinkQuality.Measure(new[]{good,bad,missed,unknown,Reading(16,16000,200,150)});
   if(quality.Attempts!=4||quality.Missed!=1||quality.Jitter!=1)return false;

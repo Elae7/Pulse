@@ -44,8 +44,7 @@ internal sealed class LiveConnection {
    return;
   }
   bool changed=connection!=null&&sample.Id!=connection;
-  double elapsed=MeasurementTiming.Seconds(lastTick,lastAt,sample.CounterTick,sample.At);
-  bool gap=lastAt!=DateTime.MinValue&&(elapsed<=0||elapsed>15);
+  bool gap=lastAt!=DateTime.MinValue&&!MeasurementTiming.WallContinuous(lastTick,lastAt,sample.CounterTick,sample.At);
   if(changed||gap||lastThreshold!=0&&lastThreshold!=threshold)Reset();
   lastThreshold=threshold;
   connection=sample.Id;

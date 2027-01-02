@@ -97,9 +97,9 @@ internal static class LanDiscovery {
    cancel.ThrowIfCancellationRequested();
    // Normal Windows ICMP Echo API, one request per target. The OS may learn new MACs.
    using(var ping=new Ping()){
-    attempted=true;
     var reply=await ping.SendPingAsync(target,LanScope.TimeoutMs).ConfigureAwait(false);
     replied=reply.Status==IPStatus.Success&&target.Equals(reply.Address);
+    attempted=Network.MeasuredReply(reply.Status)&&(reply.Status!=IPStatus.Success||replied);
    }
   }catch(OperationCanceledException){return null;}
   catch(Exception){attempted=false;}
@@ -138,16 +138,29 @@ internal static partial class Network {
   return LanRouteIsDirect(target,expectedIndex,route.Destination,route.Mask,route.NextHop,route.IfIndex,route.Type);
  }
  internal static bool LanRouteMatches(IPAddress target,LanScope scope){
+  return scope!=null&&LanRouteMatches(target,IPAddress.Parse(scope.Local),scope.InterfaceIndex);
+ }
+ static bool LanRouteMatches(IPAddress target,IPAddress sourceAddress,int interfaceIndex){
   try{
-   if(scope==null||scope.InterfaceIndex<=0)return false;
-   int best;byte[] b=target.GetAddressBytes(),source=IPAddress.Parse(scope.Local).GetAddressBytes();
+   if(interfaceIndex<=0)return false;
+   int best;byte[] b=target.GetAddressBytes(),source=sourceAddress.GetAddressBytes();
    if(b.Length!=4||source.Length!=4)return false;
-   uint address=BitConverter.ToUInt32(b,0),local=BitConverter.ToUInt32(source,0),index=(uint)scope.InterfaceIndex;
+   uint address=BitConverter.ToUInt32(b,0),local=BitConverter.ToUInt32(source,0),index=(uint)interfaceIndex;
    LanForwardRow standard,preferred;
-   return GetBestInterface(address,out best)==0&&best==scope.InterfaceIndex&&
+   return GetBestInterface(address,out best)==0&&best==interfaceIndex&&
     GetBestRoute(address,0,out standard)==0&&LanRouteIsDirect(address,index,standard)&&
     GetBestRoute(address,local,out preferred)==0&&LanRouteIsDirect(address,index,preferred);
   }catch{return false;}
+ }
+ internal static bool DeviceProbeMeasured(IPStatus status,bool replyMatches,bool routeMatches,long started,DateTime at,long finished,DateTime finishedAt){return replyMatches&&routeMatches&&MeasuredReply(status)&&ProbeStillTimely(started,at,finished,finishedAt);}
+ internal static bool DeviceRouteMatches(Sample sample,IPAddress target){
+  try{if(sample==null||sample.Nic==null)return false;int index=sample.Nic.GetIPProperties().GetIPv4Properties().Index;
+   return AdapterStillMatches(sample,index)&&LanRouteMatches(target,IPAddress.Parse(sample.Ip),index);
+  }catch{return false;}
+ }
+ internal static bool DeviceMacMatches(Sample sample,IPAddress target,string expected){
+  if(string.IsNullOrEmpty(expected)||expected=="—")return true;
+  try{return string.Equals(expected,LanMac(target,sample.Nic.GetIPProperties().GetIPv4Properties().Index),StringComparison.OrdinalIgnoreCase);}catch{return false;}
  }
  internal static string LanMac(IPAddress target,int index){
   IntPtr table;
@@ -188,10 +201,10 @@ internal partial class MainWindow {
   return scope!=null&&now!=null&&scope.Matches(now.Ip,now.Mask,now.Gateway,now.AdapterId,now.Id);
  }
  async Task<bool> VerifyDiscoveryScope(LanScope scope,CancellationToken cancel){
-  if(cancel.IsCancellationRequested||!DiscoveryScopeCurrent(scope)||paused||exiting||page!=9||!IsVisible||WindowState==WindowState.Minimized)return false;
+  if(cancel.IsCancellationRequested||!HasFreshSample||!DiscoveryScopeCurrent(scope)||paused||exiting||page!=9||!IsVisible||WindowState==WindowState.Minimized)return false;
   var verify=Task.Run(()=>Network.LanInterfaceMatches(scope)&&ProfileCategory(scope.InterfaceIndex)==1);
   var completed=await Task.WhenAny(verify,Task.Delay(2000,cancel));
-  return completed==verify&&!cancel.IsCancellationRequested&&await verify&&DiscoveryScopeCurrent(scope)&&!paused&&!exiting&&page==9&&IsVisible&&WindowState!=WindowState.Minimized;
+  return completed==verify&&!cancel.IsCancellationRequested&&await verify&&HasFreshSample&&DiscoveryScopeCurrent(scope)&&!paused&&!exiting&&page==9&&IsVisible&&WindowState!=WindowState.Minimized;
  }
  void CancelDiscovery(){
   if(discoveryCancel!=null)discoveryCancel.Cancel();
@@ -208,9 +221,10 @@ internal partial class MainWindow {
   return DiscoveryScopeCurrent(discoveryScope)&&lanObservations.TryGetValue(d.Ip,out found)&&found.Matches(d.Ip,d.Mac)?found:null;
  }
  bool RecentlyReplied(Device d){
+  if(!HasFreshSample)return false;
   var found=DiscoveryObservation(d);
   if(d.Ip==watchIp&&d.Mac==watchMac&&watchAt!=DateTime.MinValue&&(found==null||watchAt>=found.At))
-   return watchDelay.HasValue&&(DateTime.Now-watchAt).TotalSeconds>=0&&(DateTime.Now-watchAt).TotalSeconds<=180;
+   return watchMeasured&&watchDelay.HasValue&&(DateTime.Now-watchAt).TotalSeconds>=0&&(DateTime.Now-watchAt).TotalSeconds<=180;
   return found!=null&&found.Replied&&(DateTime.Now-found.At).TotalSeconds>=0&&(DateTime.Now-found.At).TotalSeconds<=180;
  }
  string LanCheckedText(bool replied,DateTime at){
@@ -239,7 +253,7 @@ internal partial class MainWindow {
   DrawView(true);
  }
  async void StartDiscovery(){
-  if(previewOnly||paused||exiting||discoveryCancel!=null||watchBusy||now==null)return;
+  if(previewOnly||!HasFreshSample||exiting||discoveryCancel!=null||watchBusy)return;
   var sample=now;var scope=PlanDiscovery(sample);
   if(scope==null||Math.Abs((DateTime.Now-sample.At).TotalSeconds)>10){
    MessageBox.Show(this,Bi("Для поиска нужно актуальное домашнее IPv4-подключение до 254 адресов. Более крупные и внешние сети не проверяются.","Discovery requires a recent home IPv4 connection with up to 254 addresses. Larger or public networks are not checked."),"Pinglo");return;

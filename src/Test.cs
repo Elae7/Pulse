@@ -28,9 +28,14 @@ internal partial class MainWindow{
   for(int i=1;i<=6;i++)now.Devices.Add(new Device("192.0.2."+(60+i),"02:00:00:00:00:1"+i,Bi("Устройство ","Device ")+i,"В кэше",true));
   for(int j=0;j<30;j++)for(int k=8;k<21;k++)if(k%7!=2&&(j>0||k<=DateTime.Now.Hour))hours[HourKey(DateTime.Today.AddDays(-j).AddHours(k))]=new Hour{Tests=140,Replies=(j+k)%17==0?138:140,Observed=140,Signals=140,MinSignal=53,Slow=(j+k)%9==0?1:0,Sum=1600+j*90,Peak=(j+k)%9==0?149:51};
   using(var icon=ShellMeter.Face("9",false))icon.Save(Path.Combine(dir,"meter.png"),System.Drawing.Imaging.ImageFormat.Png);
-  foreach(string capture in new[]{"overview-compact","overview-light","overview-warning","overview-wide","health-steady","health-graphite","network-compact","network-blocked","device-card","device-card-technical","network-light","health","health-warning","health-compact","health-light","health-warning-light","health-125","health-150","health-helper","health-details","network","device","radar","netmap","capture","pro","settings","settings-more","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+  foreach(string capture in new[]{"overview-compact","overview-stale","overview-history","overview-light","overview-warning","overview-wide","health-steady","health-graphite","network-compact","network-blocked","device-card","device-card-technical","network-light","health","health-warning","health-compact","health-light","health-warning-light","health-125","health-150","health-helper","health-details","network","device","radar","netmap","netmap-compact","netmap-timeout","netmap-unmeasured","capture","pro","settings","settings-more","dark","light","graphite","graphite-light","map","week","mini","mini-ping","mini-lan","mini-strip","ping","wifi","compact","lab","incident","guard","flow","feed","privacy","mini-feed","mini-flow","mini-privacy","mini-stealth","mini-feed-traffic","mini-flow-traffic","mini-privacy-traffic","mini-stealth-traffic","mini-lan-traffic"}){
+   if(currentPlot!=null)currentPlot.RestoreMarker(null);
    var screen=capture.Replace("-traffic","");
-   bool overviewCompact=screen=="overview-compact",overviewLight=screen=="overview-light",overviewWide=screen=="overview-wide",overviewWarning=screen=="overview-warning";
+   bool staleOverview=screen=="overview-stale",mapVariant=screen.StartsWith("netmap-"),mapTimeout=screen=="netmap-timeout",mapUnmeasured=screen=="netmap-unmeasured";
+   if(staleOverview)screen="overview-compact";if(mapVariant)screen="netmap";
+   bool originalProbe=now.Probe;double originalGatewayPing=now.Ping;sampleInvalidated=staleOverview;
+   if(mapTimeout||mapUnmeasured){now.Probe=mapTimeout;now.Ping=double.NaN;}
+   bool overviewHistory=screen=="overview-history",overviewCompact=screen=="overview-compact"||overviewHistory,overviewLight=screen=="overview-light",overviewWide=screen=="overview-wide",overviewWarning=screen=="overview-warning";
    bool networkBlocked=screen=="network-blocked",deviceCard=screen.StartsWith("device-card"),networkCompact=screen=="network-compact"||networkBlocked,networkLight=screen=="network-light";
    discoveryPhase=networkBlocked?"profile-failed":"";
    bool healthSteady=screen=="health-steady",healthGraphite=screen=="health-graphite";
@@ -67,7 +72,7 @@ internal partial class MainWindow{
    networkView=screen=="radar"?2:screen=="netmap"?1:0;
    if(screen=="device"||networkBlocked){watchNetwork=now.Id;watchMac=now.Devices[3].Mac;watchIp=now.Devices[3].Ip;}
    else ClearWatch();
-   page=networkView>0||screen=="device"?9:screen=="health"?8:screen=="network"?9:screen=="pro"?5:screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=healthLight||overviewLight||networkLight||screen=="light"||screen=="graphite-light";graphite=healthGraphite||screen=="graphite"||screen=="graphite-light";mode=screen=="ping"||screen.StartsWith("graphite")?1:0;Draw();
+   page=networkView>0||screen=="device"?9:screen=="health"?8:screen=="network"?9:screen=="pro"?5:screen=="flow"?6:screen=="feed"?2:screen=="privacy"?7:screen=="lab"||screen=="incident"||screen=="guard"?5:screen=="map"?3:screen=="week"?4:0;light=healthLight||overviewLight||networkLight||screen=="light"||screen=="graphite-light";graphite=healthGraphite||screen=="graphite"||screen=="graphite-light";mode=screen=="ping"||screen.StartsWith("graphite")?1:0;Draw();if(overviewHistory)currentPlot.RestoreMarker(history[65].At);
    if(screen=="wifi"||screen=="compact"){
     for(int key=0;key<4;key++){
      tiles[key].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -76,7 +81,7 @@ internal partial class MainWindow{
    }
    FrameworkElement el=(FrameworkElement)Content;
    var size=screen=="pro"||screen=="incident"||screen=="privacy"||page==8||page==9||page==6?new Size(614,392):new Size(page==0?(screen=="compact"?600:614):screen=="week"?658:960,page==0?392:screen=="week"?440:page==5?570:690);
-   if(healthCompact||overviewCompact||networkCompact)size=new Size(600,355);
+   if(healthCompact||overviewCompact||networkCompact||mapVariant)size=new Size(600,355);
    if(overviewWide)size=new Size(960,480);
    if(deviceCard){var panel=Stack(T(DeviceName(now.Devices[2]),21,fg,true));panel.Margin=new Thickness(10);FillDeviceInfo(now.Devices[2],new Window(),panel,screen.EndsWith("technical"));el=Lens(panel);el.Measure(new Size(460,double.PositiveInfinity));size=new Size(460,Math.Ceiling(el.DesiredSize.Height));}
    if(screen=="settings"){
@@ -117,6 +122,7 @@ internal partial class MainWindow{
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
    using(var file=File.Create(Path.Combine(dir,capture+".png")))png.Save(file);
    if(healthWarning||healthSteady){connectionStatus.Reset();for(int i=0;i<changedReadings.Length;i++){changedReadings[i].Ping=originalPing[i];changedReadings[i].Signal=originalSignal[i];connectionStatus.Observe(changedReadings[i],false,widgetOptions.AlertThreshold);}incidentPoints.Clear();foreach(var item in history)RememberIncidentPoint(item);}
+   sampleInvalidated=false;now.Probe=originalProbe;now.Ping=originalGatewayPing;
   }return 0;
  }
  int SelfTest(){
@@ -142,8 +148,8 @@ internal partial class MainWindow{
   }finally{System.Runtime.InteropServices.Marshal.FreeHGlobal(row);}
   var start=new Sample{At=DateTime.Now,Id="A",Rx=200,Tx=500};
   var next=new Sample{At=start.At.AddSeconds(4),Id="A",Rx=500200,Tx=10};
-  var timed=new Sample{Id="A",CounterTick=3*System.Diagnostics.Stopwatch.Frequency,Rx=500000,Tx=250000};
-  timed.Rates(new Sample{Id="A",CounterTick=System.Diagnostics.Stopwatch.Frequency});
+  var timed=new Sample{At=start.At.AddSeconds(2),Id="A",CounterTick=3*System.Diagnostics.Stopwatch.Frequency,Rx=500000,Tx=250000};
+  timed.Rates(new Sample{At=start.At,Id="A",CounterTick=System.Diagnostics.Stopwatch.Frequency});
   if(timed.Down!=2||timed.Up!=1)return 101;
   next.Rates(start);
   if(next.Down!=1||!double.IsNaN(next.Up))return 11;
@@ -201,7 +207,7 @@ internal partial class MainWindow{
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.27.2"))||IsNewerRelease(new Version("2.27.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.27.3"))||IsNewerRelease(new Version("2.27.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
      DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
      DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||
@@ -249,7 +255,7 @@ internal partial class MainWindow{
   if(oldPing==widgetOptions.ShowPing)return 40;
   var packet=LanScanner.Packet("00:11:22:33:44:55");
   if(packet.Length!=102||packet[5]!=255||packet[101]!=85||!DeviceIdentity.Lookup("00:00:0C:00:00:00").Make.StartsWith("Cisco",StringComparison.OrdinalIgnoreCase))return 41;
-  if(!Stats(new[]{new Sample{Probe=true,Ping=9},new Sample{Probe=true,Ping=13}}).StartsWith("4 мс"))return 42;
+  if(!Stats(new[]{new Sample{Id="fixture",At=start.At,Probe=true,Ping=9},new Sample{Id="fixture",At=start.At.AddSeconds(1),Probe=true,Ping=13}}).StartsWith("4 мс"))return 42;
   var first=new Sample{Gateway="192.0.2.1",AdapterId="nic",Ssid="example",Bssid="sample"};
   first.Devices.Add(new Device(first.Gateway,"00:01:02:03:04:05","router",""));
   labels.Remove(WifiKey(first));labels.Remove("wifi-6F-66-66-69-63-65");

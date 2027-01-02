@@ -11,13 +11,13 @@ internal partial class MainWindow {
  CancellationTokenSource assistantRequest;
  bool assistantCancelled,assistantGenerated;
  string assistantNetwork,assistantAnswer;
- int assistantEpoch;
+ int assistantEpoch,assistantNetworkRevision;
  bool assistantEnglish;
  DateTime assistantAt;
  Button assistantAction,assistantCancel;
 
  bool AssistantContextMatches(){
-  return !paused&&assistantEpoch==externalEpoch&&assistantNetwork==(now==null?null:now.Id)&&assistantEnglish==Locale.English;
+  return HasFreshSample&&assistantNetworkRevision==NetworkRevision&&assistantEpoch==externalEpoch&&assistantNetwork==(now==null?null:now.Id)&&assistantEnglish==Locale.English;
  }
  void CancelAssistant(){
   if(assistantRequest!=null&&!assistantCancelled){assistantCancelled=true;assistantRequest.Cancel();}
@@ -39,7 +39,7 @@ internal partial class MainWindow {
   // Rebuild after the confirmation: the dialog allows readings to refresh.
   var reading=CurrentAssistantReading();
   if(!reading.CanAsk)return;
-  assistantEpoch=externalEpoch;assistantNetwork=now.Id;assistantEnglish=Locale.English;assistantAt=DateTime.UtcNow;
+  assistantEpoch=externalEpoch;assistantNetworkRevision=NetworkRevision;assistantNetwork=now.Id;assistantEnglish=Locale.English;assistantAt=DateTime.UtcNow;
   assistantCancelled=false;assistantGenerated=false;assistantAnswer=null;
   var source=new CancellationTokenSource(LocalOllama.DeadlineMilliseconds);
   assistantRequest=source;Draw();

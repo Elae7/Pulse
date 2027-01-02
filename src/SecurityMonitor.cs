@@ -22,38 +22,39 @@ internal partial class MainWindow{
  Sample quick;
  readonly DispatcherTimer fast=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
  static string Stats(IEnumerable<Sample> samples){
-  var list=samples.Where(a=>a.Probe).TakeLastCompat(60).ToList();
-  if(list.Count==0)return "Нет замеров";
-  int pairs=0;double diff=0;
-  for(int i=1;i<list.Count;i++){
-   double delta=Math.Abs(list[i].Ping-list[i-1].Ping);
-   if(!double.IsNaN(delta)){pairs++;diff+=delta;}
-  }
-  return (pairs==0?"—":F(diff/pairs)+" мс")+"  /  "+F(100.0*list.Count(a=>double.IsNaN(a.Ping))/list.Count)+" %";
+  var quality=LinkQuality.Measure(samples.TakeLastCompat(60));if(quality.Attempts==0)return "Нет замеров";
+  return (double.IsNaN(quality.Jitter)?"—":F(quality.Jitter)+" мс")+"  /  "+F(quality.MissedPercent)+" %";
+ }
+ void PowerChanged(object sender,Microsoft.Win32.PowerModeChangedEventArgs e){
+  if(e.Mode!=Microsoft.Win32.PowerModes.Suspend&&e.Mode!=Microsoft.Win32.PowerModes.Resume)return;
+  SignalNetworkMeasurementChange();if(!Dispatcher.HasShutdownStarted)Dispatcher.BeginInvoke(new Action(()=>{if(!exiting)HandleNetworkMeasurementChange();}));
  }
  void StartMeters(){
-  System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged+=AddressChanged;
-  fast.Tick+=delegate{FastMeter();};fast.Start();Closed+=delegate{fast.Stop();};
+  System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged+=AddressChanged;System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged+=AddressChanged;
+  try{Microsoft.Win32.SystemEvents.PowerModeChanged+=PowerChanged;}catch(InvalidOperationException){}catch(System.Runtime.InteropServices.ExternalException){}
+  fast.Tick+=delegate{FastMeter();};fast.Start();Closed+=delegate{fast.Stop();try{Microsoft.Win32.SystemEvents.PowerModeChanged-=PowerChanged;}catch(InvalidOperationException){}catch(System.Runtime.InteropServices.ExternalException){}};
+ }
+ Sample WidgetRateSample(){
+  if(!HasFreshSample)return null;
+  if(quick!=null&&quick.Id==now.Id&&(previewOnly||MeasurementTiming.Fresh(quick.CounterTick,quick.At,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.Now,3)))return quick;
+  return now;
  }
  async void FastMeter(){
-  CanaryTick();CheckTunnel();
+  CanaryTick();CheckTunnel();FreshnessWatchdog();RefreshMeter();
   var captured=now;
-  if(measuring||paused||captured==null||captured.Nic==null){quick=null;return;}
-  measuring=true;
+  if(!HasFreshSample||captured==null||captured.Nic==null){quick=null;return;}
+  if(measuring)return;
+  int revision=sampleRevision,networkRevision=NetworkRevision;measuring=true;
   try{
-   var sample=await Task.Run(()=>{var st=captured.Nic.GetIPStatistics();return new Sample{Id=captured.Id,Rx=st.BytesReceived,Tx=st.BytesSent};});
-   if(now==null||now.Id!=sample.Id||paused)return;
+   var sample=await Task.Run(()=>{var st=captured.Nic.GetIPStatistics();return new Sample{Id=captured.Id,At=DateTime.Now,CounterTick=System.Diagnostics.Stopwatch.GetTimestamp(),Rx=st.BytesReceived,Tx=st.BytesSent};});
+   if(!HasFreshSample||now.Id!=sample.Id||revision!=sampleRevision||networkRevision!=NetworkRevision||
+    !MeasurementTiming.Fresh(sample.CounterTick,sample.At,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.Now,3))return;
    sample.Rates(quick);
-   if(quick!=null&&sample.Up>=10&&sample.Up>3*Math.Max(1,quick.Up)&&quick.Id==sample.Id){Chirp();Anomaly("Скачок отдачи",F(sample.Up)+" Мбит/с",false);}
+   if(quick!=null&&sample.Up>=10&&sample.Up>3*Math.Max(1,quick.Up)&&MeasurementTiming.Continuous(quick,sample)){Chirp();Anomaly("Скачок отдачи",F(sample.Up)+" Мбит/с",false);}
    quick=sample;
-   if(IsVisible&&page==0)return;
-   if(!double.IsNaN(sample.Down)&&!double.IsNaN(sample.Up)){
-    now.Down=sample.Down;now.Up=sample.Up;
-    RefreshMeter();
-    if(mini!=null&&mini.IsVisible&&!widgetOptions.ShowPing)RefreshRate();
-    if(IsVisible&&page==0&&liveDown!=null){liveDown.Text=F(sample.Down);liveUp.Text=F(sample.Up);}
-   }
-  }catch(NetworkInformationException){}catch(InvalidOperationException){}finally{measuring=false;}
+   // Widget rates have their own measured time and never overwrite the router snapshot or chart history.
+   if(mini!=null&&mini.IsVisible&&!widgetOptions.ShowPing)RefreshRate();
+  }catch(NetworkInformationException){quick=null;}catch(InvalidOperationException){quick=null;}finally{measuring=false;}
  }
  TextBlock liveDown,liveUp;
  void Chirp(){

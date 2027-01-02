@@ -34,11 +34,11 @@ internal class Sample {
   return new Sample{At=At,CounterTick=CounterTick,AlertThreshold=AlertThreshold,Id=Id,Wifi=Wifi,Probe=Probe,Down=Down,Up=Up,Ping=Ping,Signal=Signal,Link=Link};
  }
  public void Rates(Sample old){
-  if(old==null||old.Id!=Id)return;
+  Down=Up=double.NaN;
+  if(old==null||!MeasurementTiming.Continuous(old,this))return;
   double dt=MeasurementTiming.Seconds(old.CounterTick,old.At,CounterTick,At);
-  if(dt<=0||dt>15)return;
-  if(Rx>=old.Rx)Down=(Rx-old.Rx)*8e-6/dt;
-  if(Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
+  if(Rx>=0&&old.Rx>=0&&Rx>=old.Rx)Down=(Rx-old.Rx)*8e-6/dt;
+  if(Tx>=0&&old.Tx>=0&&Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
  }
 }
 internal static partial class Network {

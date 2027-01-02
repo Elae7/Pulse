@@ -126,7 +126,7 @@ internal partial class MainWindow {
   var adapters=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up&&(n.NetworkInterfaceType==System.Net.NetworkInformation.NetworkInterfaceType.Ethernet||n.NetworkInterfaceType==System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211)).ToList();
   options.Items.Add("Автовыбор адаптера");foreach(var a in adapters)options.Items.Add(a.Description);
   options.SelectedIndex=adapters.FindIndex(n=>n.Id==preferred)+1;
-  p.Children.Add(options);p.Children.Add(Btn("Применить",()=>{sampleRevision++;InvalidateExternal();preferred=options.SelectedIndex<=0?"":adapters[options.SelectedIndex-1].Id;w.Close();if(!paused)SampleNow();},true));w.ShowDialog();
+  p.Children.Add(options);p.Children.Add(Btn("Применить",()=>{preferred=options.SelectedIndex<=0?"":adapters[options.SelectedIndex-1].Id;InvalidateLiveReading();w.Close();if(!paused)SampleNow();},true));w.ShowDialog();
  }
  string Summary(){
   if(history.Count==0)return "Пока нет замеров.";

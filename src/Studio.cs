@@ -128,20 +128,18 @@ internal partial class MainWindow {
   top.Margin=M(0,4);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
-  paused=!paused;sampleRevision++;InvalidateExternal();
-  if(paused)CancelDiscovery();
-  connectionStatus.Reset();notifiedConnectionIssue=false;
+  paused=!paused;InvalidateLiveReading();
   Draw();RefreshTray();
   if(!paused)SampleNow();
  }
  UIElement Heading(){
   string status=now==null?message:(now.Wifi?"Wi-Fi":"Ethernet")+(page==0||page==5?"":"   /   "+now.Ip)+"   /   "+now.Adapter;
-  var clock=T(page==5&&(labTab==2||labTab==3)?L("СНИМОК"):now==null?"":(paused?"Ⅱ   "+L("ПАУЗА")+"    ":"●   "+L("СЕЙЧАС")+"    ")+now.At.ToString("HH:mm:ss"),12,paused?amber:green,true);
+  var clock=T(page==5&&(labTab==2||labTab==3)?L("СНИМОК"):now==null?"":(paused?"Ⅱ   "+L("ПАУЗА")+"    ":HasFreshSample?"●   "+L("СЕЙЧАС")+"    ":Bi("Последний · ","Last · "))+now.At.ToString("HH:mm:ss"),12,HasFreshSample?green:sub,true);
   clock.FontFamily=new FontFamily("Consolas");
   signal=null;
   Grid row;
   if(UseGlass&&(page==0||page==2||page==6||page==7)&&now!=null){
-   signal=new Signal(now.Probe?now.Ping:double.NaN,light,phase);
+   signal=new Signal(HasFreshSample&&now.Probe?now.Ping:double.NaN,light,phase);
    signal.IsVisibleChanged+=delegate{SyncSignal();};
    signal.ToolTip=L("ПК ↔ роутер. Чем выше пинг, тем шире волна и медленнее импульс.");
    var left=Line(T(now.Wifi?"Wi-Fi":"Ethernet",14,purple,true),T("   ПК",12,sub));

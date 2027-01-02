@@ -10,13 +10,13 @@ internal partial class MainWindow {
  bool notifiedConnectionIssue;
  int disconnectedSamples;
  DateTime lastConnectionNotice;
- int externalEpoch,externalCheckedEpoch=-1;
+ int externalEpoch,externalCheckedEpoch=-1,externalNetworkRevision;
  bool externalRunning;
  DateTime externalAt;
  long externalTick;
  ExternalCheck FreshExternalCheck(){
-  double age=(System.Diagnostics.Stopwatch.GetTimestamp()-externalTick)/(double)System.Diagnostics.Stopwatch.Frequency;
-  return !paused&&!externalRunning&&now!=null&&externalCheckedEpoch==externalEpoch&&externalTick>0&&age>=0&&age<120?externalCheck:null;
+  return HasFreshSample&&!externalRunning&&externalCheckedEpoch==externalEpoch&&externalNetworkRevision==NetworkRevision&&externalTick>0&&
+   MeasurementTiming.Fresh(externalTick,externalAt,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.UtcNow,120)?externalCheck:null;
  }
  ExternalCheck externalCheck;
  System.Threading.CancellationTokenSource externalCancel;
@@ -26,7 +26,10 @@ internal partial class MainWindow {
  }
 
  Diagnosis CurrentDiagnosis(){
-  return paused?Diagnosis.Paused:connectionStatus.Status;
+  if(paused)return Diagnosis.Paused;
+  if(sampleInvalidated||now!=null&&!HasFreshSample)return Diagnosis.ReadUnavailable;
+  if(now!=null){if(!now.Probe)return Diagnosis.NoProbe;if(double.IsNaN(now.Ping))return Diagnosis.RouterSilent;if(connectionStatus.Status==Diagnosis.RouterSilent)return Diagnosis.Starting;}
+  return connectionStatus.Status;
  }
  void ObserveConnection(Sample sample, bool readFailed){
   if(now!=null&&sample!=null&&now.Id!=sample.Id)notifiedConnectionIssue=false;
@@ -55,8 +58,8 @@ internal partial class MainWindow {
   }
  }
  async void CheckExternal(){
-  if(externalRunning||now==null||paused)return;
-  int startedEpoch=externalEpoch;var beforeCheck=now;
+  if(previewOnly||externalRunning||!HasFreshSample)return;
+  int startedEpoch=externalEpoch,networkRevision=NetworkRevision;var beforeCheck=now;
   var cancel=new System.Threading.CancellationTokenSource();externalCancel=cancel;
   externalRunning=true;externalCheck=null;Draw();
   SampleNow();
@@ -64,14 +67,14 @@ internal partial class MainWindow {
    var result=await ExternalCheck.Run(cancel.Token);
    var wait=System.Diagnostics.Stopwatch.StartNew();
    while(running&&!exiting&&!cancel.IsCancellationRequested&&startedEpoch==externalEpoch&&wait.ElapsedMilliseconds<1500)await System.Threading.Tasks.Task.Delay(50);
-   if(!exiting&&!paused&&!cancel.IsCancellationRequested&&now!=null&&startedEpoch==externalEpoch){
+   if(!exiting&&HasFreshSample&&!cancel.IsCancellationRequested&&startedEpoch==externalEpoch&&networkRevision==NetworkRevision){
     if(now!=beforeCheck&&now.Probe&&!double.IsNaN(now.Ping))result.RouterMs=now.Ping;
-    externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
+    externalCheck=result;externalCheckedEpoch=startedEpoch;externalNetworkRevision=networkRevision;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
    }
   }catch(OperationCanceledException){}catch(Exception){
-   if(!exiting&&!paused&&!cancel.IsCancellationRequested&&now!=null&&startedEpoch==externalEpoch){
+   if(!exiting&&HasFreshSample&&!cancel.IsCancellationRequested&&startedEpoch==externalEpoch&&networkRevision==NetworkRevision){
     externalCheck=new ExternalCheck{Result=ExternalResult.Unavailable};
-    externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
+    externalCheckedEpoch=startedEpoch;externalNetworkRevision=networkRevision;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
    }
   }finally{
    externalCancel=null;cancel.Dispose();externalRunning=false;
@@ -124,15 +127,15 @@ internal partial class MainWindow {
  Button monitorAction;
  void UpdateMonitorDiagnosis(){
   if(monitorStatus==null||monitorAction==null)return;
-  monitorStatus.Text="●  "+L(HealthHeadline(CurrentDiagnosis()));
-  monitorStatus.Foreground=B(ConnectionColor);
+  SetText(monitorStatus,"●  "+L(HealthHeadline(CurrentDiagnosis())));
+  SetColor(monitorStatus,B(ConnectionColor));
   var advice=DiagnosisAdvice(CurrentDiagnosis());
-  monitorAdvice.Text=L(advice);monitorAdvice.Visibility=now==null&&advice.Length>0?Visibility.Visible:Visibility.Collapsed;monitorStatus.ToolTip=advice.Length>0?L(advice):null;
-  monitorAction.Content=paused?Bi("Возобновить","Resume"):Bi("Диагностика ›","Diagnostics ›");
+  SetText(monitorAdvice,L(advice));SetVisible(monitorAdvice,now==null&&advice.Length>0);var tip=advice.Length>0?L(advice):null;if(!Equals(monitorStatus.ToolTip,tip))monitorStatus.ToolTip=tip;
+  SetLabel(monitorAction,Bi("Найти проблему ›","Find a problem ›"));
  }
  FrameworkElement DiagnosisPanel() {
   monitorStatus=T("",13,ConnectionColor,true);monitorStatus.TextWrapping=TextWrapping.Wrap;
-  monitorAction=PrimaryBtn("",()=>{if(paused)TogglePause();else Navigate(8);});monitorAction.Tag="overview-diagnostics";
+  monitorAction=PrimaryBtn("",()=>Navigate(8));monitorAction.Tag="overview-diagnostics";
   monitorAction.Padding=new Thickness(11,5,11,5);
   monitorAdvice=Desc("");monitorAdvice.Margin=M(1,2);
   var content=Stack(Between(monitorStatus,monitorAction),monitorAdvice);

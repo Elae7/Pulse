@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Linq;
@@ -50,11 +50,11 @@ internal partial class MainWindow {
   Button scan=null;
   scan=Btn("Проверить",async ()=>{
    if(busy)return;var sample=now;IPAddress address;
-   if(sample==null||!SameLan(sample.Ip,sample.Mask,target.Text.Trim())||!IPAddress.TryParse(target.Text.Trim(),out address)){
+   if(!HasFreshSample||sample==null||!SameLan(sample.Ip,sample.Mask,target.Text.Trim())||!IPAddress.TryParse(target.Text.Trim(),out address)){
     output.Text="Укажи частный IPv4 из текущей подсети.";return;
    }
    if(MessageBox.Show(w,"Это твоё устройство или у тебя есть разрешение на проверку "+address+"?","Пять TCP-портов",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-   if(now==null||now.Id!=sample.Id||now.Ip!=sample.Ip){output.Text="Сеть изменилась. Повтори проверку.";return;}
+   if(!HasFreshSample||now.Id!=sample.Id||now.Ip!=sample.Ip){output.Text="Сеть изменилась. Повтори проверку.";return;}
    busy=true;scan.IsEnabled=false;target.IsEnabled=false;output.Text="Проверяю…";
    try{
     var ports=new[]{22,80,443,445,3389};

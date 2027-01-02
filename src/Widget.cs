@@ -215,8 +215,10 @@ internal partial class MainWindow {
  }
 
  void RefreshRate(){
-  if(now==null||paused||miniFirst==null)return;
-  miniFirst.Text="↓ "+F(now.Down)+" "+Locale.Mbps;miniSecond.Text="↑ "+F(now.Up)+" "+Locale.Mbps;
+  if(miniFirst==null)return;var rate=WidgetRateSample();
+  SetText(miniFirst,paused?L("Пауза"):rate==null?L("Нет замеров"):"↓ "+F(rate.Down)+" "+Locale.Mbps);
+  SetText(miniSecond,rate==null?"—":"↑ "+F(rate.Up)+" "+Locale.Mbps);
+  miniFirst.ToolTip=miniSecond.ToolTip=rate==null?Bi("Нет свежего замера","No recent reading"):Bi("Замер трафика · ","Traffic reading · ")+rate.At.ToString("HH:mm:ss");
  }
  void RefreshMini(){
   if(miniFirst==null)return;
@@ -231,9 +233,10 @@ internal partial class MainWindow {
   miniPinButton.ToolTip=L(DockVisible?(sticky?"Сворачивать после ухода мыши":"Оставить окно раскрытым"):widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон");
   UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);
   miniFirst.FontSize=ping?17:13;
-  miniFirst.Text=paused?L("Пауза"):now==null?L("Нет сети"):ping?F(now.Ping)+" "+Locale.Ms:"↓ "+F(now.Down)+" "+Locale.Mbps;
-  miniFirst.Foreground=B(ConnectionColor);
-  miniSecond.Text=now==null?"—":!ping?"↑ "+F(now.Up)+" "+Locale.Mbps:now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet";
+  if(ping){SetText(miniFirst,paused?L("Пауза"):!HasFreshSample?Bi("Нет замеров","No readings"):!now.Probe?Bi("Нет данных","No data"):double.IsNaN(now.Ping)?Bi("Нет ответа","No reply"):F(now.Ping)+" "+Locale.Ms);
+   SetText(miniSecond,!HasFreshSample?"—":now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet");miniFirst.ToolTip=miniSecond.ToolTip=HasFreshSample?Bi("Замер · ","Reading · ")+now.At.ToString("HH:mm:ss"):Bi("Нет свежего замера","No recent reading");}
+  else RefreshRate();
+  SetColor(miniFirst,B(ConnectionColor));
   pulseKey.ToolTip=(widgetOptions.ShowPing?L("Пинг до роутера")+" · ":"")+ConnectionText+" · "+L("Переключить пинг и трафик");
   System.Windows.Automation.AutomationProperties.SetName(pulseKey,miniFirst.Text+" "+miniSecond.Text+L(". Переключить график"));
   RenderConsole();

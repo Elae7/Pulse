@@ -66,9 +66,9 @@ internal partial class MainWindow {
  void RefreshMeter(){
   if(tray==null||exiting)return;
   var s=now;
-  var warn=DateTime.Now<warningUntil;
-  var unavailable=s==null||double.IsNaN(s.Ping);
-  var label=warn?"!":paused?"Ⅱ":unavailable?"–":s.Ping>=100?"99+":s.Ping.ToString("0");
+  var warn=HasFreshSample&&DateTime.Now<warningUntil;
+  var unavailable=!HasFreshSample||s==null||!s.Probe||double.IsNaN(s.Ping);
+  var label=paused?"Ⅱ":warn?"!":unavailable?"–":s.Ping>=100?"99+":s.Ping.ToString("0");
   var tip=warn?ConnectionText+" · "+L(warningText):ConnectionText;
   tray.Update(label,warn||LiveConnection.IsProblem(CurrentDiagnosis()),"Pinglo · "+tip);
  }

@@ -41,11 +41,11 @@ internal partial class MainWindow {
    var d=devices[j];double a=j*2.39996,r=36+j%3*18;
    var dot=Btn("●",()=>SelectDevice(d),false,DeviceName(d)+" · "+d.Ip+" · "+IdentityHint(d));
    dot.Padding=new Thickness(0);dot.Margin=M();dot.Width=22;dot.Height=22;dot.FontSize=16;
-   dot.Foreground=B(IsFresh(d)?green:blue);dot.MouseLeave+=delegate{dot.Foreground=B(IsFresh(d)?green:blue);};
+   dot.Foreground=B(RecentlyReplied(d)?green:blue);dot.MouseLeave+=delegate{dot.Foreground=B(RecentlyReplied(d)?green:blue);};
    Canvas.SetLeft(dot,76+r*Math.Cos(a));Canvas.SetTop(dot,76+r*Math.Sin(a));radar.Children.Add(dot);
   }
   var left=Stack(Between(T(Bi("Радар · ","Radar · ")+devices.Length,15,fg,true),Btn(Bi("Все","All"),()=>NetworkTab(0),false,"Показывает устройства из кэша Windows.")),radar,
-   T(Bi("До 24 из кэша Windows","Up to 24 cached devices"),12,sub),T(Bi("Зелёные — новые записи","Green · new records"),12,green));
+   T(Bi("До 24 из кэша Windows","Up to 24 cached devices"),12,sub),T(Bi("Зелёные — недавний ответ","Green · recent reply"),12,green));
   left.ToolTip=Bi("Нажми точку для деталей. Положение условное. Устройство может быть офлайн.","Select a dot for details. Positions are illustrative. Devices may be offline.");
   return PanelBox(left,8);
  }

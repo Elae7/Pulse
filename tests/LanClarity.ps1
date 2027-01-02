@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 Add-Type -AssemblyName PresentationFramework
 $a=[Reflection.Assembly]::LoadFrom((Resolve-Path dist/Pinglo.exe))
@@ -43,7 +43,7 @@ foreach($lang in 'ru','en'){
    }
    if($lang -eq 'en' -and (Call 'DeviceState' @($d)) -ne 'Not checked'){throw 'Cached record misrepresented'}
    Set-Field 'watchAt' ([DateTime]::Now)
-   Set-Field 'watchDelay' $null
+   Set-Field 'watchDelay' $null;Set-Field 'watchMeasured' $true
    if($lang -eq 'en' -and (Call 'DeviceState' @($d)) -notmatch '^No reply'){throw 'No reply state misrepresented'}
    Set-Field 'watchAt' ([DateTime]::MinValue)
    $p=[Windows.Controls.StackPanel]::new()

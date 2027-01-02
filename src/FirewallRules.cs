@@ -77,11 +77,13 @@ internal partial class MainWindow {
    protectedNic=s.AdapterId;protectedName=s.Nic.Name;armedTunnel=nic.Id;owner.Close();
   }catch{MessageBox.Show(owner,"Не удалось выбрать адаптер.");}
  }
- void NetworkChangeCleanup(){NetworkChange.NetworkAddressChanged-=AddressChanged;}
+ void NetworkChangeCleanup(){NetworkChange.NetworkAddressChanged-=AddressChanged;NetworkChange.NetworkAvailabilityChanged-=AddressChanged;}
  void AddressChanged(object sender,EventArgs e){
+  SignalNetworkMeasurementChange();
   if(Dispatcher.HasShutdownStarted)return;
   Dispatcher.BeginInvoke(new Action(()=>{
    if(exiting)return;
+   HandleNetworkMeasurementChange();
    if(canary!=null){EndCanary("Адрес сети изменился");RefreshPro();}
    CheckTunnel();
   }));

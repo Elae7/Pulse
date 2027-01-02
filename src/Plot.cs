@@ -29,7 +29,8 @@ internal class Plot:FrameworkElement {
   return best;
  }
  public DateTime? HighlightedStart,HighlightedEnd;
- public bool PingMode,UseSpectrum;
+ public bool PingMode,UseSpectrum,StickyMarker;
+ public string HistoryInk;
  public string Unit;
  public Action<int> MarkerChanged;
  public System.Windows.Controls.TextBlock Readout;
@@ -39,6 +40,8 @@ internal class Plot:FrameworkElement {
  }
  public void RestoreMarker(DateTime? time){
   cursor=time.HasValue&&Times!=null?Array.IndexOf(Times,time.Value):-1;
+  if(StickyMarker&&MarkerChanged!=null)MarkerChanged(cursor<0?a.Length-1:cursor);
+  InvalidateVisual();
  }
  static Brush BrushOf(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
  public Plot(double[] a,double[] b,string one,string two,string sub,string edge){
@@ -46,33 +49,43 @@ internal class Plot:FrameworkElement {
   if(b!=null){
    Focusable=true;
    System.Windows.Automation.AutomationProperties.SetName(this,Locale.Get("График. Стрелки перемещают маркер, Escape сбрасывает."));
-   MouseLeftButtonDown+=(o,e)=>{Focus();e.Handled=true;};
-   KeyDown+=(o,e)=>{
-    if(a.Length==0)return;
-    if(e.Key==Key.Escape){cursor=-1;Keyboard.ClearFocus();}
-    else if(e.Key==Key.Left||e.Key==Key.Right)
-     cursor=Math.Max(0,Math.Min(a.Length-1,(cursor<0?a.Length-1:cursor)+(e.Key==Key.Left?-1:1)));
-    else return;
-    InvalidateVisual();e.Handled=true;
-   };
+   MouseLeftButtonDown+=(o,e)=>{Focus();if(StickyMarker)SelectAtFraction((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-54));e.Handled=true;};
+   KeyDown+=(o,e)=>{if(MoveMarker(e.Key))e.Handled=true;};
   }
-  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseEnter+=delegate{InvalidateVisual();};MouseLeave+=delegate{if(!IsKeyboardFocused){cursor=-1;InvalidateVisual();}};}
+  if(b!=null){Cursor=System.Windows.Input.Cursors.Cross;MouseEnter+=delegate{if(!StickyMarker)InvalidateVisual();};MouseLeave+=delegate{if(!StickyMarker&&!IsKeyboardFocused){cursor=-1;InvalidateVisual();}};}
   if(b!=null)MouseMove+=(o,e)=>{
-   if(a.Length==0)return;
+   if(StickyMarker||this.a.Length==0)return;
    int i=Nearest((e.GetPosition(this).X-43)/Math.Max(1,ActualWidth-54));
    if(cursor!=i){cursor=i;InvalidateVisual();}
   };
+ }
+ internal void SelectAtFraction(double fraction){
+  if(a.Length==0)return;int index=Nearest(fraction);cursor=StickyMarker&&index==a.Length-1?-1:index;
+  if(StickyMarker&&MarkerChanged!=null)MarkerChanged(index);InvalidateVisual();
+ }
+ internal bool MoveMarker(Key key){
+  if(a.Length==0)return false;
+  if(key==Key.Escape){cursor=-1;if(!StickyMarker)Keyboard.ClearFocus();}
+  else if(key==Key.Left||key==Key.Right)cursor=Math.Max(0,Math.Min(a.Length-1,(cursor<0?a.Length-1:cursor)+(key==Key.Left?-1:1)));
+  else return false;
+  if(StickyMarker){if(cursor==a.Length-1)cursor=-1;if(MarkerChanged!=null)MarkerChanged(cursor<0?a.Length-1:cursor);}
+  InvalidateVisual();return true;
  }
  static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##");}
  internal void SetSparklineValues(double[] values){a=values;InvalidateVisual();}
  internal void ReplaceSeries(double[] values,double[] secondary,DateTime[] timestamps,string color){
   var selected=SelectedTime;
+  Color next=(Color)ColorConverter.ConvertFromString(color);
+  bool same=SameSeries(a,values)&&SameSeries(b,secondary)&&SameTimes(Times,timestamps)&&((SolidColorBrush)first).Color==next;
+  if(same)return;
   a=values;b=secondary;Times=timestamps;
   cursor=selected.HasValue?Array.IndexOf(Times,selected.Value):-1;
-  Color next=(Color)ColorConverter.ConvertFromString(color);
   if(((SolidColorBrush)first).Color!=next)first=BrushOf(color);
+  if(StickyMarker&&MarkerChanged!=null)MarkerChanged(cursor<0?a.Length-1:cursor);
   InvalidateVisual();
  }
+ static bool SameSeries(double[] left,double[] right){if(ReferenceEquals(left,right))return true;if(left==null||right==null||left.Length!=right.Length)return false;for(int i=0;i<left.Length;i++)if(!left[i].Equals(right[i]))return false;return true;}
+ static bool SameTimes(DateTime[] left,DateTime[] right){if(ReferenceEquals(left,right))return true;if(left==null||right==null||left.Length!=right.Length)return false;for(int i=0;i<left.Length;i++)if(left[i]!=right[i])return false;return true;}
  void Text(DrawingContext dc,string label,double x,double y){
   dc.DrawText(new FormattedText(label,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,muted,VisualTreeHelper.GetDpi(this).PixelsPerDip),new Point(x,y));
  }
@@ -147,9 +160,11 @@ internal class Plot:FrameworkElement {
    }
   }
   if(full&&a.Length>0){
-   int i=IsMouseOver&&!IsKeyboardFocused?Nearest((Mouse.GetPosition(this).X-left)/width):cursor<0?a.Length-1:cursor;
+   int i=!StickyMarker&&IsMouseOver&&!IsKeyboardFocused?Nearest((Mouse.GetPosition(this).X-left)/width):cursor<0?a.Length-1:cursor;
    double x=left+width*Fraction(i);
-   dc.DrawLine(new Pen(first,1){DashStyle=DashStyles.Dash},new Point(x,0),new Point(x,top+h));
+   bool historical=StickyMarker&&cursor>=0&&i<a.Length-1;
+   Brush markerInk=historical&&!string.IsNullOrEmpty(HistoryInk)?BrushOf(HistoryInk):first;
+   dc.DrawLine(new Pen(markerInk,historical?1.5:1){DashStyle=StickyMarker&&!historical?DashStyles.Dot:DashStyles.Dash},new Point(x,0),new Point(x,top+h));
    if(MarkerChanged==null)dc.DrawRectangle(first,null,new Rect(x-3,0,6,6));
    if(!double.IsNaN(a[i])){
     var marker=new Point(x,top+h*(1-a[i]/max));
@@ -159,9 +174,9 @@ internal class Plot:FrameworkElement {
       BeginTime=TimeSpan.FromMilliseconds(trace?300:0),FillBehavior=FillBehavior.Stop});
      dc.DrawEllipse(halo,null,marker,8,8);
     }
-    dc.DrawEllipse(first,new Pen(Brushes.White,1),marker,3.6,3.6);
+    dc.DrawEllipse(markerInk,new Pen(Brushes.White,1),marker,historical?4.6:3.6,historical?4.6:3.6);
    }
-   if(MarkerChanged!=null)MarkerChanged(i);
+   if(MarkerChanged!=null){if(!StickyMarker)MarkerChanged(i);}
    else if(Readout!=null)Readout.Text=Times[i].ToString("HH:mm:ss")+"   "+(Unit!=null&&!PingMode?(double.IsNaN(a[i])?"—":F(a[i])+" "+Unit):PingMode?(double.IsNaN(a[i])?Locale.Get("нет ответа"):F(a[i])+" "+Locale.Ms):"↓"+F(a[i])+"  ↑"+F(b[i]));
   }
   NewReading=false;
