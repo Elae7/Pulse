@@ -1,5 +1,7 @@
 # Pinglo
 
+**Pulse** — прежнее рабочее название проекта. Сейчас приложение называется **Pinglo**; старый адрес репозитория сохранён, чтобы ссылки на скачивание и сайт продолжали работать.
+
 Pinglo показывает, когда просела связь и что проверить. Бесплатно для Windows 10 и 11.
 
 [Скачать Pinglo.exe](https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe) · [Сайт](https://elae7.github.io/Pulse/) · [English](README.en.md)
