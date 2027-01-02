@@ -14,9 +14,9 @@
 <meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
 <link rel="icon" href="mark.svg">
 <script>try{if(localStorage.getItem('pinglo-reduce')==='1')document.documentElement.classList.add('quiet');if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="product.css?v=film-4">
-<script defer src="product.js?v=film-4"></script>
-<script defer src="report.js?v=film-4"></script>
+<link rel="stylesheet" href="product.css?v=window-5">
+<script defer src="product.js?v=window-5"></script>
+<script defer src="report.js?v=window-5"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -57,17 +57,20 @@
 <p>See your router’s response time, Wi‑Fi signal and which apps are using the network.</p>
 <div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a><a class="secondary" href="#report">Explore a spike <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a></div>
 <small>Free · No installation · Windows 10/11</small>
-<figure class="stage">
+<figure class="stage" id="preview">
 <div class="stage-media" id="demoFrame"><picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
-<video id="productLoop" width="1440" height="900" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Sample readings. Ping rises from 9 to 245 ms, Wi-Fi drops to 32%. Pinglo suggests testing closer to your router." aria-describedby="demoCaption"><source src="media/pinglo-demo-en.mp4" type="video/mp4"></video></div>
-<figcaption class="stage-caption">
+<video id="productLoop" width="1228" height="784" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Sample readings. Ping rises from 9 to 245 ms, Wi-Fi drops to 32%. Pinglo suggests testing closer to your router." aria-describedby="demoCaption"><source src="media/pinglo-window-en.mp4" type="video/mp4"></video></div>
+<figcaption>
+<div class="film-note" aria-hidden="true"></div>
+<div class="stage-caption">
 <button type="button" class="loop-playback" id="loopPlayback" hidden>Play</button>
-<small id="demoCaption">Demo · Sample data</small>
+<small id="demoCaption">Demo</small>
 <input class="timeline" type="range" min="0" max="12" value="0" step="0.1" aria-label="Demo position in seconds" disabled>
 <span class="timecode" aria-hidden="true">0:00 / 0:12</span>
 <button type="button" id="expandDemo" aria-label="Full screen" title="Full screen" hidden>
 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>
 </button>
+</div>
 </figcaption>
 </figure>
 </section>

@@ -13,6 +13,14 @@
   const expand = film.querySelector('#expandDemo');
   const playback = document.querySelector('#loopPlayback');
   const en = root.lang === 'en';
+  const note = film.querySelector('.film-note');
+  // Captions follow the 12-second loop, including scrubbing and the return to frame one.
+  const scenes = [
+    [0, 'ok', 'Роутер отвечает за 9 мс', 'Your router replies in 9 ms'],
+    [2.8, 'warning', 'Пинг вырос до 245 мс', 'Ping jumps to 245 ms'],
+    [5, 'warning', 'Сигнал Wi-Fi упал до 32%', 'Wi-Fi signal drops to 32%'],
+    [7.45, 'tip', 'Повторите замер ближе к роутеру', 'Try again closer to the router']
+  ];
   const menu = document.getElementById('siteMenu');
   const trigger = menu.querySelector('summary');
   const navLinks = [...menu.querySelectorAll('.section-links a')];
@@ -116,12 +124,13 @@
   const canPlay = () => !videoFailed && wantVideo && inView && !document.hidden;
   function updatePlayback() {
     playback.hidden = videoFailed;
+    if (!frame.classList.contains('has-video')) note.textContent = en ? 'Pinglo in action' : 'Как работает Pinglo';
     progress.disabled = videoFailed || !frame.classList.contains('has-video');
     expand.hidden = progress.disabled || !(document.fullscreenEnabled || video.webkitEnterFullscreen);
     playback.toggleAttribute('data-playing', wantVideo);
-    playback.textContent = wantVideo ? (en ? 'Pause' : 'Пауза') : (en ? 'Play' : 'Смотреть');
-    playback.setAttribute('aria-label', wantVideo ? (en ? 'Pause demo' : 'Пауза демо')
-                                                : (en ? 'Play demo' : 'Смотреть демо'));
+    playback.textContent = '';
+    playback.title = wantVideo ? (en ? 'Pause demo' : 'Пауза демо') : (en ? 'Play demo' : 'Смотреть демо');
+    playback.setAttribute('aria-label', playback.title);
   }
   function syncVideo() {
     updatePlayback();
@@ -149,7 +158,19 @@
   // The video clock drives both the scrubber and its keyboard-accessible value.
   const clock = seconds => '0:' + String(Math.floor(seconds)).padStart(2, '0');
   function updateTime() {
-    if (!Number.isFinite(video.duration)) return;
+    if (!frame.classList.contains('has-video') || !Number.isFinite(video.duration)) return;
+    const time = video.currentTime >= 11.56 ? 0 : video.currentTime;
+    let scene = scenes[0];
+    for (const step of scenes) if (step[0] <= time) scene = step;
+    const message = scene[en ? 3 : 2];
+    if (note.textContent !== message) {
+      note.dataset.state = scene[1];
+      note.textContent = message;
+      if (window.pingloMotion() && note.animate) note.animate(
+        [{ opacity:0, transform:'translateY(4px)' }, { opacity:1, transform:'none' }],
+        { duration:250, easing:'ease-out' }
+      );
+    }
     progress.max = video.duration;
     progress.value = video.currentTime;
     progress.style.setProperty('--played', (100 * video.currentTime / video.duration) + '%');
@@ -175,10 +196,14 @@
   });
   video.addEventListener('playing', () => {
     if (!canPlay()) { video.pause(); return; }
+    film.classList.add('is-playing');
     frame.classList.add('has-video');
+    updateTime();
     updatePlayback();
   });
+  video.addEventListener('pause', () => film.classList.remove('is-playing'));
   video.addEventListener('error', () => {
+    film.classList.remove('is-playing');
     videoFailed = true;
     wantVideo = false;
     frame.classList.remove('has-video');
