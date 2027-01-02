@@ -9,12 +9,76 @@
   const frame = document.querySelector('#demoFrame');
   const playback = document.querySelector('#loopPlayback');
   const en = root.lang === 'en';
+  const menu = document.getElementById('siteMenu');
+  const trigger = menu.querySelector('summary');
+  const navLinks = [...menu.querySelectorAll('.section-links a')];
+  const language = menu.querySelector('.language');
+  const langBase = language.getAttribute('href');
+  const wide = matchMedia('(min-width:55rem)');
+  function setLayout() {
+    // Keep an active link available when a desktop viewport becomes narrow.
+    const focused = document.activeElement;
+    const keepOpen = menu.contains(focused) && focused !== trigger;
+    menu.classList.toggle('nav-inline', wide.matches);
+    menu.open = wide.matches || keepOpen;
+    if (wide.matches && focused === trigger) navLinks[0].focus({preventScroll:true});
+  }
+  setLayout();
+  root.classList.add('nav-ready');
+  wide.addEventListener('change', setLayout);
+  function closeMenu() { if (!wide.matches) menu.open = false; }
+  document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('focusin', e => { if (!menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || wide.matches || !menu.open) return;
+    closeMenu();
+    trigger.focus({preventScroll:true});
+  });
+  navLinks.forEach(link => link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    closeMenu();
+    // Native hash navigation runs after click handlers, so hand off focus afterwards.
+    requestAnimationFrame(() => {
+      const heading = document.querySelector(link.hash + ' h2');
+      if (!heading || location.hash !== link.hash) return;
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    });
+  }));
+  // A reading band includes the final section even when it cannot reach the top.
+  let readingObserver;
+  function observeSections() {
+    if (!('IntersectionObserver' in window)) return;
+    readingObserver?.disconnect();
+    const start = Math.max(0, Math.min(innerHeight - 1, menu.closest('header').offsetHeight + 12));
+    const end = Math.max(start + 1, Math.round(innerHeight * .42));
+    const visible = new Set();
+    readingObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visible.add(entry.target.id); else visible.delete(entry.target.id);
+      });
+      const current = navLinks.find(link => visible.has(link.hash.slice(1)));
+      navLinks.forEach(link => {
+        if (link === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      language.setAttribute('href', langBase + (current?.hash || ''));
+    }, {rootMargin:'-' + start + 'px 0px -' + Math.max(0, innerHeight - end) + 'px 0px'});
+    navLinks.forEach(link => readingObserver.observe(document.querySelector(link.hash)));
+  }
+  observeSections();
+  window.addEventListener('resize', observeSections);
+
   function save(key, value) {
     try { localStorage.setItem(key, value); } catch {}
   }
   function applyTheme(light) {
     root.dataset.theme = light ? 'light' : 'graphite';
-    theme.setAttribute('aria-pressed', String(light));
+    const next = en ? (light ? 'Theme: switch to dark' : 'Theme: switch to light')
+                    : (light ? 'Тема: включить тёмную' : 'Тема: включить светлую');
+    theme.hidden = false;
+    theme.title = next;
+    theme.setAttribute('aria-label', next);
     [...stage.children].forEach((node, i) => {
       const url = light ? dark[i].replaceAll('ping', 'light') : dark[i];
       node.setAttribute(node.tagName === 'IMG' ? 'src' : 'srcset', url);
@@ -45,9 +109,9 @@
   const canPlay = () => !videoFailed && wantVideo && inView && !document.hidden;
   function updatePlayback() {
     playback.hidden = videoFailed;
-    playback.textContent = wantVideo
-      ? (en ? 'Pause demo' : 'Пауза демо')
-      : (en ? 'Play demo' : 'Воспроизвести демо');
+    playback.textContent = wantVideo ? (en ? 'Pause' : 'Пауза') : (en ? 'Play' : 'Смотреть');
+    playback.setAttribute('aria-label', wantVideo ? (en ? 'Pause demo' : 'Пауза демо')
+                                                : (en ? 'Play demo' : 'Смотреть демо'));
   }
   function syncVideo() {
     updatePlayback();

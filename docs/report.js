@@ -5,7 +5,7 @@
   const demo = [9,11,9,8,7,8,12,8,10,9,14,9,12,16,24,55,172,245,156,194,88,48,20,12,10,9,12,8,9,7,8,9,10,7,9,8,10,9,9]
     .map((ping,i) => ({time:i===38 ? '19:42:00' : '19:41:'+(i+22), ping, wifi:i>=15 && i<=22 ? 42 : 84}));
   const from = el('fromPoint'), to = el('toPoint');
-  let readings, revision = 0;
+  let readings, focusedPeak = false, revision = 0;
   function atMoment(rows) {
     const peak = rows.filter(row => row.ping !== null).reduce((best,row) =>
       !best || row.ping > best.ping ? row : best, null);
@@ -19,6 +19,14 @@
   function refresh() {
     const first = Number(from.value), last = Number(to.value);
     const rows = readings.slice(first,last+1);
+    el('resetReport').hidden = readings === demo && (focusedPeak || first === 0 && last === readings.length - 1);
+    el('resetReport').textContent = readings === demo ? text('Сбросить период','Reset range') : text('Вернуть пример','Return to sample');
+    el('selectPeak').textContent = focusedPeak ? text('Весь период','Show full range') : text('Показать пик','Show peak');
+    el('peakHint').textContent = focusedPeak
+      ? text('Сейчас видны замеры рядом с пиком.','Showing the readings around the peak.')
+      : el('selectPeak').disabled
+        ? text('Для сравнения нужны хотя бы два замера и одно значение задержки.','To compare, provide at least two samples and one latency reading.')
+        : text('Сравните замеры до и после пика.','Compare the readings just before and after the peak.');
     const valid = rows.filter(r => r.ping !== null);
     const signals = rows.filter(r => r.wifi !== null);
     const peak = valid.reduce((v,r) => Math.max(v,r.ping),0);
@@ -64,7 +72,8 @@
   }
   function display(rows) {
     readings = rows;
-    el('selectPeak').disabled = !rows.some(row => row.ping !== null);
+    focusedPeak = false;
+    el('selectPeak').disabled = rows.length < 2 || !rows.some(row => row.ping !== null);
     el('reportError').textContent = '';
     el('source').textContent = rows === demo ? text('ПРИМЕР','DEMO') : 'PINGLO / CSV';
     from.max = to.max = rows.length-1;
@@ -91,8 +100,8 @@
       return {time:stamp.replace('T',' '),ping:number(delay),wifi};
     });
   }
-  from.oninput = () => { if (+from.value > +to.value) to.value = from.value; refresh(); };
-  to.oninput = () => { if (+to.value < +from.value) from.value = to.value; refresh(); };
+  from.oninput = () => { focusedPeak = false; if (+from.value > +to.value) to.value = from.value; refresh(); };
+  to.oninput = () => { focusedPeak = false; if (+to.value < +from.value) from.value = to.value; refresh(); };
   el('openMetrics').onclick = () => el('metricsFile').click();
   el('metricsFile').onchange = async event => {
     const file = event.target.files[0];
@@ -106,20 +115,31 @@
     } catch {
       if (revision !== request) return;
       display(demo);
-      el('reportError').textContent = text('Нужен Pinglo-metrics.csv до 4 МБ и 50 000 строк.','Choose Pinglo-metrics.csv up to 4 MB and 50,000 rows.');
+      el('reportError').textContent = text('Файл не принят, показан пример. Нужен Pinglo-metrics.csv до 4 МБ и 50 000 строк.','File not loaded; showing the sample. Choose a Pinglo-metrics.csv file up to 4 MB and 50,000 rows.');
     }
   };
   el('selectPeak').onclick = () => {
+    if (focusedPeak) {
+      focusedPeak = false;
+      from.value = 0;
+      to.value = readings.length - 1;
+      refresh();
+      return;
+    }
     let peak = -1;
     readings.forEach((row, i) => {
       if (row.ping !== null && (peak < 0 || row.ping > readings[peak].ping)) peak = i;
     });
     if (peak < 0) return;
-    from.value = Math.max(0, peak - 8);
-    to.value = Math.min(readings.length - 1, peak + 8);
+    const radius = Math.min(8, Math.floor((readings.length - 1) / 3));
+    from.value = Math.max(0, peak - radius);
+    to.value = Math.min(readings.length - 1, peak + radius);
+    focusedPeak = true;
     refresh();
   };
   el('resetReport').onclick = () => { revision++; display(demo); };
   el('printReport').onclick = () => window.print();
   display(demo);
+  el('reportControls').hidden = false;
+  el('staticReport').hidden = true;
 })();
