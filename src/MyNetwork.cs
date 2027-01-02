@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -117,7 +118,7 @@ internal partial class MainWindow {
   return text;
  }
  string DeviceState(Device device){
-  if(device.Ip==now.Ip)return Bi("Подключён","Connected");
+  if(device.Ip==now.Ip)return Bi("Этот ПК","This PC");
   var observation=DiscoveryObservation(device);
   if(device.Ip==watchIp&&device.Mac==watchMac){
    if(watchBusy)return Bi("Проверяю…","Checking…");
@@ -125,8 +126,7 @@ internal partial class MainWindow {
   }
   if(device.Ip==now.Gateway&&now.Probe)return LanCheckedText(!double.IsNaN(now.Ping),now.At);
   if(observation!=null)return LanCheckedText(observation.Replied,observation.At);
-  if(IsFresh(device)&&!labels.ContainsKey(device.Mac))return Bi("Новая запись","New record");
-  return device.Recent?Bi("Недавняя запись","Recent record"):Bi("Видели раньше","Seen before");
+  return Bi("Не проверено","Not checked");
  }
  bool olderExpanded;
  void MyNetwork(){
@@ -156,6 +156,12 @@ internal partial class MainWindow {
   if(discovery.Length>0&&networkView!=3){
    var status=T(discovery,12,sub);status.TextWrapping=TextWrapping.Wrap;status.Margin=M(1,4);
    body.Children.Add(status);
+   if(discoveryPhase=="profile-failed"){
+    var settings=QuietBtn(Bi("Настройки сети Windows ↗","Windows network settings ↗"),()=>{
+     try{Process.Start(new ProcessStartInfo("ms-settings:network-status"){UseShellExecute=true});}
+     catch{MessageBox.Show(this,Bi("Откройте Параметры → Сеть и Интернет в Windows.","Open Settings → Network & Internet in Windows."),"Pinglo");}
+    });settings.HorizontalAlignment=HorizontalAlignment.Left;settings.Tag="network-settings";settings.IsEnabled=!previewOnly;body.Children.Add(settings);
+   }
   }
   var panel=Stack();
   if(now==null){
@@ -173,31 +179,31 @@ internal partial class MainWindow {
    body.Children.Add(Columns(new[]{.41,.59},Radar(),legend));return;
   }
   if(networkView==3){RouterUsage();return;}
-  if(watchPinned&&watchIp==null)panel.Children.Add(Between(T(Bi("Ждём устройство","Waiting for device"),13,sub),Btn(Bi("Открепить","Unpin"),()=>{ClearWatch();Draw();})));
+  if(watchPinned&&watchIp==null)panel.Children.Add(Between(T(Bi("Ждём устройство","Waiting for device"),13,sub),Btn(Bi("Не следить","Stop monitoring"),()=>{ClearWatch();Draw();})));
   var selected=now.Devices.FirstOrDefault(d=>d.Ip==watchIp&&d.Mac==watchMac);
   string prompt=watchPinned?Bi("Сообщим, когда устройство снова ответит","We’ll tell you when it replies again"):
-   Bi("Записи Windows","Windows records")+" · "+now.At.ToString("HH:mm:ss")+" · "+Bi("не все устройства проверены","not all devices tested");
+   Bi("Найдено записей: ","Device records: ")+now.Devices.Count+Bi(" · Обновлено "," · Refreshed ")+now.At.ToString("HH:mm")+"\n"+Bi("Без проверки связи нельзя узнать, в сети ли устройство.","A device record does not confirm it is online.");
   if(paused)prompt=L("Замеры на паузе");
   var hint=T(prompt,12,sub);hint.TextWrapping=TextWrapping.Wrap;hint.Margin=M(0,5);panel.Children.Add(hint);
   if(profileMessage!=null)panel.Children.Add(T(profileMessage,12,amber));
   if(selected!=null){
-   var check=Btn(Bi("Проверить","Check"),()=>{CheckDevice();Draw();},true);
+   var check=PrimaryBtn(Bi("Проверить связь","Check connection"),()=>{CheckDevice();Draw();},Bi("Один запрос ответа. Нет ответа не означает, что устройство отключено.","One echo request. No reply does not mean offline."));
    check.Tag="network-check";check.IsEnabled=CanWatch(selected)&&!paused&&!watchBusy&&discoveryCancel==null&&DateTime.UtcNow>=watchNext;
-   var pin=Btn(watchPinned?Bi("Открепить","Unpin"):Bi("Следить","Monitor"),()=>{
+   var pin=QuietBtn(watchPinned?Bi("Не следить","Stop monitoring"):Bi("Следить за связью","Monitor replies"),()=>{
     watchPinned=!watchPinned;misses=0;wasResponding=watchDelay.HasValue;if(watchPinned)CheckDevice();Draw();
-   },watchPinned,Bi("До смены сети или выхода","Until the network changes or Pinglo exits"));
+   },Bi("Уведомление, когда устройство снова ответит. До смены сети или выхода.","Notify when the device replies again. Until network changes or Pinglo exits."));
    pin.Tag="network-pin";pin.IsEnabled=CanWatch(selected)&&((!paused&&discoveryCancel==null)||watchPinned);
-   var menu=Btn(Bi("Карточка","Details"),()=>DeviceInfo(selected));menu.Tag="network-details";
-   var keys=CanWatch(selected)?Line(check,pin,menu):Line(menu);
-   var identity=T(DeviceName(selected),14,purple,true);identity.ToolTip=IdentityHint(selected);
+   var menu=QuietBtn(Bi("Подробнее","Details"),()=>DeviceInfo(selected));menu.Tag="network-details";
+   var keys=CanWatch(selected)||previewOnly?Line(check,pin,menu):Line(menu);
+   var identity=T(DeviceName(selected),14,fg,true);identity.ToolTip=IdentityHint(selected);
    var reply=DeviceState(selected);
    var observation=DiscoveryObservation(selected);
    if(watchDelay.HasValue&&watchAt!=DateTime.MinValue&&(observation==null||watchAt>=observation.At))
     reply+=" · "+watchDelay.Value+" "+Locale.Ms;
-   var details=Stack(identity,T(DeviceTypeName(selected)+" · "+selected.Ip,12,sub),T(reply,12,sub));
-   var close=Btn("×",()=>{ClearWatch();Draw();},false,Bi("Скрыть","Collapse"));
-   if(!watchPinned)keys.Children.Add(close);
-   panel.Children.Add(PanelBox(Between(details,keys),6));
+   var details=Stack(identity,T(DeviceTypeName(selected)+" · "+reply,12,sub));
+   var close=QuietBtn("×",()=>{ClearWatch();Draw();},Bi("Скрыть","Collapse"));
+   System.Windows.Automation.AutomationProperties.SetName(close,Bi("Скрыть выбранное устройство","Collapse selected device"));
+   panel.Children.Add(PanelBox(Stack(watchPinned?(UIElement)details:Between(details,close),keys),6));
   }
   var older=Stack();
   int oldCount=0,displayed=0;
@@ -222,10 +228,10 @@ internal partial class MainWindow {
    row.ToolTip=d.Ip+" · "+IdentityHint(d)+(fresh?Bi(" · адрес мог измениться"," · address may have changed"):"");
    var title=T(name,13,fg,true);
    var type=DeviceTypeName(d);
-   string detail=type+(name.Contains(d.Ip)?"":" · "+d.Ip);
+   string detail=type;
    var caption=T(detail,12,sub);
    var labelsPanel=Stack(title,caption);
-   row.Content=Columns(new[]{-1.0,1,-1.0,-1},DeviceIcon(d,RecentlyReplied(d)||fresh?green:purple,17),
+   row.Content=Columns(new[]{-1.0,1,-1.0,-1},DeviceIcon(d,RecentlyReplied(d)?green:purple,17),
     labelsPanel,T(state,12,RecentlyReplied(d)?green:sub,true),T(" ›",15,sub));
    row.MouseEnter+=delegate{title.Foreground=B(purple);};
    row.MouseLeave+=delegate{title.Foreground=B(fg);};

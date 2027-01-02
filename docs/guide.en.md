@@ -1,4 +1,4 @@
-# Using Pinglo 2.27.0
+# Using Pinglo 2.27.1
 
 ## Get started
 

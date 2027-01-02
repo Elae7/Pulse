@@ -64,51 +64,58 @@ internal partial class MainWindow {
   var el=T(value,13,sub);el.TextWrapping=TextWrapping.Wrap;el.Margin=M(15,15);return el;
  }
  void Copy(string value,Button b){
-  try{Clipboard.SetText(value);b.Content="Скопировано";}catch{b.Content="Повторить";}
+  try{Clipboard.SetText(value);b.Content=L("Скопировано");}catch{b.Content=L("Повторить");}
  }
  void DeviceInfo(Device d){
   StackPanel p;var w=Popup(DeviceName(d),out p);
+  FillDeviceInfo(d,w,p);w.ShowDialog();
+ }
+ void FillDeviceInfo(Device d,Window w,StackPanel p,bool revealTechnical=false){
   var extra=Stack();
-  p.Children.Add(Pair("IP",d.Ip));p.Children.Add(Pair("MAC",d.Mac));p.Children.Add(Pair("Статус",DeviceState(d)));
-  p.Children.Add(Pair(Bi("Тип","Type"),DeviceTypeName(d)));
-  var observed=DiscoveryObservation(d);
-  if(observed!=null){
-   p.Children.Add(Pair(Bi("Проверка адреса","Address check"),observed.At.ToString("HH:mm:ss")));
-   p.Children.Add(Desc(Bi("Ответ адреса измерен Pinglo; MAC взят из записей Windows. Отсутствие ответа не означает отключение.","Pinglo measured the address response; MAC is from Windows records. No reply does not mean offline.")));
-  }
-  if(firstSeen.ContainsKey(d.Mac))extra.Children.Add(Pair("Впервые в этом сеансе",firstSeen[d.Mac].ToString("HH:mm:ss")));
-  extra.Children.Add(Btn("Проверить порты",()=>DevicePorts(d.Ip),false,"Пять TCP-портов своего устройства в текущей подсети."));
-  extra.Children.Add(Pair("Источник",d.Ip==now.Ip?"Адаптер Windows":d.Ip==now.Gateway?"Шлюз адаптера":"Кэш ARP Windows"));
+  var state=DeviceState(d);
+  var status=T(state,17,RecentlyReplied(d)?green:fg,true);status.Margin=M(8,3);
+  p.Children.Add(status);p.Children.Add(T(DeviceTypeName(d),13,sub));
+  bool tested=d.Ip==now.Gateway&&now.Probe||DiscoveryObservation(d)!=null||d.Ip==watchIp&&d.Mac==watchMac&&watchAt!=DateTime.MinValue;
+  var explanation=T(d.Ip==now.Ip?Bi("Это компьютер, на котором запущен Pinglo.","This is the computer running Pinglo."):
+   tested?Bi("Время рядом со статусом — когда проверили связь. Нет ответа не означает, что устройство отключено.","The time by the status is when its connection was checked. No reply does not mean the device is offline."):
+    Bi("Windows видела устройство в сети, но Pinglo ещё не проверял его ответ.","Windows has seen this device, but Pinglo has not checked its reply yet."),13,sub);
+  explanation.TextWrapping=TextWrapping.Wrap;explanation.Margin=M(4,8);p.Children.Add(explanation);
+  Button copyIp=null,copyMac=null;
+  copyIp=QuietBtn(Bi("Копировать IP","Copy IP"),()=>Copy(d.Ip,copyIp));
+  copyMac=QuietBtn(Bi("Копировать MAC","Copy MAC"),()=>Copy(d.Mac,copyMac));copyMac.IsEnabled=d.Mac!="—";
+  extra.Children.Add(Pair(Bi("IP-адрес","IP address"),d.Ip));extra.Children.Add(Pair(Bi("MAC-адрес","MAC address"),d.Mac));
+  extra.Children.Add(Line(copyIp,copyMac));
+  if(firstSeen.ContainsKey(d.Mac))extra.Children.Add(Pair(Bi("Первая запись в сеансе","First record this session"),firstSeen[d.Mac].ToString("HH:mm:ss")));
+  extra.Children.Add(Btn(Bi("Проверить порты","Check ports"),()=>DevicePorts(d.Ip),false,Bi("Пять TCP-портов своего устройства в текущей подсети.","Five TCP ports on your own device in the current subnet.")));
+  extra.Children.Add(Pair(Bi("Источник","Source"),d.Ip==now.Ip?Bi("Адаптер Windows","Windows adapter"):d.Ip==now.Gateway?Bi("Шлюз адаптера","Adapter gateway"):Bi("Записи ARP Windows","Windows ARP records")));
   if(d.Mac!="—"){
-   var vendor=T(IdentityHint(d),13,sub);
-   vendor.ToolTip=vendor.Text;p.Children.Add(vendor);
+   var vendor=T(IdentityHint(d),13,sub);vendor.TextWrapping=TextWrapping.Wrap;vendor.ToolTip=vendor.Text;extra.Children.Add(vendor);
    if(d.Ip!=now.Ip&&d.Ip!=now.Gateway){
     var source=now.Ip;
     var wake=Btn("Разбудить · Wake-on-LAN",()=>{
      if(now==null||now.Ip!=source||!now.Devices.Any(x=>x.Mac==d.Mac)){MessageBox.Show(w,"Запись изменилась.");return;}
      try{LanScanner.Wake(d.Mac,source);MessageBox.Show(w,"Пакет отправлен. Пробуждение зависит от настроек устройства.");}catch{MessageBox.Show(w,"Не удалось отправить пакет.");}
-    });
-    extra.Children.Add(wake);
+    });extra.Children.Add(wake);
    }
   }
-  p.Children.Add(Desc(Bi("Имя хранится на этом ПК. Очисти поле, чтобы забыть его.","Names stay on this PC. Clear the field to forget a name.")));
+  var rename=T(Bi("Имя устройства","Device name"),13,fg,true);rename.Margin=M(8,4);p.Children.Add(rename);
   var field=Field(labels.ContainsKey(d.Mac)?Label(d):"");field.MaxLength=48;field.IsEnabled=d.Mac!="—";
-  if(d.Mac!="—"&&d.Ip!=now.Ip&&d.Ip!=now.Gateway){
-   var names=new ContextMenu();
-   var presets=Btn(Bi("Выбрать имя  ▾","Choose name  ▾"),()=>names.IsOpen=true);
-   names.PlacementTarget=presets;
-   foreach(string item in new[]{Bi("Телефон","Phone"),Bi("ТВ","TV"),Bi("Принтер","Printer"),Bi("Ноутбук","Laptop"),Bi("Камера","Camera")}){
-    var name=item;var key=new MenuItem{Header=name};
-    key.Click+=delegate{field.Text=name;field.Focus();field.SelectAll();};names.Items.Add(key);
-   }
-   p.Children.Add(Between(field,presets));
-  }else p.Children.Add(field);
-  p.Children.Add(new Expander{Template=disclosure.Value,Header=Bi("Дополнительно","More"),Content=extra,Foreground=B(sub),Margin=M(9,0)});
-  Button copy=null;copy=Btn("Копировать IP",()=>Copy(d.Ip,copy));
-  var buttons=Line(copy,Btn("Сохранить",()=>{
+  field.Tag="device-name";System.Windows.Automation.AutomationProperties.SetName(field,Bi("Имя устройства","Device name"));
+  var save=PrimaryBtn(Bi("Сохранить имя","Save name"),()=>{
    if(d.Mac!="—"){if(field.Text.Trim().Length==0)labels.Remove(d.Mac);else labels[d.Mac]=field.Text.Trim();}
    Persist();w.Close();Draw();
-  },true));buttons.Margin=M(15);p.Children.Add(buttons);w.ShowDialog();
+  });save.IsEnabled=field.IsEnabled;save.Tag="device-save";p.Children.Add(Between(field,save));
+  if(d.Mac!="—"&&d.Ip!=now.Ip&&d.Ip!=now.Gateway){
+   var names=new ContextMenu();var presets=QuietBtn(Bi("Выбрать имя ▾","Choose name ▾"),()=>names.IsOpen=true);
+   names.PlacementTarget=presets;
+   foreach(string item in new[]{Bi("Телефон","Phone"),Bi("ТВ","TV"),Bi("Принтер","Printer"),Bi("Ноутбук","Laptop"),Bi("Камера","Camera")}){
+    var name=item;var key=new MenuItem{Header=name};key.Click+=delegate{field.Text=name;field.Focus();field.SelectAll();};names.Items.Add(key);
+   }p.Children.Add(presets);
+  }
+  var note=T(d.Mac!="—"?Bi("Например, «Телефон мамы». Имя хранится только здесь; пустое поле сбрасывает его.","For example, ‘Mum’s phone’. Names stay on this PC; an empty field resets the name."):
+   Bi("Имя нельзя сохранить: у Windows нет постоянного адреса устройства.","Name cannot be saved: Windows has no hardware address for this device."),12,sub);note.TextWrapping=TextWrapping.Wrap;note.Margin=M(3,8);p.Children.Add(note);
+  var disclosurePanel=new Expander{Template=disclosure.Value,Header=Bi("Технические детали","Technical details"),Content=extra,Foreground=B(sub),Margin=M(5,0),IsExpanded=revealTechnical};disclosurePanel.Tag="device-technical";p.Children.Add(disclosurePanel);
+  var close=QuietBtn(Bi("Закрыть","Close"),()=>w.Close());close.IsCancel=true;close.HorizontalAlignment=HorizontalAlignment.Right;p.Children.Add(close);
  }
  void Info(){
   if(now==null)return;var s=now;StackPanel p;var w=Popup("Подключение",out p);

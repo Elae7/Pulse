@@ -214,7 +214,7 @@ internal partial class MainWindow {
   return found!=null&&found.Replied&&(DateTime.Now-found.At).TotalSeconds>=0&&(DateTime.Now-found.At).TotalSeconds<=180;
  }
  string LanCheckedText(bool replied,DateTime at){
-  return (replied?Bi("Ответил","Replied"):Bi("Нет ответа","No reply"))+" · "+at.ToString("HH:mm");
+  return (replied?Bi("Ответил","Replied"):Bi("Нет ответа","No reply"))+" · "+at.ToString(at.Date==DateTime.Today?"HH:mm":"dd.MM HH:mm");
  }
  string DeviceTypeName(Device d){
   if(now!=null&&d.Ip==now.Ip)return Bi("Компьютер","Computer");
@@ -223,14 +223,14 @@ internal partial class MainWindow {
   if(!string.IsNullOrEmpty(named))return named;
   if(labels.ContainsKey(d.Mac)){
    switch(KindOf(d)){
-    case DeviceKind.Phone:return Bi("Телефон · имя","Phone · name");
-    case DeviceKind.TV:return Bi("ТВ · имя","TV · name");
-    case DeviceKind.Printer:return Bi("Принтер · имя","Printer · name");
-    case DeviceKind.Camera:return Bi("Камера · имя","Camera · name");
-    case DeviceKind.Computer:return Bi("Компьютер · имя","Computer · name");
+    case DeviceKind.Phone:return Bi("Телефон · по имени","Phone · by name");
+    case DeviceKind.TV:return Bi("ТВ · по имени","TV · by name");
+    case DeviceKind.Printer:return Bi("Принтер · по имени","Printer · by name");
+    case DeviceKind.Camera:return Bi("Камера · по имени","Camera · by name");
+    case DeviceKind.Computer:return Bi("Компьютер · по имени","Computer · by name");
    }
   }
-  return Bi("Тип неизвестен","Unknown type");
+  return Bi("Тип не определён","Type not identified");
  }
  void DiscoveryRedraw(bool force=false){
   if(exiting||page!=9||!IsVisible||WindowState==WindowState.Minimized)return;
@@ -296,7 +296,7 @@ internal partial class MainWindow {
   if(discoveryPhase=="changed")return Bi("Сеть изменилась. Старые проверки скрыты.","Network changed. Previous checks hidden.");
   if(discoveryPhase=="profile")return Bi("Проверяю домашнее подключение…","Checking the home connection…");
   if(discoveryPhase=="scan"&&discoveryScope!=null)return Bi("Проверяю адреса: ","Checking addresses: ")+discoveryDone+"/"+discoveryScope.Targets.Length+" · "+Bi("ответили ","replied ")+discoveryReplies;
-  if(discoveryPhase=="profile-failed")return Bi("Нужен частный сетевой профиль Windows. Поиск не запущен.","A private Windows network profile is required. No discovery started.");
+  if(discoveryPhase=="profile-failed")return Bi("Поиск не запущен: Windows не подтвердила частную сеть. Только для своей домашней сети выберите профиль «Частная» в настройках Windows, затем повторите поиск.","Discovery not started: Windows did not confirm a private network. Only on your own trusted home network, select Private in Windows settings, then try again.");
   if(discoveryPhase=="error")return Bi("Поиск не завершён. Попробуй обновить.","Discovery did not finish. Try refreshing.");
   if(discoveryPhase=="done"||discoveryPhase=="cancel"){
    string text=discoveryPhase=="done"?Bi("Проверка","Checked"):Bi("Поиск остановлен","Discovery stopped");
