@@ -130,25 +130,28 @@ internal partial class MainWindow {
  }
  bool olderExpanded;
  void MyNetwork(){
-  var refresh=Btn("↻",()=>{
+  var refresh=QuietBtn("↻",()=>{
    if(running||paused||DateTime.UtcNow<manualNext)return;
    manualNext=DateTime.UtcNow.AddSeconds(2);SampleNow();Draw();
-  },false,Bi("Обновить записи Windows","Refresh Windows records"));
+  },Bi("Обновить записи Windows","Refresh Windows records"));
   System.Windows.Automation.AutomationProperties.SetName(refresh,Bi("Обновить записи Windows","Refresh Windows records"));
   refresh.Tag="network-refresh";refresh.IsEnabled=!paused&&!running&&DateTime.UtcNow>=manualNext;
   var views=new[]{Bi("Список","List"),Bi("Карта","Map"),Bi("Радар","Radar"),Bi("Трафик","Traffic")};
-  var viewMenu=new ContextMenu();var selectView=Btn(views[networkView]+"  ▾",()=>viewMenu.IsOpen=true,false,Bi("Вид сети","Network view"));
-  selectView.Tag="network-view";viewMenu.PlacementTarget=selectView;
+  var viewMenu=new ContextMenu();var selectView=QuietBtn(views[networkView]+"  ▾",()=>viewMenu.IsOpen=true,Bi("Вид сети","Network view"));
+  selectView.Tag="network-view";System.Windows.Automation.AutomationProperties.SetName(selectView,Bi("Вид сети · ","Network view · ")+views[networkView]);viewMenu.PlacementTarget=selectView;
   for(int n=0;n<views.Length;n++){
    int slot=n;var item=new MenuItem{Header=views[n],IsCheckable=true,IsChecked=networkView==n};
    item.Click+=delegate{NetworkTab(slot);};viewMenu.Items.Add(item);
   }
-  var scan=Btn(discoveryCancel!=null?Bi("Стоп","Stop"):Bi("Найти устройства","Find devices"),()=>{
+  var scan=PrimaryBtn(discoveryCancel!=null?Bi("Стоп","Stop"):Bi("Найти устройства","Find devices"),()=>{
    if(discoveryCancel!=null){CancelDiscovery();return;}
    StartDiscovery();
-  },true,Bi("Одна проверка своей частной сети. Без ответа не означает, что устройство отключено.","One check of your own private network. No reply does not mean offline."));
+  },Bi("Одна проверка своей частной сети. Без ответа не означает, что устройство отключено.","One check of your own private network. No reply does not mean offline."));
   scan.Tag="network-scan";scan.IsEnabled=discoveryCancel!=null||!paused&&!previewOnly&&!watchBusy&&now!=null;
-  var top=Between(selectView,networkView==3?(UIElement)new Border():Line(IconBtn("search",Bi("Все записи · поиск","Search all devices"),()=>Navigate(1)),refresh,scan));top.Margin=M(1,6);body.Children.Add(top);
+  var searchBtn=QuietBtn(Bi("Поиск","Search"),()=>Navigate(1),Bi("Все записи · поиск","Search all devices"));searchBtn.Tag="network-search";
+  var pageTitle=T(Bi("Устройства","Devices"),19,fg,true);
+  var controls=networkView==3?Line(selectView):Line(searchBtn,refresh,selectView,scan);
+  var top=Between(pageTitle,controls);top.Margin=new Thickness(4,0,2,7);body.Children.Add(top);
   string discovery=DiscoveryStatus();
   if(discovery.Length>0&&networkView!=3){
    var status=T(discovery,12,sub);status.TextWrapping=TextWrapping.Wrap;status.Margin=M(1,4);
@@ -207,11 +210,11 @@ internal partial class MainWindow {
    if(!current){oldCount++;if(!olderExpanded)continue;}
    if(current&&displayed++>=100&&!IsFresh(d))continue;
    if(!current&&oldCount>100)continue;
-   var row=Btn("",()=>{
+   var row=QuietBtn("",()=>{
     if(watchBusy)return;
     if(watchPinned){DeviceInfo(d);return;}
     SelectDevice(d);
-   },false,null,true);
+   },null,true);
    var name=DeviceName(d);
    bool fresh=IsFresh(d)&&!labels.ContainsKey(d.Mac)&&d.Ip!=now.Ip&&d.Ip!=now.Gateway;
    var state=DeviceState(d);
@@ -228,12 +231,12 @@ internal partial class MainWindow {
    row.MouseLeave+=delegate{title.Foreground=B(fg);};
    if(fresh&&firstSeen[d.Mac]==now.At&&MotionEnabled)row.Loaded+=delegate{FadeIn(row);};
    row.IsEnabled=!watchBusy;
-   row.Padding=new Thickness(7,6,7,6);row.Margin=M(1,1);row.BorderThickness=new Thickness(0,0,0,1);
+   row.Padding=new Thickness(7,5,7,5);row.Margin=M(0,0);row.BorderThickness=new Thickness(0,0,0,1);row.BorderBrush=B(edge);
    System.Windows.Automation.AutomationProperties.SetName(row,name+" "+type+" "+state);
    if(current)panel.Children.Add(row);else older.Children.Add(row);
   }
   if(oldCount>0){
-   var past=Btn((olderExpanded?"−  ":"+  ")+Bi("Видели раньше","Seen before")+" · "+oldCount,()=>{olderExpanded=!olderExpanded;Draw();},olderExpanded);
+   var past=QuietBtn((olderExpanded?"−  ":"+  ")+Bi("Видели раньше","Seen before")+" · "+oldCount,()=>{olderExpanded=!olderExpanded;Draw();});
    past.Tag="network-older";past.Margin=M(6,0);panel.Children.Add(past);
    if(olderExpanded){panel.Children.Add(older);if(oldCount>100)panel.Children.Add(Btn(Bi("Все записи","All records"),()=>Navigate(1)));}
   }

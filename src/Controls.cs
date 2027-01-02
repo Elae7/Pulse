@@ -109,12 +109,13 @@ internal partial class MainWindow {
  }
  void More(){
   StackPanel p;var w=Popup("Настройки",out p);
-  w.Width=408;p.Margin=new Thickness(16);
+  w.Width=408;p.Margin=new Thickness(5);
   FillSettings(w,p,false);
   w.ShowDialog();
  }
  void FillSettings(Window w,StackPanel p,bool expanded){
-  p.Children.Clear();w.Background=B(card);
+  p.Children.Clear();w.Background=ShellBackdrop();
+  var host=w.Content as ScrollViewer;var surface=host==null?null:host.Content as Border;if(surface!=null)StyleLens(surface);
   var more=new Expander{Template=disclosure.Value,Header=Bi("Дополнительные настройки","More settings"),Foreground=B(fg),Margin=M(10,6),IsExpanded=expanded};
   Action refresh=()=>{ApplyAppearance();FillSettings(w,p,more.IsExpanded);};
   p.Children.Add(Between(T("Настройки",19,fg,true),Btn("О приложении",()=>{w.Close();About();})));

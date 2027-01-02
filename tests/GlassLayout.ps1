@@ -8,7 +8,7 @@ $private=[Reflection.BindingFlags]'NonPublic,Instance'
 $w=$t.GetConstructor($private,$null,[type[]]@([string]),$null).Invoke([object[]]@([string](Join-Path $PWD ("dist/layout-"+[Guid]::NewGuid().ToString("N")+"/options.txt"))))
 function Set-ViewValue($name,$value){$t.GetField($name,$private).SetValue($w,$value)}
 function Get-ViewValue($name){$t.GetField($name,$private).GetValue($w)}
-function Invoke-ViewAction([string]$name,[object[]]$values=@()){$t.GetMethod($name,$private).Invoke($w,$values)}
+function Invoke-ViewAction([string]$name,[object[]]$values=@()){$method=$t.GetMethod($name,$private);if($null -eq $method){$method=$t.GetMethod($name,[Reflection.BindingFlags]'NonPublic,Static')};$method.Invoke($w,$values)}
 function Measure-View($root,[double]$width,[double]$height) {
  $size=[Windows.Size]::new($width,$height)
  $root.Measure($size)
@@ -48,17 +48,41 @@ foreach($locale in "ru","en"){
   Set-ViewValue 'page' 0
   Invoke-ViewAction 'Draw'
   foreach($index in 0..3){
-   Measure-View $w.Content $width 392
+   $monitorHeight=if($width -eq 600){355}else{392};Measure-View $w.Content $width $monitorHeight
    $cards=@(Get-ViewValue 'tiles')
    if($cards.Count -ne 4 -or $cards[$index].ActualWidth -lt 120){throw 'Metric card clipped'}
    Invoke-ViewButton $cards[$index]
-   Measure-View $w.Content $width 392
+   Measure-View $w.Content $width $monitorHeight
    if((Get-ViewValue 'mode') -ne $index+1){throw 'Unexpected active metric'}
    $chart=Get-ViewValue 'currentPlot'
-   if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}
+   if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt $(if($width -eq 600){96}else{116})){throw 'Chart clipped'}
    if((Get-ViewValue 'view').ScrollableHeight -gt 0.5){throw 'Default monitor scrolls'}
   }
  }
+ # A roomy window reuses the same graph but grows the chart and hero.
+ Set-ViewValue 'page' 0
+ Invoke-ViewAction 'Draw'
+ Measure-View $w.Content 960 480
+ if((Get-ViewValue 'currentPlot').ActualHeight -lt 180 -or (Get-ViewValue 'monitorPrimary').FontSize -lt 40 -or (Get-ViewValue 'view').ScrollableHeight -gt 0.5){throw 'Roomy overview did not grow cleanly'}
+ # Overview routes to contextual diagnostics and two primary destinations.
+ Set-ViewValue 'page' 0
+ Invoke-ViewAction 'Draw'
+ Measure-View $w.Content 600 355
+ Invoke-ViewButton (Get-ViewValue 'monitorAction')
+ if((Get-ViewValue 'page') -ne 8){throw 'Overview diagnostics destination missing'}
+ $overviewNav=Invoke-ViewAction 'FindTaggedButton' @($w.Content,'nav-overview')
+ if($null -eq $overviewNav){throw 'Overview back navigation missing'}
+ Invoke-ViewButton $overviewNav
+ if((Get-ViewValue 'page') -ne 0){throw 'Overview back navigation failed'}
+ $networkNav=Invoke-ViewAction 'FindTaggedButton' @($w.Content,'nav-network')
+ if($null -eq $networkNav){throw 'Network destination missing'}
+ Invoke-ViewButton $networkNav
+ if((Get-ViewValue 'page') -ne 9){throw 'Network navigation failed'}
+ Measure-View $w.Content 600 355
+ $viewButton=Invoke-ViewAction 'FindTaggedButton' @($w.Content,'network-view')
+ $scanButton=Invoke-ViewAction 'FindTaggedButton' @($w.Content,'network-scan')
+ $searchButton=Invoke-ViewAction 'FindTaggedButton' @($w.Content,'network-search')
+ if($null -eq $viewButton -or $null -eq $scanButton -or $null -eq $searchButton -or $scanButton.ActualWidth -lt 60){throw 'Network controls missing or clipped'}
  # Same connection readings retain the entire control tree and time marker.
  Set-ViewValue 'page' 0
  Invoke-ViewAction 'Draw'

@@ -116,9 +116,9 @@ internal class Plot:FrameworkElement {
    if(series.Length==0)continue;
    var ink=(SolidColorBrush)(series==a?first:second);
    Color c=ink.Color;
-   var fill=new LinearGradientBrush(Color.FromArgb(42,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
+   var fill=new LinearGradientBrush(Color.FromArgb(59,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
    Brush stroke=UseSpectrum?(Brush)new LinearGradientBrush(Color.FromRgb(188,146,255),Color.FromRgb(57,213,234),90):ink;
-   var pen=new Pen(stroke,full?1.8:1.6);
+   var pen=new Pen(stroke,full?2.1:1.6);
    int pos=0;
    while(pos<series.Length){
     if(double.IsNaN(series[pos])){pos++;continue;}

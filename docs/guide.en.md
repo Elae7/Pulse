@@ -1,4 +1,4 @@
-# Using Pinglo 2.26.1
+# Using Pinglo 2.27.0
 
 ## Get started
 
@@ -10,7 +10,7 @@ To reduce motion, open **••• → Settings → Motion**. Pinglo also follow
 
 - **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
 - **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
-- **Smart Diagnostics.** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
+- **Diagnostics (from Overview).** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
 - **Check internet access.** Click to check DNS and HTTPS for example.org and www.microsoft.com over the system route, not necessarily through the selected adapter. A reply only establishes reachability of that test endpoint at the time. HTTPS response time is separate from router latency. Automatic readings stay local.
 - **History.** Disruptions shows recent episodes from the current session. Events shows connection changes.
 

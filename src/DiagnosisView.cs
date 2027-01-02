@@ -127,21 +127,21 @@ internal partial class MainWindow {
   monitorStatus.Text="●  "+L(HealthHeadline(CurrentDiagnosis()));
   monitorStatus.Foreground=B(ConnectionColor);
   var advice=DiagnosisAdvice(CurrentDiagnosis());
-  monitorAdvice.Text=L(advice);monitorAdvice.Visibility=advice.Length>0?Visibility.Visible:Visibility.Collapsed;
+  monitorAdvice.Text=L(advice);monitorAdvice.Visibility=now==null&&advice.Length>0?Visibility.Visible:Visibility.Collapsed;monitorStatus.ToolTip=advice.Length>0?L(advice):null;
   monitorAction.Content=paused?Bi("Возобновить","Resume"):Bi("Диагностика ›","Diagnostics ›");
  }
  FrameworkElement DiagnosisPanel() {
-  monitorStatus=T("",15,ConnectionColor,true);monitorStatus.TextWrapping=TextWrapping.Wrap;
-  monitorAction=Btn("",()=>{if(paused)TogglePause();else Navigate(8);},false);
-  monitorAction.Padding=new Thickness(9,4,9,4);
+  monitorStatus=T("",13,ConnectionColor,true);monitorStatus.TextWrapping=TextWrapping.Wrap;
+  monitorAction=PrimaryBtn("",()=>{if(paused)TogglePause();else Navigate(8);});monitorAction.Tag="overview-diagnostics";
+  monitorAction.Padding=new Thickness(11,5,11,5);
   monitorAdvice=Desc("");monitorAdvice.Margin=M(1,2);
   var content=Stack(Between(monitorStatus,monitorAction),monitorAdvice);
-  if(firstRun){
+  if(firstRun&&now==null){
    var guide=Desc(Bi("Нажми на показатель, чтобы сменить график.","Select a reading to change the chart."));
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
    content.Children.Add(Between(guide,close));
   }
-  content.Margin=M(0,4);UpdateMonitorDiagnosis();return content;
+  content.Margin=M(0,3);UpdateMonitorDiagnosis();return content;
  }
  Button externalButton;
 }

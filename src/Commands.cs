@@ -36,6 +36,7 @@ internal partial class MainWindow {
   add("tcp","Соединения программ",Connections);
   add("audit","Процессы · TCP и UDP",AuditPage);
   add("monitor","Контроль сети · Wi-Fi и джиттер",MonitorPage);
+  add("diagnostics",Bi("Диагностика","Diagnostics"),()=>Navigate(8));
   add("ping","Пинг до роутера",()=>{mode=1;Navigate(0);});
   add("traffic","Трафик компьютера",()=>{mode=0;Navigate(0);});
   add("events","Сбои и пропуски",()=>OpenLab(0));

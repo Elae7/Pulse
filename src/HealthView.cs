@@ -61,27 +61,28 @@ internal partial class MainWindow {
   var site=reading.SiteStatus==SiteEvidence.Fresh?FreshExternalCheck():null;
   string headline=reading.Title(Locale.English),observation=reading.Observation(Locale.English),uncertainty=reading.Uncertainty(Locale.English),next=reading.Rule(Locale.English);
   string siteSummary=reading.Website(Locale.English)+(site==null?"":" · "+externalAt.ToLocalTime().ToString("HH:mm"));
-  var run=Btn(paused?Bi("Возобновить","Resume"):externalRunning?Bi("Проверяю…","Checking…"):
-   Bi("Проверить интернет","Check internet"),()=>{if(paused)TogglePause();else CheckExternal();},true);
-  run.IsEnabled=paused||!externalRunning&&now!=null;run.Tag="check-internet";run.ToolTip=Bi("DNS и HTTPS: example.org и www.microsoft.com. Используется системный маршрут.","DNS and HTTPS: example.org and www.microsoft.com. Uses the system route.");run.Padding=new Thickness(13,9,13,9);externalButton=run;
-  var title=HealthText(headline,20,fg,true);
-  var source=HealthText(Bi("Замеры до роутера","Router measurements")+(reading.HasFreshReadings&&now!=null?" · "+now.At.ToString("HH:mm:ss"):""),12,sub);source.Margin=M(2,3);
+  var run=PrimaryBtn(paused?Bi("Возобновить","Resume"):externalRunning?Bi("Проверяю…","Checking…"):
+   Bi("Проверить интернет","Check internet"),()=>{if(paused)TogglePause();else CheckExternal();});
+  run.IsEnabled=paused||!externalRunning&&now!=null;run.Tag="check-internet";run.ToolTip=Bi("DNS и HTTPS: example.org и www.microsoft.com. Используется системный маршрут.","DNS and HTTPS: example.org and www.microsoft.com. Uses the system route.");run.Padding=new Thickness(13,7,13,7);externalButton=run;
+  var title=HealthText(headline,22,fg,true);
+  var source=HealthText(Bi("Замеры до роутера","Router measurements")+(reading.HasFreshReadings&&now!=null?" · "+now.At.ToString("HH:mm:ss"):""),12,sub);source.Margin=M(0,3);
   var stateDot=new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=B(reading.NeedsAttention?amber:reading.Steady?green:sub),Margin=new Thickness(0,0,7,0),VerticalAlignment=VerticalAlignment.Center};
   var headlineRow=Columns(new[]{-1.0,1.0},stateDot,title);
   var siteLine=HealthText(siteSummary,12,sub);siteLine.Margin=M(6,2);
-  var header=Stack(Between(Stack(headlineRow,source),run),siteLine);
-  var first=HealthText(Bi("Наблюдение","Observation"),12,sub,true);first.Margin=M(0,3);
+  var header=Stack(Between(Stack(source,headlineRow),run),siteLine);
+  var first=HealthText(Bi("Наблюдение","Observation"),12,sub,true);first.Margin=M(0,5);
   var noticed=HealthText(observation,14,fg);noticed.ToolTip=Bi("Оценка по текущему порогу: ","Using the current threshold: ")+threshold+" "+Locale.Ms;noticed.Margin=M(0,3);
-  var unknown=HealthText(uncertainty,12,sub);unknown.Margin=M(0,8);
-  var second=HealthText(Bi("Что попробовать","Suggested action"),12,sub,true);second.Margin=M(0,3);
-  var advice=HealthText(next,14,fg);advice.Margin=M(0,7);
-  healthDetailsToggle=Btn(healthExpanded?Bi("Скрыть детали","Hide details"):Bi("Подробности","Details"),SetHealthDetails,healthExpanded);
+  var unknown=HealthText(uncertainty,12,sub);unknown.Margin=M(0,7);
+  var second=HealthText(Bi("Что попробовать","Suggested action"),12,sub,true);second.Margin=M(0,4);
+  var advice=HealthText(next,14,fg);advice.Margin=M(0,0);
+  healthDetailsToggle=QuietBtn(healthExpanded?Bi("− Подробности","− Details"):Bi("+ Подробности","+ Details"),SetHealthDetails);
   healthDetailsToggle.Tag="health-details";healthDetailsToggle.Margin=new Thickness(0);healthDetailsToggle.Padding=new Thickness(10,6,10,6);
-  healthHelperToggle=Btn(assistantExpanded?Bi("Скрыть помощник","Hide helper"):Bi("Помощник","Helper"),SetHealthHelper,assistantExpanded);
+  healthHelperToggle=QuietBtn(assistantExpanded?Bi("− Помощник","− Helper"):Bi("+ Помощник","+ Helper"),SetHealthHelper);
   healthHelperToggle.Tag="health-helper";healthHelperToggle.Padding=new Thickness(10,6,10,6);
-  var actions=Line(healthDetailsToggle,healthHelperToggle);actions.Margin=M(1,0);
-  var divider=new Border{Height=1,Background=B(edge),Margin=M(9,10)};
-  var card=Stack(header,divider,first,noticed,unknown,second,advice,actions);
+  var actions=Line(healthDetailsToggle,healthHelperToggle);actions.Margin=M(5,0);
+  var suggestion=new Border{Child=Stack(second,advice),Padding=new Thickness(10,6,8,6),BorderThickness=new Thickness(2,0,0,0),
+   BorderBrush=B(purple),Background=UseGlass?B(light?"#3FE4EEFA":"#28394E66"):B(this.card),CornerRadius=new CornerRadius(8)};
+  var card=Stack(header,Rule(8,10),first,noticed,unknown,suggestion,actions);
   if(healthExpanded){
    string ms=" "+Locale.Ms;
    string gateway=quality.Attempts==0?"—":Bi("пик ","peak ")+F(peak)+(double.IsNaN(peak)?"":ms);

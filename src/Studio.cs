@@ -13,17 +13,16 @@ internal partial class MainWindow {
  bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
  bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){
-  bg=light?"#F2F4F7":winter?"#0F1928":"#10151D";
-  card=light?"#FFFFFF":winter?"#172437":"#181F2B";
-  edge=light?"#CCD5E0":winter?"#33475E":"#354153";
-  fg=light?"#172435":"#F1F4F8";sub=light?"#53647A":"#BAC5D3";
-  purple=light?"#075F9B":"#9CD2FF";
-  blue=light?"#6346AC":"#B4AAED";green=light?"#087352":"#82D6B0";
-  amber=light?"#974413":"#FFB485";tint=light?"#E8F2FB":"#243A51";
+  bg=light?"#EDF1F7":winter?"#0E1927":"#0C1119";
+  card=light?"#FBFCFE":winter?"#172437":"#171F2B";
+  edge=light?"#C9D3E1":winter?"#344963":"#354459";
+  fg=light?"#172536":"#F3F6FB";sub=light?"#52647B":"#B4C1D2";
+  purple=light?"#0D598C":"#AEDEFF";blue=light?"#5F4FB0":"#B9A6F4";
+  green=light?"#067352":"#8AE7C3";amber=light?"#96420F":"#FFC196";tint=light?"#E2EDF9":"#253C52";
   if(graphite){
-   bg=light?"#F3F4F5":"#141619";card=light?"#FFFFFF":"#1E2228";
-   edge=light?"#D1D6DD":"#3C444E";fg=light?"#1D2732":"#F1F4F8";sub=light?"#546170":"#B9C1CB";
-   purple=light?"#135FA6":"#9DCAFF";blue=light?"#465D94":"#BDCCF5";tint=light?"#E6EDF6":"#2A384A";
+   bg=light?"#F2F4F5":"#101215";card=light?"#FCFDFE":"#1B2026";
+   edge=light?"#D1D8DF":"#404A56";fg=light?"#1D2732":"#F1F4F8";sub=light?"#556475":"#B9C1CB";
+   purple=light?"#185C99":"#A5D3FF";blue=light?"#465D94":"#BDCCF5";tint=light?"#E6EDF6":"#2A384A";
   }
   if(SystemParameters.HighContrast){
    Func<Color,string> hex=c=>c.ToString();
@@ -91,13 +90,28 @@ internal partial class MainWindow {
  UIElement Header(){
   var logo=Mark();
   logo.ToolTip=L("Быстрые действия · Ctrl + K");logo.Cursor=Cursors.Hand;logo.MouseLeftButtonUp+=delegate{Commands();};
-  var left=Line(logo,Btn(Bi("Монитор","Monitor"),()=>Navigate(0),page==0||page==4||page==2||page==6),
-   Btn(Bi("Диагностика","Diagnostics"),()=>Navigate(8),page==8||page==5),
-   Btn(Bi("Моя сеть","My Network"),()=>Navigate(9),page==9||page==1||page==3));
-  var menu=Btn("•••",()=>{},false,L("Дополнительно"));
+  var overview=QuietBtn(Bi("Обзор","Overview"),()=>Navigate(0));overview.Tag="nav-overview";
+  var network=QuietBtn(Bi("Моя сеть","My Network"),()=>Navigate(9));network.Tag="nav-network";
+  bool onNetwork=page==9||page==1||page==3;
+  foreach(Button tab in new[]{overview,network}){
+   bool active=tab==network?onNetwork:!onNetwork;
+   tab.Margin=new Thickness(1,0,1,0);tab.Padding=new Thickness(11,5,11,5);
+   tab.Background=active?(UseGlass?Refract(true):B(tint)):Brushes.Transparent;
+   tab.Foreground=B(active?fg:sub);tab.BorderBrush=B(active?purple:edge);tab.BorderThickness=active?new Thickness(1):new Thickness(0);
+   System.Windows.Automation.AutomationProperties.SetName(tab,tab.Content+(active?" · "+L("Выбрано"):""));
+   System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(tab,true);
+  }
+  var capsule=new Border{Child=Line(overview,network),Padding=new Thickness(3),Margin=new Thickness(10,0,0,0),
+   CornerRadius=new CornerRadius(14),Background=GlassNav(),BorderThickness=new Thickness(1),BorderBrush=LensEdge()};
+  var name=T("Pinglo",15,fg,true);name.Margin=new Thickness(6,0,0,0);
+  var left=Line(logo,name,capsule);
+  if(page==8){var crumb=T(Bi("›  Диагностика","›  Diagnostics"),12,sub);crumb.Margin=new Thickness(9,0,0,0);left.Children.Add(crumb);}
+  var menu=QuietBtn("•••",()=>{},L("Дополнительно"));menu.Tag="nav-menu";
+  System.Windows.Automation.AutomationProperties.SetName(menu,L("Дополнительно"));
   menu.Click+=delegate{
    var items=new ContextMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
+   add(Bi("Диагностика","Diagnostics"),()=>Navigate(8));
    add(Bi("Трафик программ","App traffic"),()=>OpenConsole(6));
    add(Bi("Отчёты","Reports"),()=>OpenHistory(2));add("Инструменты",()=>{labTab=4;Navigate(5);});
    add("Мини-виджет",ToggleMini);add("Настройки",More);add("Быстрые действия · Ctrl + K",Commands);
@@ -110,12 +124,8 @@ internal partial class MainWindow {
    FrameKey("\uE8BB",Locale.English?"Exit Pinglo":"Закрыть Pinglo",Close,true));
   foreach(UIElement item in left.Children)System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(item,true);
   System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
-  foreach(var tab in left.Children.OfType<Button>()){
-   tab.Padding=new Thickness(10,7,10,7);tab.Margin=new Thickness(4,0,0,0);
-   tab.BorderThickness=new Thickness(0,0,0,2);
-  }
-  var row=Between(left,controls);var top=Stack(row,new Border{Height=1,Background=B(edge),Margin=M(5,0)});
-  top.Margin=M(0,5);DockPanel.SetDock(top,Dock.Top);return top;
+  var row=Between(left,controls);var top=new Border{Child=row,Padding=new Thickness(2,1,1,3)};
+  top.Margin=M(0,4);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
   paused=!paused;sampleRevision++;InvalidateExternal();
