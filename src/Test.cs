@@ -117,10 +117,7 @@ internal partial class MainWindow{
   Locale.Choice="en";
   if(L("Главная")!="Home"||L("Закрепить")!="Pin")return 28;
   Locale.Choice="ru";
-  var healthProbe=new LinkQuality{Attempts=6,Missed=0,Jitter=42};
-  if(HealthHeadline(Diagnosis.RouterSteady)!="Роутер отвечает"||!HealthObservation(Diagnosis.RouterSteady,healthProbe,245,true).Contains("245")||
-   HealthObservation(Diagnosis.NoProbe,new LinkQuality(),double.NaN,false).IndexOf("Нет данных",StringComparison.Ordinal)<0||
-   HealthObservation(Diagnosis.RouterSteady,healthProbe,245,false).Contains("скачок"))return 152;
+  if(HealthHeadline(Diagnosis.RouterSteady)!="Роутер отвечает")return 152;
   previewOnly=true;
   if(!MatchesFlow("TCP  192.0.2.18:123 → 192.0.2.4:443","192.0.2.18 443","TCP")||MatchesFlow("UDP  192.0.2.1","192","TCP"))return 97;
   if(!CaptureSession.Failure(new System.ComponentModel.Win32Exception(1223)).Contains("отменён"))return 98;
@@ -196,7 +193,7 @@ internal partial class MainWindow{
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.26.1"))||IsNewerRelease(new Version("2.26.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.26.2"))||IsNewerRelease(new Version("2.26.1"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
      DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
      DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||

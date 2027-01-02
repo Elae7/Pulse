@@ -1,9 +1,8 @@
-# Pinglo 2.26.0
+# Pinglo 2.26.1
 
-- Чище интерфейс и стабильный график.
-- Точнее замеры; два тестовых сайта по кнопке.
-- Порог задержки учитывается в истории сбоев.
+- Диагностика по свежим замерам.
+- Помощник предлагает только проверяемые действия, основанные на доступных данных.
 
-Cleaner interface, stable charts, more precise readings and two on-demand website checks.
+Fresher diagnostic evidence and more focused helper suggestions.
 
 Windows 10/11, .NET Framework 4.8. Portable, unsigned EXE.
