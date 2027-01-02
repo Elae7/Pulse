@@ -191,8 +191,8 @@
         observer.unobserve(entry.target);
       }
     });
-    for (const section of document.querySelectorAll('.reveal')) {
-      if (section.getBoundingClientRect().top < innerHeight) continue;
+    for (const section of document.querySelectorAll('.reveal, .bento article')) {
+      if (section.matches(':target') || section.getBoundingClientRect().top < innerHeight) continue;
       section.classList.add('pending');
       observer.observe(section);
     }
