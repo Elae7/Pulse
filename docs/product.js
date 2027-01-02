@@ -7,6 +7,7 @@
   const dark = [...stage.children].map(node => node.srcset || node.getAttribute('src'));
   const video = document.querySelector('#productLoop');
   const frame = document.querySelector('#demoFrame');
+  const progress = document.querySelector('.timeline i');
   const playback = document.querySelector('#loopPlayback');
   const en = root.lang === 'en';
   const menu = document.getElementById('siteMenu');
@@ -46,11 +47,12 @@
     });
   }));
   // A reading band includes the final section even when it cannot reach the top.
+  const header = menu.closest('header');
   let readingObserver;
   function observeSections() {
     if (!('IntersectionObserver' in window)) return;
     readingObserver?.disconnect();
-    const start = Math.max(0, Math.min(innerHeight - 1, menu.closest('header').offsetHeight + 12));
+    const start = Math.max(0, Math.min(innerHeight - 1, header.offsetHeight + parseFloat(getComputedStyle(header).top) + 12));
     const end = Math.max(start + 1, Math.round(innerHeight * .42));
     const visible = new Set();
     readingObserver = new IntersectionObserver(entries => {
@@ -87,8 +89,12 @@
   }
   applyTheme(root.dataset.theme === 'light');
   theme.onclick = () => {
-    applyTheme(root.dataset.theme !== 'light');
-    save('pinglo-theme', root.dataset.theme);
+    const change = () => {
+      applyTheme(root.dataset.theme !== 'light');
+      save('pinglo-theme', root.dataset.theme);
+    };
+    if (window.pingloMotion() && document.startViewTransition) document.startViewTransition(change);
+    else change();
   };
 
   const waves = document.querySelector('.waves');
@@ -109,6 +115,7 @@
   const canPlay = () => !videoFailed && wantVideo && inView && !document.hidden;
   function updatePlayback() {
     playback.hidden = videoFailed;
+    playback.toggleAttribute('data-playing', wantVideo);
     playback.textContent = wantVideo ? (en ? 'Pause' : 'Пауза') : (en ? 'Play' : 'Смотреть');
     playback.setAttribute('aria-label', wantVideo ? (en ? 'Pause demo' : 'Пауза демо')
                                                 : (en ? 'Play demo' : 'Смотреть демо'));
@@ -136,6 +143,14 @@
       frame.classList.remove('has-video');
     });
   }
+  // Follow the media clock so pauses and background tabs cost no animation loop.
+  let previousTime = 0;
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration || !window.pingloMotion()) return;
+    progress.style.transitionDuration = video.currentTime < previousTime ? '0s' : '';
+    progress.style.transform = 'scaleX(' + video.currentTime / video.duration + ')';
+    previousTime = video.currentTime;
+  });
   video.addEventListener('playing', () => {
     if (!canPlay()) { video.pause(); return; }
     frame.classList.add('has-video');
@@ -150,7 +165,7 @@
   document.addEventListener('visibilitychange', syncVideo);
   if ('IntersectionObserver' in window) {
     const videoObserver = new IntersectionObserver(entries => {
-      inView = entries[0].isIntersecting;
+      inView = entries[entries.length - 1].intersectionRatio >= .12;
       syncVideo();
     }, { threshold: .12 });
     videoObserver.observe(frame);
@@ -193,9 +208,10 @@
     const id = location.hash.slice(1);
     const section = document.getElementById(id === 'demo' ? 'report' : id);
     if (!section) return;
-    if (section.matches('details')) section.open = true;
+    const reveal = section.matches('details:not([open])');
+    if (reveal) section.open = true;
     section.closest('.pending')?.classList.remove('pending');
-    section.scrollIntoView();
+    if (reveal || id === 'demo') section.scrollIntoView();
   }
   window.addEventListener('hashchange', followLink);
   followLink();

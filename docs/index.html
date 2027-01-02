@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinglo — мониторинг сети для Windows</title>
-<meta name="description" content="Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.">
+<meta name="description" content="Pinglo показывает отклик роутера, уровень сигнала Wi‑Fi и&nbsp;программы, которые сейчас используют сеть.">
 <link rel="canonical" href="https://elae7.github.io/Pulse/">
 <link rel="alternate" hreflang="ru" href="https://elae7.github.io/Pulse/">
 <link rel="alternate" hreflang="en" href="https://elae7.github.io/Pulse/en.html">
 <meta property="og:title" content="Pinglo — мониторинг сети для Windows">
-<meta property="og:description" content="Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.">
+<meta property="og:description" content="Pinglo показывает отклик роутера, уровень сигнала Wi‑Fi и&nbsp;программы, которые сейчас используют сеть.">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-ru.png">
 <meta property="og:url" content="https://elae7.github.io/Pulse/">
 <link rel="icon" href="mark.svg">
-<script>try{if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="product.css?v=nav-report-1">
-<script defer src="product.js?v=nav-report-1"></script>
-<script defer src="report.js?v=nav-report-1"></script>
+<script>try{if(localStorage.getItem('pinglo-reduce')==='1')document.documentElement.classList.add('quiet');if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="product.css?v=signal-2">
+<script defer src="product.js?v=signal-2"></script>
+<script defer src="report.js?v=signal-2"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">К содержанию</a>
 <header class="sitebar"><div class="bar-inner">
 <a class="brand" href="#top" aria-label="Pinglo, в начало"><img width="34" height="34" src="mark.svg" alt="">Pinglo</a>
 <details class="nav-shell" id="siteMenu">
-<summary class="nav-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><span>Меню</span></summary>
+<summary class="nav-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg><span>Меню</span></summary>
 <div class="nav-panel">
 <nav class="section-links" aria-label="Разделы страницы">
-<a href="#report">Демо</a><a href="#inside">Возможности</a><a href="#faq">Вопросы</a>
+<a href="#report">Отчёт</a><a href="#inside">Возможности</a><a href="#faq">Вопросы</a>
 </nav>
 <div class="site-tools">
 <a class="github-link" href="https://github.com/Elae7/Pulse" title="Исходный код Pinglo">GitHub <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
@@ -39,20 +39,32 @@
 </div></header>
 <main id="main">
 <section class="hero">
+<div class="headline">
+<svg class="trace trace-left" viewBox="0 0 220 96" fill="none" aria-hidden="true">
+<path d="M0 64H220M124 0V96" class="guide"/>
+<path d="M0 64H40L52 58 66 64H90L102 52 110 56 124 19 139 62 151 56 160 64H220"/>
+<circle cx="124" cy="19" r="10"/><path class="packet" d="M124 14l5 5-5 5-5-5z"/>
+</svg>
 <h1>Как диспетчер задач,<br><span>только для сети.</span></h1>
-<p>Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.</p>
-<div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Скачать для Windows</a><a class="secondary" href="#report">Посмотреть пример сбоя <span aria-hidden="true">↓</span></a></div>
+<svg class="trace trace-right" viewBox="0 0 220 96" fill="none" aria-hidden="true">
+<path d="M0 64H220M92 0V96" class="guide"/>
+<path d="M0 64H46L56 60 66 64 79 48 85 52 92 30 104 61 119 52 133 64H166L173 59 182 64H220"/>
+<circle cx="92" cy="30" r="10"/><path class="packet" d="M92 25l5 5-5 5-5-5z"/>
+</svg>
+</div>
+<p>Pinglo показывает отклик роутера, уровень сигнала Wi‑Fi и&nbsp;программы, которые сейчас используют сеть.</p>
+<div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Скачать для Windows</a><a class="secondary" href="#report">Разобрать сбой <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a></div>
 <small>Бесплатно · Без установки · Windows 10/11</small>
 <figure class="stage">
 <svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="stage-media" id="demoFrame"><picture><source type="image/avif" srcset="media/ru-ping-1.avif 614w, media/ru-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/ru-ping-1.webp 614w, media/ru-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping.png" alt="Обзор Pinglo с графиком пинга до роутера, скоростью загрузки и сигналом Wi‑Fi"></picture>
 <video id="productLoop" width="800" height="450" muted playsinline loop preload="none" poster="ping.png" aria-label="Демонстрация: значок Pinglo у часов, скачок задержки на графике и открытие окна приложения." aria-describedby="demoCaption"><source src="media/pinglo-2.27-loop.webm" type="video/webm"><source src="media/pinglo-2.27-loop.mp4" type="video/mp4"></video></div>
-<figcaption class="stage-caption"><small id="demoCaption">Демо · 6 секунд, без звука</small><button type="button" class="loop-playback" id="loopPlayback" hidden>Воспроизвести демо</button></figcaption>
+<figcaption class="stage-caption"><small id="demoCaption">Демо · 6 с без звука</small><span class="timeline" aria-hidden="true"><i></i></span><button type="button" class="loop-playback" id="loopPlayback" hidden>Воспроизвести демо</button></figcaption>
 </figure>
 </section>
 <section class="proof reveal" id="report">
 <h2>График для поддержки</h2>
-<p>Зафиксируй сбой и приложи график к обращению в поддержку.</p>
+<p>Выберите момент сбоя и сохраните график в PDF.</p>
 <article class="sheet">
 <div class="between"><h3>Связь с роутером</h3><span id="source">ПРИМЕР</span></div>
 <p id="staticReport">В этом примере задержка до роутера выросла до 245 мс в 19:41:39. В тот момент сигнал Wi-Fi был 42%.</p>
@@ -64,7 +76,7 @@
 <div class="stats"><div>Пик задержки<b id="maximum"></b></div><div>Мин. сигнал Wi‑Fi<b id="minimum"></b></div><div>Замеров<b id="count"></b></div></div>
 <div class="peak-action"><button type="button" class="small" id="selectPeak" aria-describedby="peakHint">Показать пик</button><span id="peakHint">Сравните замеры до и после пика.</span></div>
 <div class="report-extras">
-<details id="rangeTools"><summary>Период и печать</summary><div class="range-tools-body">
+<details id="rangeTools"><summary>Период и PDF</summary><div class="range-tools-body">
 <div class="range"><label>От<input type="range" min="0" id="fromPoint"></label><label>До<input type="range" min="0" id="toPoint"></label></div>
 <button class="small" type="button" id="printReport">Печать / PDF</button>
 </div></details>

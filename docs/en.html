@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinglo — Network monitor for Windows</title>
-<meta name="description" content="See your router latency, Wi‑Fi signal and which apps are using your connection right now.">
+<meta name="description" content="See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.">
 <link rel="canonical" href="https://elae7.github.io/Pulse/en.html">
 <link rel="alternate" hreflang="ru" href="https://elae7.github.io/Pulse/">
 <link rel="alternate" hreflang="en" href="https://elae7.github.io/Pulse/en.html">
 <meta property="og:title" content="Pinglo — Network monitor for Windows">
-<meta property="og:description" content="See your router latency, Wi‑Fi signal and which apps are using your connection right now.">
+<meta property="og:description" content="See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-en.png">
 <meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
 <link rel="icon" href="mark.svg">
-<script>try{if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="product.css?v=nav-report-1">
-<script defer src="product.js?v=nav-report-1"></script>
-<script defer src="report.js?v=nav-report-1"></script>
+<script>try{if(localStorage.getItem('pinglo-reduce')==='1')document.documentElement.classList.add('quiet');if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="product.css?v=signal-2">
+<script defer src="product.js?v=signal-2"></script>
+<script defer src="report.js?v=signal-2"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="sitebar"><div class="bar-inner">
 <a class="brand" href="#top" aria-label="Pinglo, back to top"><img width="34" height="34" src="mark.svg" alt="">Pinglo</a>
 <details class="nav-shell" id="siteMenu">
-<summary class="nav-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><span>Menu</span></summary>
+<summary class="nav-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg><span>Menu</span></summary>
 <div class="nav-panel">
 <nav class="section-links" aria-label="Page sections">
-<a href="#report">Demo</a><a href="#inside">Features</a><a href="#faq">FAQ</a>
+<a href="#report">Report</a><a href="#inside">Features</a><a href="#faq">FAQ</a>
 </nav>
 <div class="site-tools">
 <a class="github-link" href="https://github.com/Elae7/Pulse" title="Pinglo source code">GitHub <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
@@ -39,20 +39,32 @@
 </div></header>
 <main id="main">
 <section class="hero">
+<div class="headline">
+<svg class="trace trace-left" viewBox="0 0 220 96" fill="none" aria-hidden="true">
+<path d="M0 64H220M124 0V96" class="guide"/>
+<path d="M0 64H40L52 58 66 64H90L102 52 110 56 124 19 139 62 151 56 160 64H220"/>
+<circle cx="124" cy="19" r="10"/><path class="packet" d="M124 14l5 5-5 5-5-5z"/>
+</svg>
 <h1>Like Task Manager,<br><span>for your network.</span></h1>
-<p>See your router latency, Wi‑Fi signal and which apps are using your connection right now.</p>
-<div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a><a class="secondary" href="#report">See a sample issue <span aria-hidden="true">↓</span></a></div>
+<svg class="trace trace-right" viewBox="0 0 220 96" fill="none" aria-hidden="true">
+<path d="M0 64H220M92 0V96" class="guide"/>
+<path d="M0 64H46L56 60 66 64 79 48 85 52 92 30 104 61 119 52 133 64H166L173 59 182 64H220"/>
+<circle cx="92" cy="30" r="10"/><path class="packet" d="M92 25l5 5-5 5-5-5z"/>
+</svg>
+</div>
+<p>See how fast your router responds, how strong your Wi‑Fi is and which apps are using the network.</p>
+<div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a><a class="secondary" href="#report">Explore a spike <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a></div>
 <small>Free · No installation · Windows 10/11</small>
 <figure class="stage">
 <svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="stage-media" id="demoFrame"><picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
 <video id="productLoop" width="800" height="450" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Demo: Pinglo tray icon, a latency spike on the chart, and opening the application." aria-describedby="demoCaption"><source src="media/pinglo-2.27-loop-en.webm" type="video/webm"><source src="media/pinglo-2.27-loop-en.mp4" type="video/mp4"></video></div>
-<figcaption class="stage-caption"><small id="demoCaption">Demo · 6 seconds, no audio</small><button type="button" class="loop-playback" id="loopPlayback" hidden>Play demo</button></figcaption>
+<figcaption class="stage-caption"><small id="demoCaption">Demo · 6s muted</small><span class="timeline" aria-hidden="true"><i></i></span><button type="button" class="loop-playback" id="loopPlayback" hidden>Play demo</button></figcaption>
 </figure>
 </section>
 <section class="proof reveal" id="report">
 <h2>A chart for support</h2>
-<p>Record the connection issue and attach the chart to your support request.</p>
+<p>Select the time of the issue and save the chart as a PDF.</p>
 <article class="sheet">
 <div class="between"><h3>Router connection</h3><span id="source">DEMO</span></div>
 <p id="staticReport">In this sample, router latency reached 245 ms at 19:41:39. The Wi-Fi signal was 42% at that moment.</p>
@@ -64,7 +76,7 @@
 <div class="stats"><div>Peak latency<b id="maximum"></b></div><div>Min. Wi‑Fi<b id="minimum"></b></div><div>Samples<b id="count"></b></div></div>
 <div class="peak-action"><button type="button" class="small" id="selectPeak" aria-describedby="peakHint">Show peak</button><span id="peakHint">Compare the readings just before and after the peak.</span></div>
 <div class="report-extras">
-<details id="rangeTools"><summary>Range and print</summary><div class="range-tools-body">
+<details id="rangeTools"><summary>Range and PDF</summary><div class="range-tools-body">
 <div class="range"><label>From<input type="range" min="0" id="fromPoint"></label><label>To<input type="range" min="0" id="toPoint"></label></div>
 <button class="small" type="button" id="printReport">Print / PDF</button>
 </div></details>
