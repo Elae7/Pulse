@@ -1,5 +1,7 @@
 # Pinglo
 
+**Pulse** was the project’s working name. The app is now **Pinglo**; the repository retains its original URL so existing download and website links keep working.
+
 Network monitoring and diagnostics for Windows. See how your router responds and what to check when your connection drops.
 
 [Download Pinglo.exe](https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe) · [Website](https://elae7.github.io/Pulse/en.html) · [Русский](README.md)
