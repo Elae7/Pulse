@@ -9,6 +9,9 @@
   function atMoment(rows) {
     const peak = rows.filter(row => row.ping !== null).reduce((best,row) =>
       !best || row.ping > best.ping ? row : best, null);
+    el('insight').textContent = peak && peak.ping >= 100 && peak.wifi !== null && peak.wifi < 45
+      ? text('В момент скачка Wi‑Fi был слабым. Сравните с замером ближе к роутеру.',
+             'Wi-Fi was weak at the peak. Compare with a reading closer to your router.') : '';
     return peak ? text('Пик задержки до роутера · ','Router delay peaked · ') +
       peak.time + ' · ' + peak.ping + text(' мс',' ms') :
       text('Нет замеров до роутера','No router readings');
@@ -61,6 +64,7 @@
   }
   function display(rows) {
     readings = rows;
+    el('selectPeak').disabled = !rows.some(row => row.ping !== null);
     el('reportError').textContent = '';
     el('source').textContent = rows === demo ? text('ПРИМЕР','DEMO') : 'PINGLO / CSV';
     from.max = to.max = rows.length-1;
@@ -105,16 +109,17 @@
       el('reportError').textContent = text('Нужен Pinglo-metrics.csv до 4 МБ и 50 000 строк.','Choose Pinglo-metrics.csv up to 4 MB and 50,000 rows.');
     }
   };
+  el('selectPeak').onclick = () => {
+    let peak = -1;
+    readings.forEach((row, i) => {
+      if (row.ping !== null && (peak < 0 || row.ping > readings[peak].ping)) peak = i;
+    });
+    if (peak < 0) return;
+    from.value = Math.max(0, peak - 8);
+    to.value = Math.min(readings.length - 1, peak + 8);
+    refresh();
+  };
   el('resetReport').onclick = () => { revision++; display(demo); };
   el('printReport').onclick = () => window.print();
   display(demo);
-  if (en) {
-    const buttons = document.querySelectorAll('[data-shot]');
-    const shot = el('insideShot');
-    for (const button of buttons) button.onclick = () => {
-      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
-      shot.src = button.dataset.shot + '-en.png?v=227web';
-      shot.alt = button.textContent + ' in Pinglo';
-    };
-  }
 })();

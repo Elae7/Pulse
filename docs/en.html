@@ -1,117 +1,101 @@
 <!doctype html>
-<html lang="en" data-material="glass">
+<html lang="en" data-theme="graphite">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pinglo — network diagnostics for Windows</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinglo — Network monitor for Windows</title>
+<meta name="description" content="See your router latency, Wi‑Fi signal and which apps are using your connection right now.">
 <link rel="canonical" href="https://elae7.github.io/Pulse/en.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Pinglo — Like Task Manager, but for your network.">
-<meta property="og:description" content="Find the moment Wi-Fi dipped or your router stopped responding.">
-<meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
+<link rel="alternate" hreflang="ru" href="https://elae7.github.io/Pulse/">
+<link rel="alternate" hreflang="en" href="https://elae7.github.io/Pulse/en.html">
+<meta property="og:title" content="Pinglo — Network monitor for Windows">
+<meta property="og:description" content="See your router latency, Wi‑Fi signal and which apps are using your connection right now.">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-en.png">
-<meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="See when Wi-Fi slows down. Track your connection and save a simple report. Free for Windows.">
-  <link rel="alternate" hreflang="ru" href="./">
-  <link rel="icon" href="mark.svg?v=p1">
-  <link rel="stylesheet" href="landing.css?v=227web">
-  <link rel="stylesheet" href="design.css?v=2170">
-  <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
-  <script defer src="diagnostics.js?v=2241c"></script>
-  <link rel="stylesheet" href="monolith.css?v=polish12">
-<script defer src="report.js?v=227web"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=227web"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script><link rel="stylesheet" href="refinement.css?v=227web"><script defer src="refinement.js?v=227web"></script></head>
-<body><a class="skip-link" href="#top">Skip to content</a>
-  <nav aria-label="Main menu">
-    <a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue1" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue1)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
-    <a href="./" lang="ru" hreflang="ru">RU</a>
-    <a href="#diagnostics">Demo</a>
-    <a class="pro-link" href="#report">Reports</a>
-    <div class="palette" role="group" aria-label="Appearance">
-<button type="button" data-material-toggle>Graphite</button>
-<button type="button" id="theme" data-light-toggle aria-label="Light mode">
-<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-<path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
-  </nav>
-  <main id="top" tabindex="-1">
-    <div class="hero graph-first">
-      <header><div class="word" aria-hidden="true">Pinglo<span></span></div><div class="product-kicker">LOCAL NETWORK MONITOR</div>
-
-        <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-<p>See when your connection slows down, what uses the network, and when a disruption started.</p>
-
-        <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg></span></a>
-        <small>Free · Portable · <a href="https://github.com/Elae7/Pulse">Source code ↗</a></small><small class="platform-note">Windows 10/11 · <a href="https://github.com/Elae7/Pulse/releases/latest">Release notes ↗</a></small>
-      </header>
-<figure class="product-preview" aria-label="Pinglo interface">
-    <div class="preview-label"><span><i></i> INTERFACE</span><small>2.27.0 · Sample data</small></div>
-    <div class="preview-screen"><button type="button" class="preview-zoom" data-zoom="heroShot" aria-label="Enlarge Pinglo screenshot"><img id="heroShot" src="ping-en.png?v=227web" width="614" height="392" alt="Pinglo dashboard with router latency chart" fetchpriority="high"></button></div>
-    <div class="preview-choices" role="group" aria-label="Interface previews">
-      <button type="button" data-preview="ping" aria-pressed="true"><span>01</span> Overview</button>
-      <button type="button" data-preview="health" aria-pressed="false"><span>02</span> Diagnostics</button>
-      <button type="button" data-preview="network" aria-pressed="false"><span>03</span> My Network</button>
-    </div>
-    <figcaption class="preview-description" role="status">One primary metric and chart in Overview. Diagnostics when needed.</figcaption>
+<meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
+<link rel="icon" href="mark.svg">
+<script>try{if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="product.css">
+<script defer src="product.js"></script>
+<script defer src="report.js?v=227b"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="#top"><img width="34" height="34" src="mark.svg" alt="">Pinglo</a>
+<nav aria-label="Main navigation">
+<a href="https://github.com/Elae7/Pulse">GitHub ↗</a>
+<button id="theme" aria-label="Light theme" aria-pressed="false" title="Graphite / Light">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
+<a class="small" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download</a>
+</nav></header>
+<main id="main">
+<section class="hero">
+<h1>Like Task Manager,<br><span>for your network.</span></h1>
+<p>See your router latency, Wi‑Fi signal and which apps are using your connection right now.</p>
+<a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a>
+<small>Free · No installation · Windows 10/11</small>
+<figure class="stage">
+<svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
+<picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
 </figure>
-    </div>
-          <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
-        <h2 id="diagnosis-title">Smart Diagnostics</h2>
-        <div class="diagnosis-actions" role="group" aria-label="Example readings">
-          <button type="button" data-case>Weak signal</button>
-          <button type="button" data-case>No reply</button>
-          <button type="button" data-case>Stable</button>
-        </div>
-        <div class="diagnosis-bars" aria-hidden="true"></div>
-        <code class="diagnosis-metrics"></code>
-        <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
-        <small class="diagnosis-example">Demo · Router latency</small>
-    <button class="share-case" type="button">Share demo ↗</button>
-    <output class="share-note"></output>
-      </section>
-<section id="report" aria-labelledby="reportTitle">
-  <div class="reportHead"><h2 id="reportTitle">A chart for your provider</h2>
-  <p>Select the interval on the sample chart, or open your CSV. The file stays in your browser.</p>
-  <details class="more-tools"><summary>Advanced</summary><small>In Pinglo: Ctrl + K → report → Замеры (readings).</small>
-  <button id="openMetrics">Open CSV ↗</button>
-  <input type="file" id="metricsFile" accept=".csv" hidden>
-  </details>
-  <output id="reportError" role="alert"></output></div>
-  <article class="paper">
-    <div class="receipt"><b>Pinglo</b><span id="source"></span></div>
-    <div id="period"></div>
-    <svg id="trend" viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="figures"><div>Peak to router<b id="maximum"></b></div><div>Min Wi-Fi<b id="minimum"></b></div><div>Samples<b id="count"></b></div></div>
-    <div id="coverage"></div><div class="report-annotation" role="status"><strong id="reportMoment"></strong><small>This chart records the path to your router.</small></div>
-    <div class="ranges"><label>From<input id="fromPoint" type="range" min="0"></label><label>To<input id="toPoint" type="range" min="0"></label></div>
-    <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
-  </article>
 </section>
-    <details class="advanced-play" id="gallery-more"><summary>All Pinglo screens <span>Examples</span></summary><section class="view"><h2>Inside Pinglo.</h2><p>Some additional screenshots are from earlier versions.</p><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png?v=227web" alt="Ping dashboard"></button></section></details>
-    <section id="start">
-      <h2>Get started</h2>
-    <details><summary>Is Pinglo free?</summary>Yes. All features are free. No account or installation needed.</details>
-      <details><summary>Does Pinglo need administrator rights?</summary>Daily use needs no administrator rights. Windows asks for permission for live app speeds and packet capture. Changing firewall rules requires running Pinglo as administrator.</details>
-      <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
-      <details>
-        <summary>Why might Windows show a warning?</summary>
-        Pinglo is distributed without a signing certificate. Download only from the <a href="https://github.com/Elae7/Pulse/releases/latest">official GitHub release</a> and keep Windows protection enabled.
-        <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">How SmartScreen works</a>
-      </details>
-      <details><summary>Can Pinglo find devices?</summary>My network uses Windows records. Find devices runs a bounded discovery on the current private IPv4 subnet only, after confirmation. No reply does not mean a device is offline.</details>
-      <details><summary>Does the web demo scan my network?</summary>No. All online examples are illustrative. CSV reports are processed in the browser. The desktop app checks its router locally; the two-site internet check runs only on demand.</details>
-      <details><summary>Is the helper online?</summary>Advice works locally using rules. The optional helper can contact an installed local Ollama after confirmation. Keep Ollama in local-only mode for offline use.</details>
-    </section>
-<div class="extras" role="group" aria-label="More examples and help"><a href="demo.html#demo">More demos (Russian) ↗</a><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md">User guide ↗</a><a href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Advanced tools ↗</a></div>
+<section class="proof reveal" id="report">
+<h2>Collect evidence for your ISP in two clicks</h2>
+<p>Select the spike and save the graph as a PDF. It shows router latency, not proof that your ISP caused the issue.</p>
+<article class="sheet">
+<div class="between"><strong>Router connection</strong><span id="source"></span></div>
+<p id="reportMoment" aria-live="polite"></p><p id="insight"></p>
+<svg viewBox="0 0 480 96" class="chart" aria-hidden="true"><g id="trend"></g></svg>
+<div class="between"><output id="period"></output><span id="coverage" hidden></span></div>
+<div class="range"><label>From<input type="range" min="0" id="fromPoint"></label><label>To<input type="range" min="0" id="toPoint"></label></div>
+<div class="stats"><div>Peak latency<b id="maximum"></b></div><div>Min. Wi‑Fi<b id="minimum"></b></div><div>Samples<b id="count"></b></div></div>
+<div class="between actions"><button class="small" id="selectPeak">Select peak</button><button class="small" id="printReport">Print / PDF</button>
+<button id="resetReport">Reset example</button></div>
+<details id="csv"><summary>Check your CSV report</summary>
+<p>Ctrl + K → report → Measurements · Pinglo-metrics.csv</p>
+<input hidden id="metricsFile" type="file" accept=".csv,text/csv">
+<button id="openMetrics" class="small">Choose CSV</button>
+<span id="reportError" role="alert"></span></details>
+</article></section>
+<section class="features reveal" id="inside">
+<h2>Inside Pinglo</h2>
+<div class="bento">
+<article id="diagnostics">
+<h3>Smart Diagnostics</h3>
+<p>Is it your router or the website? Check your home network, DNS and website access separately.</p>
+<div class="route" aria-hidden="true"><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H3ZM8 21H16M12 17V21"/></svg><span>Your PC</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13H22V20H2ZM5 13V4M19 13V4M6 17H7M10 17H11"/></svg><span>Router</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3H21V10H3ZM3 14H21V21H3ZM6 6.5H7M6 17.5H7"/></svg><span>DNS</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M3 12H21M12 3Q4 12 12 21Q20 12 12 3"/></svg><span>HTTPS</span></div></div>
+<small>Check overview · no hop-by-hop traceroute</small>
+</article>
+<article><h3>Who’s downloading?</h3>
+<p>See live speeds by app on your PC. Open a router capture to check other devices.</p>
+<div class="traffic"><div>Steam<i style="--level:91%"></i><b>32 Mbps</b></div><div>Edge<i style="--level:37%"></i><b>13 Mbps</b></div><div>Discord<i style="--level:12%"></i><b>4 Mbps</b></div></div>
+<small>Example · PC downloads</small></article>
+<article id="widget-demo"><h3>Right in your tray</h3>
+<p>See ping and Wi‑Fi at a glance. Set a threshold to get alerts when latency spikes.</p>
+<picture><source type="image/webp" srcset="media/en-mini-feed-1.webp 1x, media/en-mini-feed-2.webp 2x"><img width="304" height="227" loading="lazy" decoding="async" src="mini-feed-en.png" alt="Pinglo widget with change feed"></picture></article>
+<article><h3>What changed?</h3>
+<p>Review outages alongside network changes. In Diagnostics, a local Ollama model can suggest a next step.</p>
+<picture><source type="image/webp" srcset="media/en-week-1.webp 1x, media/en-week-2.webp 2x"><img width="658" height="440" loading="lazy" decoding="async" src="week-en.png" alt="Weekly measurement history"></picture></article>
+</div></section>
+<section class="faq reveal" id="faq">
+<h2>Common questions</h2>
+<div class="groups"><div><h3>Setup and security</h3><details name="faq-0"><summary>How do I start?</summary><p>Download and open Pinglo.exe. Look for its icon by the clock.</p></details>
+<details name="faq-0"><summary>Do I need .NET?</summary><p>You need Windows 10 or 11 and .NET Framework 4.8. If Pinglo opens, you’re all set.</p></details>
+<details name="faq-0" id="smartscreen"><summary>Why does Windows show a warning?</summary><p>The file is unsigned. SmartScreen may warn about an unknown publisher. Only download from <a href="https://github.com/Elae7/Pulse/releases">GitHub Releases</a>. If unsure, do not run the file.</p></details>
+<details name="faq-0"><summary>Do I need administrator access?</summary><p>Regular monitoring needs no elevation. Live per-app traffic, packet capture and firewall changes may trigger a Windows permission prompt.</p></details>
+<details name="faq-0"><summary>Is anything paid?</summary><p>All features are free. No account or subscription required.</p></details></div>
+<div><h3>How it works</h3><details name="faq-1"><summary>What does ping measure?</summary><p>Ping measures the response from your router. A game server is farther away. Website and DNS checks run separately on request.</p></details>
+<details name="faq-1"><summary>Where does my data go?</summary><p>History stays on your PC for up to 30 days. Internet checks contact example.org and www.microsoft.com. Update checks use GitHub. This page reads your CSV in the browser.</p></details>
+<details name="faq-1"><summary>Can I see every Wi‑Fi device?</summary><p>Pinglo uses the Windows cache, which can include offline devices. Local discovery requires confirmation. Traffic by device requires a router PCAP file.</p></details>
+<details name="faq-1"><summary>Which changes does Pinglo track?</summary><p>DNS, gateway and VPN changes. These can also happen when you connect to a work network.</p></details>
+<details name="faq-1"><summary>Can I connect Ollama?</summary><p>Yes. Open Helper in Diagnostics and choose the AI option. You need a local Ollama model with cloud features turned off. Pinglo asks before each request.</p></details></div></div>
+</section>
 </main>
-  <footer>
-    <a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue2" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue2)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
-    <span>By Elae7</span>
-    <div class="appearance" role="group" aria-label="Appearance">
-      <button type="button" data-motion-toggle>Reduce motion</button>
-    </div>
-    <a href="https://github.com/Elae7/Pulse/blob/main/README.en.md">GitHub</a>
-    <a href="https://github.com/Elae7/Pulse/releases/latest">Latest release</a>
-  </footer>
-<dialog class="shot-dialog" aria-label="Screenshot viewer"><button aria-label="Close">×</button><img alt="" hidden></dialog><output id="feedback" role="status" aria-live="polite"></output>
-</body>
-</html>
+<footer>
+<div><h3>Product</h3><a href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases">Release history</a></div>
+<div><h3>Features</h3><a href="#report">Analyse a spike</a><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md#understand-your-connection">Map and history</a><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md#make-it-yours">Alert threshold</a></div>
+<div><h3>Settings and docs</h3><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md">User guide</a>
+<a href="index.html" lang="ru">Русский</a>
+<label><input type="checkbox" role="switch" id="motion">Reduce motion</label></div>
+</footer>
+</body></html>

@@ -1,144 +1,101 @@
 <!doctype html>
-<html lang="ru" data-material="glass"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pinglo — мониторинг и диагностика сети для Windows</title>
+<html lang="ru" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinglo — мониторинг сети для Windows</title>
+<meta name="description" content="Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.">
 <link rel="canonical" href="https://elae7.github.io/Pulse/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Pinglo — Как диспетчер задач, только для сети.">
-<meta property="og:description" content="Узнай, когда просел Wi-Fi или перестал отвечать роутер.">
-<meta property="og:url" content="https://elae7.github.io/Pulse/">
+<link rel="alternate" hreflang="ru" href="https://elae7.github.io/Pulse/">
+<link rel="alternate" hreflang="en" href="https://elae7.github.io/Pulse/en.html">
+<meta property="og:title" content="Pinglo — мониторинг сети для Windows">
+<meta property="og:description" content="Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.">
 <meta property="og:image" content="https://elae7.github.io/Pulse/signal-ru.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Показывает, когда тормозит Wi-Fi. Следит за связью и сохраняет понятный отчёт. Бесплатно для Windows.">
-<link rel="icon" href="mark.svg?v=p1"><link rel="stylesheet" href="landing.css?v=227web">
-<script>
-if(['#demo','#widget-demo','#inside','#support','#history'].includes(location.hash))location.replace('demo.html'+(location.hash==='#history'?'#inside':location.hash))
-try{document.documentElement.dataset.theme=localStorage.getItem('pinglo-console-theme')||'dark'}catch{}
-</script>
-<script defer src="landing.js?v=227web"></script><script defer src="pro.js?v=2130"></script><link rel="alternate" hreflang="en" href="en.html">
-<link rel="stylesheet" href="design.css?v=2170"><script defer src="diagnostics.js?v=2241c"></script><link rel="stylesheet" href="monolith.css?v=polish12"><script defer src="report.js?v=227web"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=227web"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script><link rel="stylesheet" href="refinement.css?v=227web"><script defer src="refinement.js?v=227web"></script></head>
-<body><a class="skip-link" href="#top">К содержанию</a>
-<nav aria-label="Главное меню"><a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue1" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue1)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a><a href="en.html" lang="en" hreflang="en">EN</a><a href="#diagnostics">Демо</a><a class="pro-link" href="#report">Отчёты</a><div class="palette" role="group" aria-label="Оформление">
-<button type="button" data-material-toggle>Graphite</button>
-<button type="button" id="theme" data-light-toggle aria-label="Светлая тема">
-<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-<path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div></nav>
-<main id="top" tabindex="-1">
-<div class="hero graph-first">
-<header><div class="word" aria-hidden="true">Pinglo<span></span></div><div class="product-kicker">ЛОКАЛЬНЫЙ МОНИТОР СЕТИ</div>
-<h1>Как диспетчер задач,<br><em>только для сети.</em></h1>
-<p>Посмотри, когда тормозит связь, что использует сеть и когда начался сбой.</p>
-
-<a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать для Windows <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg></span></a>
-<small>Бесплатно · Без установки · <a href="https://github.com/Elae7/Pulse">Исходный код ↗</a></small><small class="platform-note">Windows 10/11 · <a href="https://github.com/Elae7/Pulse/releases/latest">Последний релиз ↗</a></small>
-</header>
-<figure class="product-preview" aria-label="Интерфейс Pinglo">
-    <div class="preview-label"><span><i></i> ИНТЕРФЕЙС</span><small>2.27.0 · Демоданные</small></div>
-    <div class="preview-screen"><button type="button" class="preview-zoom" data-zoom="heroShot" aria-label="Увеличить снимок Pinglo"><img id="heroShot" src="ping.png?v=227web" width="614" height="392" alt="Главное окно Pinglo с графиком пинга" fetchpriority="high"></button></div>
-    <div class="preview-choices" role="group" aria-label="Снимки интерфейса">
-      <button type="button" data-preview="ping" aria-pressed="true"><span>01</span> Обзор</button>
-      <button type="button" data-preview="health" aria-pressed="false"><span>02</span> Диагностика</button>
-      <button type="button" data-preview="network" aria-pressed="false"><span>03</span> Моя сеть</button>
-    </div>
-    <figcaption class="preview-description" role="status">Главный показатель и график в «Обзоре». Диагностика — по ситуации.</figcaption>
-</figure></div>
-<section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
-  <h2 id="diagnosis-title">Что со связью?</h2>
-  <div class="diagnosis-actions" role="group" aria-label="Примеры замеров">
-    <button type="button" data-case>Слабый Wi-Fi</button>
-    <button type="button" data-case>Нет ответов</button>
-    <button type="button" data-case>Всё хорошо</button>
-  </div>
-  <div class="diagnosis-bars" aria-hidden="true"></div>
-  <code class="diagnosis-metrics"></code>
-  <div class="diagnosis-result" role="status"><strong></strong><p></p></div>
-  <small class="diagnosis-example">Демо · Замеры до роутера</small>
-    <button class="share-case" type="button">Поделиться ↗</button>
-    <output class="share-note"></output>
+<meta property="og:url" content="https://elae7.github.io/Pulse/">
+<link rel="icon" href="mark.svg">
+<script>try{if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="product.css">
+<script defer src="product.js"></script>
+<script defer src="report.js?v=227b"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">К содержанию</a>
+<header><a class="brand" href="#top"><img width="34" height="34" src="mark.svg" alt="">Pinglo</a>
+<nav aria-label="Главное меню">
+<a href="https://github.com/Elae7/Pulse">GitHub ↗</a>
+<button id="theme" aria-label="Светлая тема" aria-pressed="false" title="Graphite / Light">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
+<a class="small" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать</a>
+</nav></header>
+<main id="main">
+<section class="hero">
+<h1>Как диспетчер задач,<br><span>только для сети.</span></h1>
+<p>Pinglo показывает задержку до роутера, сигнал Wi‑Fi и приложения, которые сейчас занимают сеть.</p>
+<a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Скачать для Windows</a>
+<small>Бесплатно · Без установки · Windows 10/11</small>
+<figure class="stage">
+<svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
+<picture><source type="image/avif" srcset="media/ru-ping-1.avif 614w, media/ru-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/ru-ping-1.webp 614w, media/ru-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping.png" alt="Обзор Pinglo с графиком пинга до роутера, скоростью загрузки и сигналом Wi‑Fi"></picture>
+</figure>
 </section>
-<section id="report" aria-labelledby="reportTitle">
-  <div class="reportHead"><h2 id="reportTitle">График для провайдера</h2>
-  <p>Выбери интервал на демонстрационном графике. Можно открыть свой CSV: файл останется в браузере.</p>
-  <details class="more-tools"><summary>Для продвинутых</summary><small>В Pinglo: Ctrl + K → report → Замеры.</small>
-  <button id="openMetrics">Открыть CSV ↗</button>
-  <input type="file" id="metricsFile" accept=".csv" hidden>
-  </details>
-  <output id="reportError" role="alert"></output></div>
-  <article class="paper">
-    <div class="receipt"><b>Pinglo</b><span id="source"></span></div>
-    <div id="period"></div>
-    <svg id="trend" viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="figures"><div>Пик до роутера<b id="maximum"></b></div><div>Мин. Wi-Fi<b id="minimum"></b></div><div>Замеры<b id="count"></b></div></div>
-    <div id="coverage"></div><div class="report-annotation" role="status"><strong id="reportMoment"></strong><small>Этот график показывает связь с роутером.</small></div>
-    <div class="ranges"><label>От<input id="fromPoint" type="range" min="0"></label><label>До<input id="toPoint" type="range" min="0"></label></div>
-    <div class="printActions"><button id="resetReport">К примеру</button><button id="printReport">Печать / PDF ↗</button></div>
-  </article>
+<section class="proof reveal" id="report">
+<h2>Соберите доказательства для провайдера за 2 клика</h2>
+<p>Выделите скачок и сохраните график в PDF. Он показывает задержку до роутера, но не доказывает вину провайдера.</p>
+<article class="sheet">
+<div class="between"><strong>Связь с роутером</strong><span id="source"></span></div>
+<p id="reportMoment" aria-live="polite"></p><p id="insight"></p>
+<svg viewBox="0 0 480 96" class="chart" aria-hidden="true"><g id="trend"></g></svg>
+<div class="between"><output id="period"></output><span id="coverage" hidden></span></div>
+<div class="range"><label>От<input type="range" min="0" id="fromPoint"></label><label>До<input type="range" min="0" id="toPoint"></label></div>
+<div class="stats"><div>Пик задержки<b id="maximum"></b></div><div>Мин. сигнал Wi‑Fi<b id="minimum"></b></div><div>Замеров<b id="count"></b></div></div>
+<div class="between actions"><button class="small" id="selectPeak">Выделить скачок</button><button class="small" id="printReport">Печать / PDF</button>
+<button id="resetReport">Вернуть пример</button></div>
+<details id="csv"><summary>Проверить свой CSV-отчёт</summary>
+<p>Ctrl + K → report → Замеры · Pinglo-metrics.csv</p>
+<input hidden id="metricsFile" type="file" accept=".csv,text/csv">
+<button id="openMetrics" class="small">Выбрать CSV</button>
+<span id="reportError" role="alert"></span></details>
+</article></section>
+<section class="features reveal" id="inside">
+<h2>Загляните в Pinglo</h2>
+<div class="bento">
+<article id="diagnostics">
+<h3>Smart Diagnostics</h3>
+<p>Роутер отвечает? А сайт? Pinglo проверяет домашнюю сеть, DNS и доступ к сайту отдельно.</p>
+<div class="route" aria-hidden="true"><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H3ZM8 21H16M12 17V21"/></svg><span>Ваш ПК</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13H22V20H2ZM5 13V4M19 13V4M6 17H7M10 17H11"/></svg><span>Роутер</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3H21V10H3ZM3 14H21V21H3ZM6 6.5H7M6 17.5H7"/></svg><span>DNS</span></div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M3 12H21M12 3Q4 12 12 21Q20 12 12 3"/></svg><span>HTTPS</span></div></div>
+<small>Схема проверок · без трассировки маршрута</small>
+</article>
+<article><h3>Кто качает</h3>
+<p>Смотрите скорость по программам на ПК. Для других устройств откройте запись с роутера.</p>
+<div class="traffic"><div>Steam<i style="--level:91%"></i><b>32 Мбит/с</b></div><div>Edge<i style="--level:37%"></i><b>13 Мбит/с</b></div><div>Discord<i style="--level:12%"></i><b>4 Мбит/с</b></div></div>
+<small>Пример · загрузка на ПК</small></article>
+<article id="widget-demo"><h3>Связь у часов</h3>
+<p>Один взгляд на пинг и Wi‑Fi. Задайте порог, и виджет сообщит о скачке.</p>
+<picture><source type="image/webp" srcset="media/ru-mini-feed-1.webp 1x, media/ru-mini-feed-2.webp 2x"><img width="304" height="227" loading="lazy" decoding="async" src="mini-feed.png" alt="Виджет Pinglo с лентой изменений"></picture></article>
+<article><h3>Что изменилось?</h3>
+<p>Откройте сбой на графике и сверьтесь с лентой изменений. В диагностике локальная модель Ollama может подсказать следующий шаг.</p>
+<picture><source type="image/webp" srcset="media/ru-week-1.webp 1x, media/ru-week-2.webp 2x"><img width="658" height="440" loading="lazy" decoding="async" src="week.png" alt="История измерений за неделю"></picture></article>
+</div></section>
+<section class="faq reveal" id="faq">
+<h2>Частые вопросы</h2>
+<div class="groups"><div><h3>Установка и безопасность</h3><details name="faq-0"><summary>Как запустить Pinglo?</summary><p>Скачайте Pinglo.exe и откройте его. Значок появится рядом с часами.</p></details>
+<details name="faq-0"><summary>Нужен ли .NET?</summary><p>Нужны Windows 10 или 11 и .NET Framework 4.8. Если Pinglo запускается, ничего устанавливать не нужно.</p></details>
+<details name="faq-0" id="smartscreen"><summary>Почему Windows показывает предупреждение?</summary><p>У файла нет цифровой подписи. SmartScreen может предупредить о неизвестном издателе. Скачивайте программу только из <a href="https://github.com/Elae7/Pulse/releases">GitHub Releases</a>. Если сомневаетесь, не запускайте файл.</p></details>
+<details name="faq-0"><summary>Нужны права администратора?</summary><p>Для мониторинга — нет. Windows запросит разрешение для живого трафика по программам, захвата пакетов и изменения правил брандмауэра.</p></details>
+<details name="faq-0"><summary>Платные функции есть?</summary><p>Все функции бесплатны. Аккаунт и подписка не нужны.</p></details></div>
+<div><h3>Как это работает</h3><details name="faq-1"><summary>Что измеряет пинг?</summary><p>Время ответа вашего роутера. До игрового сервера путь длиннее. Доступ к сайту и DNS проверяются отдельно по кнопке.</p></details>
+<details name="faq-1"><summary>Куда уходят мои данные?</summary><p>История хранится на ПК до 30 дней. Проверка интернета обращается к example.org и www.microsoft.com, проверка версии — к GitHub. CSV на этой странице обрабатывается в браузере.</p></details>
+<details name="faq-1"><summary>Видны все устройства Wi‑Fi?</summary><p>Pinglo берёт список из памяти Windows. Запись может остаться после отключения. Поиск в домашней сети запускается с вашего согласия. Для трафика других устройств нужна запись PCAP с роутера.</p></details>
+<details name="faq-1"><summary>Какие изменения заметит Pinglo?</summary><p>Смену DNS, шлюза и появление VPN. Такое бывает и при обычном подключении к рабочей сети.</p></details>
+<details name="faq-1"><summary>Можно подключить Ollama?</summary><p>Да. В «Диагностике» откройте «Помощник» → «Выбрать шаг с ИИ». Нужна установленная локальная модель с отключёнными облачными функциями. Каждый запрос требует подтверждения.</p></details></div></div>
 </section>
-
-<section id="mini">
-<div><div class="version">ВИДЖЕТ</div><h2>Один значок.<br>Пять режимов.</h2>
-<p>Нажми на значок у часов.</p>
-<p id="miniNote" role="status"></p><small>Демо</small></div>
-<div class="sample"><div class="desktopTime" aria-hidden="true">19:41</div><div class="dockDemo"><button id="dockBtn" aria-label="Раскрыть виджет" aria-expanded="false" aria-controls="dockPanel"><img src="meter.png?v=2130" width="25" height="25" alt="Пинг 9 мс"></button><div class="device" id="dockPanel" inert>
-<img id="miniShot" width="304" height="227" alt="Виджет Pinglo" src="mini-feed.png?v=2242">
-<button id="samplePin" aria-label="Закрепить виджет" aria-pressed="false"></button>
-<button id="sampleMore" aria-label="Настроить видимость" aria-expanded="false" aria-controls="sampleSettings"></button>
-<button id="sampleClose" aria-label="Закрыть виджет"></button>
-<div id="sampleSettings" hidden><label for="sampleOpacity">Видимость <output id="alphaValue">100 %</output></label><input id="sampleOpacity" type="range" min="35" max="100" step="5" value="100"><button id="sampleDone">Готово</button></div>
-<button id="metric" aria-label="Переключить график на трафик"></button>
-<div class="miniTabs"><button aria-label="Лента"></button><button aria-label="Трафик"></button><button aria-label="Связь"></button><button aria-label="Стекло"></button><button aria-label="Сеть"></button></div>
-</div></div></div></section>
-<details class="advanced-play" id="gallery-more"><summary>Все экраны Pinglo <span>Примеры</span></summary><section id="inside-app"><div class="version">ГЛАВНОЕ ОКНО</div><h2>Загляни в Pinglo</h2><p>Некоторые дополнительные снимки сделаны в предыдущих версиях.</p><p id="galleryHint" role="status">Нажми на показатель.</p>
-<div class="shots"><div id="gallery"><button data-img="ping">До роутера</button><button data-img="flow">Кто качает</button><button data-img="network">Моя сеть</button><details class="more-tools"><summary>Ещё</summary><button data-img="health">Диагностика</button><button data-img="week">История</button><button data-img="pro">Инструменты</button><button data-img="capture">Замер</button><button data-img="feed">Лента</button><button data-img="privacy">Изменения</button><button data-img="mini-lan">Виджет</button></details></div>
-<div class="shotWrap"><button id="zoom" aria-label="Увеличить снимок"><img id="shot" src="ping.png?v=227web" loading="lazy" alt="Окно Pinglo"></button>
-<div id="chartChoice" role="group" aria-label="Показатель графика">
-<button data-plot="ping" aria-label="Пинг" aria-pressed="true"></button>
-<button data-plot="receive" aria-label="Загрузка"></button>
-<button data-plot="send" aria-label="Отдача"></button>
-<button data-plot="wifi" aria-label="Сигнал Wi-Fi"></button>
-</div></div></div>
-</section></details>
-<details class="advanced-play" id="extra-demo"><summary>Ещё интерактивные примеры <span>6 режимов</span></summary>
-<section id="console" aria-label="Интерактивное демо">
-<div class="cap"><span>ДЕМО</span></div>
-<div class="tabs" role="group" aria-label="Примеры использования">
-<button data-mode="5"><span>Пинг</span></button>
-<button data-mode="1"><span>Трафик</span></button>
-<button data-mode="4"><span>Устройства</span></button>
-</div>
-<div id="screen"></div>
-<div class="status"><i></i><span id="hint" role="status">Демоданные</span></div>
-<details class="demo-more"><summary>Ещё</summary><div class="advanced" role="group" aria-label="Другие режимы"><button data-mode="0">Лента</button><button data-mode="2">DNS / VPN</button><button data-mode="3">Стекло</button></div></details>
-</section>
-</details>
-<details class="advanced-play" id="tool-demo"><summary>Расширенные инструменты <span>Демо</span></summary><section id="pro" aria-label="Демо диагностики сети">
-<h2>Инструменты сети</h2>
-<div class="proLayout"><div class="proTabs" role="group" aria-label="Задачи">
-<button data-group="0">Проверить</button><button data-group="1">Трафик</button><button data-group="2">Защита</button>
-<label class="proSelectLabel" for="proSelect">Инструмент</label><select id="proSelect" aria-label="Инструмент"></select>
-</div><div class="proWindow"><div class="cap"><strong>Инструменты Pinglo</strong><span>ДЕМОДАННЫЕ</span></div><div id="proScreen"></div><div id="proHint" class="status" role="status"></div></div></div>
-<a class="proGuide" href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Расширенные функции ↗</a>
-</section></details>
-<section id="faq"><h2>Запуск и вопросы</h2>
-    <details><summary>Сколько стоит?</summary>Все функции Pinglo бесплатны. Установка и аккаунт не нужны.</details>
-<details><summary>Когда Windows попросит разрешение?</summary>Для обычной работы права администратора не нужны. Windows попросит разрешение для скорости по программам и захвата трафика. Чтобы менять правила брандмауэра, запусти Pinglo от администратора.</details>
-<details><summary>Как запустить Pinglo?</summary>Скачай и открой Pinglo.exe. Нужны Windows 10/11 и .NET Framework 4.8. При обновлении закрой старую версию через значок у часов. Если значок скрыт, загляни в меню ↑.</details>
-<details id="smartscreen"><summary>Почему Windows показывает предупреждение?</summary>Pinglo распространяется без цифровой подписи. Скачивай только с <a href="https://github.com/Elae7/Pulse/releases/latest">официального релиза GitHub</a> и не отключай защиту Windows.</details>
-<details><summary>Почему игра лагает, а пинг низкий?</summary>Pinglo измеряет путь до роутера. Задержка может быть дальше, например на пути к серверу игры.</details>
-<details><summary>Виден ли трафик в реальном времени?</summary><p>Да. В «Трафике» нажми «Скорость сейчас». Windows запросит разрешение. Главная программа выделена звездой. Сбор идёт, пока открыт трафик.</p></details>
-<details><summary>Видны ли все устройства в сети?</summary><p>«Моя сеть» показывает записи Windows. «Найти устройства» с подтверждением проверяет только текущую частную IPv4-подсеть. Нет ответа не означает, что устройство отключено.</p></details>
-<details><summary>Какие изменения заметит Pinglo?</summary><p>Смену DNS, шлюза или появление VPN-адаптера. Это может произойти при обычной смене сети.</p></details>
-<details><summary>Сайт проверяет мою сеть?</summary>Нет. Все примеры на сайте демонстрационные. CSV обрабатывается в браузере. В программе проверка интернета по двум сайтам запускается только по кнопке.</details>
-<details><summary>Помощник работает через интернет?</summary>Советы строятся по локальным правилам. Можно подключить уже установленный локальный Ollama после подтверждения. Для офлайн-работы включи локальный режим Ollama.</details>
-</section>
-<div class="extras" role="group" aria-label="Демо и справка">
-  <a href="demo.html#demo">Разбор сбоя ↗</a>
-  <a href="demo.html#widget-demo">Порог уведомлений ↗</a>
-  <a href="demo.html#inside">Карта и история ↗</a>
-  <a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.md">Инструкция ↗</a>
-</div>
-</main><footer><a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue2" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue2)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a><span>Автор · Elae7</span>
-<div class="appearance"><button type="button" data-motion-toggle>Меньше движения</button></div><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать ↓</a></footer>
-<dialog aria-label="Просмотр снимка"><button aria-label="Закрыть">×</button><img alt="" hidden></dialog><output id="feedback" role="status" aria-live="polite"></output>
+</main>
+<footer>
+<div><h3>Продукт</h3><a href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Скачать</a><a href="https://github.com/Elae7/Pulse">GitHub ↗</a><a href="https://github.com/Elae7/Pulse/releases">История версий</a></div>
+<div><h3>Возможности</h3><a href="#report">Разбор сбоя</a><a href="demo.html#inside">Карта и история</a><a href="demo.html#widget-demo">Порог уведомлений</a></div>
+<div><h3>Настройки и документация</h3><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.md">Инструкция</a>
+<a href="en.html" lang="en">English</a>
+<label><input type="checkbox" role="switch" id="motion">Меньше движения</label></div>
+</footer>
 </body></html>
