@@ -1,0 +1,74 @@
+/* Final landing refinement: keep the original mark, grid and material controls. */
+.skip-link{position:fixed;inset:8px auto auto 8px;z-index:20;padding:12px 16px;background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:8px;transform:translateY(-150%)}
+.skip-link:focus{transform:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+main:focus{outline:none}
+.graph-first{display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,5vw,78px)!important;max-width:1180px!important;width:100%;margin:0 auto 62px!important;align-items:center;min-height:min(760px,94svh)!important;padding:116px 0 64px!important}
+.graph-first header{order:0!important;min-width:0;text-align:left!important;padding:0!important}
+.graph-first header .word{font-size:clamp(56px,8.6vw,113px)!important;line-height:.95;margin:0 0 18px;font-weight:650;letter-spacing:-.08em}
+.product-kicker{font:600 10px/1.5 Consolas,monospace;letter-spacing:.13em;color:var(--acc);margin:0 0 10px}
+.graph-first header h1{font-size:clamp(27px,3vw,42px)!important;line-height:1.13!important;margin:0 0 12px!important;letter-spacing:-.04em;text-wrap:balance}
+.graph-first header p{font-size:clamp(14px,1.3vw,17px)!important;max-width:37ch!important;margin:0 0 22px!important;text-wrap:pretty}
+.graph-first header .primary{margin:0!important;max-width:100%;width:fit-content;min-height:48px}
+.graph-first header .platform-note{font-size:12px;margin-top:3px!important}
+.graph-first header small a{text-decoration:underline;text-underline-offset:3px}
+.product-preview{margin:0;min-width:0;padding:16px;border:1px solid color-mix(in srgb,var(--acc) 24%,var(--line));border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 8%,var(--panel)),var(--panel));box-shadow:0 24px 70px #0003,0 1px 0 #ffffff20 inset;position:relative}
+.preview-label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 3px 12px;color:var(--dim);font-size:11px}
+.preview-label span{font:600 11px/1.4 Consolas,monospace;letter-spacing:.1em;display:flex;align-items:center;gap:7px}
+.preview-label i{width:6px;height:6px;background:var(--acc);box-shadow:none}
+.preview-screen{overflow:hidden;border-radius:12px;background:var(--bg);border:1px solid var(--line);position:relative}
+.preview-zoom{display:block;width:100%;cursor:zoom-in}
+.preview-zoom img{width:100%;height:auto;display:block;aspect-ratio:614/392;object-fit:contain}
+.preview-zoom:focus-visible{outline-offset:-3px}
+.preview-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 7px}
+.preview-choices button{min-width:0;min-height:42px;border-radius:10px;border:1px solid var(--line);font-size:12px;font-weight:650;line-height:1.2;padding:8px 4px;transition:background .16s,color .16s,border-color .16s}
+.preview-choices button span{font:500 10px Consolas,monospace;color:var(--dim);margin-right:4px}
+.preview-choices button[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 48%,var(--line));background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.preview-choices button:hover{border-color:var(--acc)}
+.preview-description{font-size:12px;line-height:1.4;text-align:center;color:var(--dim);min-height:34px;padding:2px 4px}
+main>section+section{margin-top:clamp(40px,7vw,86px)!important}
+main>.live-demo{margin:0 auto 50px!important}
+main>#diagnostics{margin-top:48px!important}
+main>.advanced-play{width:min(940px,100%);margin:24px auto!important;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--panel)}
+.advanced-play>summary{cursor:pointer;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;font-size:15px}
+.advanced-play>summary::before{content:'+';color:var(--acc);font-size:18px}
+.advanced-play[open]>summary::before{content:'−'}
+.advanced-play>summary span{margin-left:auto;font-size:11px;color:var(--dim);font-weight:500}
+.advanced-play>section{width:100%;max-width:100%;margin:0 auto 16px!important}
+#extra-demo #console{width:min(100%,660px);margin:8px auto 16px!important;min-height:0}
+#tool-demo #pro{padding:10px 0}
+#tool-demo #pro>h2{display:none}
+[data-theme=light] .product-preview{box-shadow:0 22px 65px #1f41791a,0 1px 0 #ffffff80 inset}
+[data-material=graphite] .product-preview{background:var(--panel);box-shadow:none;border-radius:14px}
+@media(max-width:850px){
+ .graph-first{grid-template-columns:1fr!important;gap:28px!important;min-height:0!important;padding:100px 0 38px!important;margin-bottom:32px!important;max-width:640px!important}
+ .graph-first header{text-align:center!important;max-width:100%;margin:auto}
+ .graph-first header p,.graph-first header .primary{margin-inline:auto!important}
+ .graph-first header .word{font-size:clamp(56px,13vw,96px)!important}
+ .graph-first header h1{font-size:clamp(23px,5.6vw,35px)!important}
+ .product-preview{max-width:620px;width:100%;justify-self:center}
+}
+@media(max-width:440px){
+ .graph-first{padding-top:84px!important;gap:20px!important}
+ .graph-first header .word{margin-bottom:10px}
+ .product-preview{padding:9px;border-radius:16px}
+ .preview-label{padding:2px 2px 8px;font-size:10px}
+ .preview-choices{gap:4px;margin:8px 0 5px}
+ .preview-choices button{font-size:11px;min-height:44px}
+ .preview-choices button span{display:none}
+ .preview-description{min-height:34px;font-size:11px}
+ .advanced-play>summary{font-size:13px}
+ body>nav{max-width:calc(100% - 14px)}
+}
+@media(max-width:350px){body>nav .pro-link{display:none}}
+@media(prefers-reduced-motion:reduce){.product-preview *, .skip-link{animation:none!important;transition:none!important}}
+[data-motion=reduce] .product-preview *,[data-motion=reduce] .skip-link{animation:none!important;transition:none!important}
+/* Avoid off-canvas decorative pseudo-elements on narrow screens. */
+@media(max-width:850px){
+ .graph-first header::before{inset:-8% 0!important}
+ .graph-first::before{inset:0!important}
+}
+main>#report{margin-block:clamp(42px,6vw,80px)!important}
+main>#mini{margin-block:clamp(42px,6vw,80px)!important}
+#gallery-more #inside-app,#gallery-more .view{padding-top:12px}
+#gallery-more #inside-app>h2,#gallery-more #inside-app>.version,#gallery-more .view>h2{display:none}

@@ -14,13 +14,13 @@
   <meta name="description" content="See when Wi-Fi slows down. Track your connection and save a simple report. Free for Windows.">
   <link rel="alternate" hreflang="ru" href="./">
   <link rel="icon" href="mark.svg?v=p1">
-  <link rel="stylesheet" href="landing.css?v=2242">
+  <link rel="stylesheet" href="landing.css?v=226web">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
   <script defer src="diagnostics.js?v=2241c"></script>
   <link rel="stylesheet" href="monolith.css?v=polish12">
-<script defer src="report.js?v=2241c"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=2242"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script></head>
-<body>
+<script defer src="report.js?v=226web"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=226web"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script><link rel="stylesheet" href="refinement.css?v=226web"><script defer src="refinement.js?v=226web"></script></head>
+<body><a class="skip-link" href="#top">Skip to content</a>
   <nav aria-label="Main menu">
     <a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue1" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue1)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
     <a href="./" lang="ru" hreflang="ru">RU</a>
@@ -33,17 +33,28 @@
 <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
 <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
   </nav>
-  <main id="top">
+  <main id="top" tabindex="-1">
     <div class="hero graph-first">
-      <header><div class="word" aria-hidden="true">Pinglo<span></span></div>
+      <header><div class="word" aria-hidden="true">Pinglo<span></span></div><div class="product-kicker">LOCAL NETWORK MONITOR</div>
 
         <h1>Like Task Manager,<br><em>but for your network.</em></h1>
-<p>Track your router connection, Wi-Fi and PC traffic.</p>
+<p>See when your connection slows down, what uses the network, and when a disruption started.</p>
 
         <a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe">Download for Windows <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg></span></a>
-        <small>Free · Portable · <a href="https://github.com/Elae7/Pulse">Source code ↗</a></small><small class="platform-note">Windows 10/11</small>
+        <small>Free · Portable · <a href="https://github.com/Elae7/Pulse">Source code ↗</a></small><small class="platform-note">Windows 10/11 · <a href="https://github.com/Elae7/Pulse/releases/latest">Release notes ↗</a></small>
       </header>
-      <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
+<figure class="product-preview" aria-label="Pinglo interface">
+    <div class="preview-label"><span><i></i> INTERFACE</span><small>Sample data</small></div>
+    <div class="preview-screen"><button type="button" class="preview-zoom" data-zoom="heroShot" aria-label="Enlarge Pinglo screenshot"><img id="heroShot" src="ping-en.png?v=226web" width="614" height="392" alt="Pinglo dashboard with router latency chart" fetchpriority="high"></button></div>
+    <div class="preview-choices" role="group" aria-label="App views">
+      <button type="button" data-preview="ping" aria-pressed="true"><span>01</span> Monitor</button>
+      <button type="button" data-preview="health" aria-pressed="false"><span>02</span> Diagnosis</button>
+      <button type="button" data-preview="network" aria-pressed="false"><span>03</span> My network</button>
+    </div>
+    <figcaption class="preview-description" role="status">Latency, traffic and Wi-Fi on one chart.</figcaption>
+</figure>
+    </div>
+          <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
         <h2 id="diagnosis-title">Smart Diagnostics</h2>
         <div class="diagnosis-actions" role="group" aria-label="Example readings">
           <button type="button" data-case>Weak signal</button>
@@ -57,10 +68,9 @@
     <button class="share-case" type="button">Share demo ↗</button>
     <output class="share-note"></output>
       </section>
-    </div>
-    <section id="report" aria-labelledby="reportTitle">
+<section id="report" aria-labelledby="reportTitle">
   <div class="reportHead"><h2 id="reportTitle">A chart for your provider</h2>
-  <p>Pick the time your connection dropped and save the chart as a PDF.</p>
+  <p>Select the interval on the sample chart, or open your CSV. The file stays in your browser.</p>
   <details class="more-tools"><summary>Advanced</summary><small>In Pinglo: Ctrl + K → report → Замеры (readings).</small>
   <button id="openMetrics">Open CSV ↗</button>
   <input type="file" id="metricsFile" accept=".csv" hidden>
@@ -76,7 +86,7 @@
     <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
   </article>
 </section>
-    <section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png" alt="Ping dashboard"></button></section>
+    <details class="advanced-play" id="gallery-more"><summary>All Pinglo screens <span>Screenshots</span></summary><section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png?v=226web" alt="Ping dashboard"></button></section></details>
     <section id="start">
       <h2>Get started</h2>
     <details><summary>Is Pinglo free?</summary>Yes. All features are free. No account or installation needed.</details>
@@ -84,10 +94,14 @@
       <details><summary>How to launch</summary>Download and open Pinglo.exe on Windows 10 or 11 with .NET Framework 4.8. If you have an older version running, quit it from the tray first.</details>
       <details>
         <summary>Why might Windows show a warning?</summary>
-        Pinglo is free and distributed without a paid signing certificate. You can inspect the source on <a href="https://github.com/Elae7/Pulse">GitHub</a>. If you downloaded the official release and want to run it, select “More info” → “Run anyway” when available.
+        Pinglo is distributed without a signing certificate. Download only from the <a href="https://github.com/Elae7/Pulse/releases/latest">official GitHub release</a> and keep Windows protection enabled.
         <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">How SmartScreen works</a>
       </details>
+      <details><summary>Can Pinglo find devices?</summary>My network uses Windows records. Find devices runs a bounded discovery on the current private IPv4 subnet only, after confirmation. No reply does not mean a device is offline.</details>
+      <details><summary>Does the web demo scan my network?</summary>No. All online examples are illustrative. CSV reports are processed in the browser. The desktop app checks its router locally; the two-site internet check runs only on demand.</details>
+      <details><summary>Is the helper online?</summary>Advice works locally using rules. The optional helper can contact an installed local Ollama after confirmation. Keep Ollama in local-only mode for offline use.</details>
     </section>
+<div class="extras" role="group" aria-label="More examples and help"><a href="demo.html#demo">More demos (Russian) ↗</a><a href="https://github.com/Elae7/Pulse/blob/main/docs/guide.en.md">User guide ↗</a><a href="https://github.com/Elae7/Pulse/blob/main/PRO.md">Advanced tools ↗</a></div>
 </main>
   <footer>
     <a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue2" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue2)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
@@ -98,6 +112,6 @@
     <a href="https://github.com/Elae7/Pulse/blob/main/README.en.md">GitHub</a>
     <a href="https://github.com/Elae7/Pulse/releases/latest">Latest release</a>
   </footer>
-<dialog class="shot-dialog"><button aria-label="Close">×</button><img alt="" hidden></dialog><output id="feedback" role="status" aria-live="polite"></output>
+<dialog class="shot-dialog" aria-label="Screenshot viewer"><button aria-label="Close">×</button><img alt="" hidden></dialog><output id="feedback" role="status" aria-live="polite"></output>
 </body>
 </html>
