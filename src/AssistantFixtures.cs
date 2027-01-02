@@ -58,6 +58,8 @@ internal static class AssistantFixtures {
   var weakHealthy=Read(new[]{12.0,12,10,16,20,19},null,Diagnosis.WeakWifi,true,30);
   if(weak.WeakAndIssue!=2||!weak.Uncertainty(true).Contains("unproven")||weak.Checks[0]!=NextCheck.CompareNearRouter||
    weakHealthy.WeakAndIssue!=0||weakHealthy.Uncertainty(true).Contains("coincided"))return false;
+  var running=Read(new[]{9.0,9,9,9,9,9},status:SiteEvidence.Running);
+  if(running.CanAsk||running.Rule(true).Contains("Check internet")||running.Rule(false).Contains("Проверить интернет"))return false;
   var expired=Read(new[]{12.0,20,10,10,10},both,siteAge:120);
   var stale=Read(new[]{12.0,20,10,10,10},site,age:30);
   var paused=Read(new[]{12.0,20,10,10,10},null,Diagnosis.Paused);

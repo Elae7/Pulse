@@ -96,6 +96,11 @@ foreach($locale in "ru","en"){
  Invoke-ViewAction 'DrawView' @($true);Measure-View $w.Content 614 392
  if(![Object]::ReferenceEquals($oldBody,(Get-ViewValue 'body')) -or ![Object]::ReferenceEquals($oldChart,(Get-ViewValue 'currentPlot')) -or ![Object]::ReferenceEquals($oldCards[0],@(Get-ViewValue 'tiles')[0])){throw 'Sample replaced monitor controls'}
  if($oldChart.SelectedTime -ne $sample.At -or $oldChart.Times[-1] -ne $newReading.At){throw 'Sample lost graph time marker or did not append data'}
+ if((Get-ViewValue 'monitorNumbers')[0].Text -ne [string]$sample.Ping){throw 'Pinned values did not stay synchronized'}
+ Invoke-ViewButton $oldCards[1]
+ Measure-View $w.Content 614 392
+ if(![Object]::ReferenceEquals($oldChart,(Get-ViewValue 'currentPlot')) -or $oldChart.SelectedTime -ne $sample.At){throw 'Switching metric lost chart or selected time'}
+ $oldChart.RestoreMarker($null)
  if((Get-ViewValue 'monitorNumbers')[0].Text -ne '18'){throw 'Sample did not refresh monitor readout'}
  if($locale -eq 'ru' -and !$graphite -and !$light){
   $timer=[Diagnostics.Stopwatch]::StartNew()

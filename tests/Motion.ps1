@@ -62,7 +62,8 @@ try{
  Invoke-ViewAction 'RefreshMini'
  $mini.Show()
  Wait-Frame 120
- $close=$frame.Children[1].Children[3]
+ $close=$t.GetMethod('FindTaggedButton',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,[object[]]@($frame,'close'))
+ if(!$close){throw 'Missing close button'}
  if($close.Width -ne 28 -or $close.Cursor -ne [Windows.Input.Cursors]::Arrow){throw 'Caption geometry'}
  Invoke-ViewAction 'HoverWash' @($close,$true)
  Wait-Frame 245

@@ -17,47 +17,67 @@ internal partial class MainWindow {
   return new TextBox{Text=text,Padding=new Thickness(9,6,9,6),Background=B(bg),Foreground=B(fg),BorderBrush=B(edge),CaretBrush=B(fg),VerticalContentAlignment=VerticalAlignment.Center,MaxLength=64};
  }
  string Label(Device p){string str;return labels.TryGetValue(p.Mac,out str)?str:p.Name;}
+ TextBlock searchCount,searchEmpty;
+ readonly Dictionary<string,Button> searchRows=new Dictionary<string,Button>();
  void Inventory(){
-  rows=new StackPanel();
-  var tools=Line();
-  if(page==1){
-   box=Field(search);box.Width=210;box.ToolTip="Имя, IP или MAC • Ctrl+F";
-   box.TextChanged+=delegate{search=box.Text;UpdateRows();};
-   tools.Children.Add(Btn("Карта",()=>Navigate(3)));tools.Children.Add(T("  Поиск   ",13,sub));tools.Children.Add(box);
-   tools.Children.Add(Btn(reverse?"IP ↓":"IP ↑",()=>{reverse=!reverse;Draw();}));
-  }else tools.Children.Add(Btn("Все устройства  →",()=>Navigate(1)));
-  var title=Between(T("Устройства  ·  "+now.Devices.Count,17,fg,true),tools);
-  title.Margin=M(0,10);
-  var foot=T("Нажмите на строку для деталей. В кэше Windows могут оставаться отключённые устройства.",12,sub);foot.Margin=M(10,0);
-  body.Children.Add(PanelBox(Stack(title,rows,foot)));
+  searchRows.Clear();rows=Stack();
+  box=Field(search);box.Width=202;
+  box.ToolTip=Bi("Имя, IP или MAC · Esc — очистить","Name, IP or MAC · Esc to clear");
+  System.Windows.Automation.AutomationProperties.SetName(box,Bi("Поиск по имени, IP или MAC","Search by name, IP or MAC"));
+  box.TextChanged+=delegate{search=box.Text;UpdateRows();};
+  var back=QuietBtn(Bi("‹ Моя сеть","‹ My Network"),()=>NetworkTab(0),"Esc");
+  back.Margin=new Thickness(0);
+  var sort=QuietBtn(reverse?"IP ↓":"IP ↑",()=>{},Bi("Сортировка по IP","Sort by IP"));
+  sort.Click+=delegate{reverse=!reverse;sort.Content=reverse?"IP ↓":"IP ↑";UpdateRows();};
+  var title=Between(back,Line(QuietBtn("Карта",()=>Navigate(3)),T(Bi("   Поиск   ","   Search   "),13,sub),box,sort));
+  title.Margin=M(1,8);
+  body.Children.Add(title);
+  searchCount=T("",12,sub);searchCount.Margin=M(0,8);
+  searchEmpty=T(Bi("Совпадений нет","No matches"),14,sub);searchEmpty.Margin=M(10,8);
+  var header=Columns(SearchWidths,T(Bi("Имя","Name"),12,sub),T("IP",12,sub),T("MAC",12,sub),T(Bi("Статус","Status"),12,sub));
+  header.Margin=new Thickness(8,0,8,6);
+  body.Children.Add(Lens(Stack(searchCount,header,rows,searchEmpty)));
   UpdateRows();
  }
+ static readonly double[] SearchWidths={1.8,1.5,1.88,1.5};
  void UpdateRows(){
-  if(now==null||rows==null)return;
-  rows.Children.Clear();
-  double[] widths={2.2,1.5,2,1.2,-1};
-  var hdr=Columns(widths,T("Название",12,sub),T("IP-адрес",12,sub),T("MAC-адрес",12,sub),T("Статус",12,sub),T("  "));
-  hdr.Margin=new Thickness(8,3,8,7);rows.Children.Add(hdr);
-  IEnumerable<Device> list=now.Devices;
-  if(page==0)list=list.Take(2);
-  else{
-   list=list.Where(p=>(DeviceName(p)+" "+p.Identity.Make+" "+p.Ip+" "+p.Mac).IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
-    .OrderBy(p=>string.Join(".",p.Ip.Split('.').Select(x=>x.PadLeft(3,'0'))));
-   if(reverse)list=list.Reverse();
+  if(now==null||rows==null||page!=1)return;
+  string filter=search.Trim();
+  var list=now.Devices.Where(d=>filter.Length==0||(DeviceName(d)+" "+d.Identity.Make+" "+d.Ip+" "+d.Mac).IndexOf(filter,StringComparison.OrdinalIgnoreCase)>=0)
+   .OrderBy(d=>string.Join(".",d.Ip.Split('.').Select(x=>x.PadLeft(3,'0')))).ToList();
+  if(reverse)list.Reverse();
+  bool fresh=HasFreshSample;
+  var wanted=new List<Button>();var retained=new HashSet<string>();
+  foreach(var d in list){
+   string key=NetworkRowKey(d);if(!retained.Add(key))continue;
+   Button row;
+   if(!searchRows.TryGetValue(key,out row)){
+    row=QuietBtn("",()=>{var current=NetworkDevice(key);if(current!=null)DeviceInfo(current);},null,true);
+    row.Tag="search-"+key;row.Margin=new Thickness(0);row.Padding=new Thickness(8,8,8,8);
+    row.BorderBrush=B(edge);row.BorderThickness=new Thickness(0,1,0,0);
+    row.Content=Columns(SearchWidths,T("",13,fg,true),T(d.Ip,12),T(d.Mac,12,sub),T("",12,sub));
+    searchRows.Add(key,row);
+   }
+   var cells=((Grid)row.Content).Children;
+   var name=DeviceName(d);bool reply=fresh&&(d.Ip==now.Gateway?now.Probe&&!double.IsNaN(now.Ping):RecentlyReplied(d));
+   string state=!fresh?Bi("Нет замера","No reading"):d.Ip==now.Ip?Bi("Этот ПК","This PC"):
+    reply?Bi("Ответил","Replied"):d.Ip==now.Gateway&&now.Probe?Bi("Нет ответа","No reply"):Bi("Не проверено","Not checked");
+   SetText((TextBlock)cells[0],name);SetText((TextBlock)cells[3],state);SetColor((TextBlock)cells[3],B(reply?green:sub));
+   var hint=name+" · "+d.Ip+" · "+d.Mac+" · "+state;
+   if(!Equals(row.ToolTip,hint)){row.ToolTip=hint;System.Windows.Automation.AutomationProperties.SetName(row,hint);}
+   wanted.Add(row);
   }
-  foreach(var p in list){
-   var dev=p;var row=Columns(widths,T(DeviceName(p),14,fg,true),T(p.Ip,13),T(p.Mac,13,sub),T("●  "+p.Status,12,p.Cached?sub:green),T("›",18,sub));
-   var item=new Border{Child=row,Padding=new Thickness(8,7,8,7),BorderThickness=new Thickness(0,1,0,0),BorderBrush=B(edge),Background=B(card),Cursor=Cursors.Hand,Focusable=true};
-   item.MouseEnter+=delegate{item.Background=B(tint);};item.MouseLeave+=delegate{item.Background=B(card);};
-   item.MouseLeftButtonUp+=delegate{DeviceInfo(dev);};item.KeyDown+=(o,e)=>{if(e.Key==Key.Enter)DeviceInfo(dev);};
-   rows.Children.Add(item);
-  }
-  if(rows.Children.Count==1)rows.Children.Add(T("Совпадений нет",14,sub));
+  RemoveMissingNetworkRows(rows,new HashSet<Button>(wanted));PositionNetworkRows(rows,wanted);
+  foreach(var key in searchRows.Keys.Where(k=>!retained.Contains(k)).ToArray())searchRows.Remove(key);
+  SetVisible(searchEmpty,wanted.Count==0);
+  SetText(searchCount,Bi("Записи Windows · ","Windows records · ")+wanted.Count+" / "+now.Devices.Count+
+   (fresh?"    ·    "+now.At.ToString("HH:mm:ss"):Bi("    ·    Последний список","    ·    Last list")));
  }
  Window Popup(string title,out StackPanel p){
   p=Stack(T(title,21,fg,true));p.Margin=new Thickness(5);
   var surface=Lens(p);surface.Margin=new Thickness(8);
   var w=new Window{Title="Pinglo",Owner=this,Width=480,MaxHeight=SystemParameters.WorkArea.Height*.88,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Content=new ScrollViewer{Content=surface,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=ShellBackdrop(),FontFamily=FontFamily,ShowInTaskbar=false};
+  StyleScroll((ScrollViewer)w.Content);
   w.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)w.Close();};return w;
  }
  TextBlock Desc(string value){
@@ -106,7 +126,7 @@ internal partial class MainWindow {
    Persist();w.Close();Draw();
   });save.IsEnabled=field.IsEnabled;save.Tag="device-save";p.Children.Add(Between(field,save));
   if(d.Mac!="—"&&d.Ip!=now.Ip&&d.Ip!=now.Gateway){
-   var names=new ContextMenu();var presets=QuietBtn(Bi("Выбрать имя ▾","Choose name ▾"),()=>names.IsOpen=true);
+   var names=PanelMenu();var presets=QuietBtn(Bi("Выбрать имя ▾","Choose name ▾"),()=>names.IsOpen=true);
    names.PlacementTarget=presets;
    foreach(string item in new[]{Bi("Телефон","Phone"),Bi("ТВ","TV"),Bi("Принтер","Printer"),Bi("Ноутбук","Laptop"),Bi("Камера","Camera")}){
     var name=item;var key=new MenuItem{Header=name};key.Click+=delegate{field.Text=name;field.Focus();field.SelectAll();};names.Items.Add(key);

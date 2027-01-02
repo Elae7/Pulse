@@ -38,7 +38,8 @@ internal class FlowRow {
 internal partial class MainWindow {
  List<FlowRow> flows=new List<FlowRow>();
  bool byUpload,flowBusy,privacyOnly;
- string flowTime="";Sample lastPrivacy;
+ string flowTime {get{return DailyUsageStatus();}}
+ Sample lastPrivacy;
  void WatchPrivacy(Sample s){
   if(s==null)return;
   var old=lastPrivacy;lastPrivacy=s;
@@ -47,21 +48,50 @@ internal partial class MainWindow {
   compare("DNS",old.PrivacyDns,s.PrivacyDns);compare("Шлюз",old.Gateway,s.Gateway);compare("VPN / туннель",old.Tunnel,s.Tunnel);
  }
  static bool PrivacyEvent(string name){return name=="DNS"||name=="Шлюз"||name=="VPN / туннель";}
- async void LoadFlows(){
-  if(flowBusy)return;
-  flowBusy=true;flowTime="Читаю статистику Windows…";if(page==6)Draw();RefreshMini();
-  try{
-   flows=await Task.Run(()=>FlowRow.Read());
-   flowTime=flows.Count==0?"Windows пока не накопила статистику.":"Снимок в "+DateTime.Now.ToString("HH:mm");
-  }catch{flows.Clear();flowTime="Windows не вернула статистику для текущего подключения.";}
-  flowBusy=false;RefreshMini();if(page==6)Draw();
+ long flowTick;
+ DateTime flowReadAt;
+ int flowEpoch;
+ bool flowFailed;
+ void ClearDailyUsage(){
+  flowEpoch++;flowTick=0;flowReadAt=DateTime.MinValue;flows.Clear();flowFailed=false;
+ }
+ bool UsageCurrent(int epoch,int network,string id){
+  return !exiting&&epoch==flowEpoch&&network==NetworkRevision&&HasFreshSample&&now.Id==id;
+ }
+ string DailyUsageStatus(){
+  if(!HasFreshSample)return paused?Bi("Замеры на паузе","Monitoring paused"):Bi("Жду подключения…","Waiting for a connection…");
+  if(flowBusy)return Bi("Обновляю данные Windows…","Updating Windows usage…");
+  if(flowFailed)return Bi("Windows не вернула статистику.","Windows usage unavailable.");
+  if(flows.Count==0)return Bi("В Windows пока нет данных за сутки.","No usage data yet.");
+  var stamp=flowTick==0?"":flowReadAt.ToString("HH:mm")+"  ·  ";
+  return stamp+Bi("Данные Windows могут запаздывать","Windows usage may be delayed");
+ }
+ void LoadFlows(){ReadDailyUsage(false);}
+ async void ReadDailyUsage(bool force){
+  if(previewOnly||flowBusy||rateSession!=null||!TrafficVisible()||!HasFreshSample)return;
+  if(!force&&flowTick!=0&&MeasurementTiming.Fresh(flowTick,flowReadAt,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.Now,60))return;
+  int epoch=flowEpoch,network=NetworkRevision;var id=now.Id;
+  flowBusy=true;
+  UpdateDailyUsage();
+  List<FlowRow> result=null;
+  try{result=await Task.Run(()=>FlowRow.Read());}
+  catch(Exception){result=null;}
+  flowBusy=false;
+  if(!UsageCurrent(epoch,network,id))return;
+  flowTick=System.Diagnostics.Stopwatch.GetTimestamp();flowReadAt=DateTime.Now;
+  flowFailed=result==null;flows=result??new List<FlowRow>();
+  if(rateSession==null)UpdateDailyUsage();
+ }
+ void UpdateDailyUsage(){
+  if(mini!=null&&mini.IsVisible&&CurrentMode==1)RefreshMini();
+  if(page==6&&IsVisible&&WindowState!=WindowState.Minimized)DrawView(true);
  }
  void OpenConsole(int target){
-  if(target==6){page=6;if(flowBusy)Draw();else LoadFlows();view.ScrollToTop();}
-  else Navigate(target);
+  Navigate(target);
+  if(target==6)LoadFlows();
  }
  static string Volume(double x){
-  return x>=1073741824?F(x/1073741824)+" ГБ":x>=1048576?F(x/1048576)+" МБ":x>=1024?F(x/1024)+" КБ":x+" Б";
+  return x>=1073741824?F(x/1073741824)+Bi(" ГБ"," GiB"):x>=1048576?F(x/1048576)+Bi(" МБ"," MiB"):x>=1024?F(x/1024)+Bi(" КБ"," KiB"):F(x)+Bi(" Б"," B");
  }
  void ConsoleView(){
   var bar=ModeBar(false);bar.Margin=M(0,12);body.Children.Add(bar);
@@ -71,9 +101,11 @@ internal partial class MainWindow {
    var live=Btn(Bi("Скорость сейчас","Live speed"),StartRates,true,Bi("Windows может попросить разрешение","Windows may ask for permission"));
    live.IsEnabled=!paused&&!rateBusy;
    panel.Children.Add(Between(T(rateError!=""?rateError:Bi("По программам","By app"),15,fg,true),live));
-   var update=Btn("Обновить",LoadFlows);update.IsEnabled=!flowBusy;
-   panel.Children.Add(Between(T(Bi("За сутки","24 hours"),15,sub,true),Line(Btn("↓ Загрузка",()=>{byUpload=false;Draw();},!byUpload),Btn("↑ Отдача",()=>{byUpload=true;Draw();},byUpload),update)));
-   panel.Children.Add(Desc(L(flowTime)));
+   var update=Btn("Обновить",()=>ReadDailyUsage(true));update.IsEnabled=!flowBusy&&HasFreshSample;
+   panel.Children.Add(Between(T(Bi("За сутки · Windows","24 hours · Windows"),14,sub,true),Line(Btn("↓ Загрузка",()=>{byUpload=false;Draw();},!byUpload),Btn("↑ Отдача",()=>{byUpload=true;Draw();},byUpload),update)));
+   var stamp=T(flowTime,12,sub);stamp.Margin=M(8,4);
+   panel.Children.Add(stamp);
+   if(!HasFreshSample)return;
    var sorted=flows.OrderByDescending(row=>byUpload?row.Up:row.Down).ToList();
    double max=sorted.Count==0?1:Math.Max(1,byUpload?sorted[0].Up:sorted[0].Down);
    foreach(var row in sorted){
@@ -83,7 +115,7 @@ internal partial class MainWindow {
     track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1-fraction,GridUnitType.Star)});
     track.Children.Add(new Border{Background=B(byUpload?blue:purple)});
     bool leader=row==sorted[0]&&fraction>0;
-    var line=Columns(new[]{2.1,2.4,1.3,1.3},T((leader?"★  ":"")+row.App,14,leader?green:fg,true),track,Mono("↓ "+Volume(row.Down),13,purple),Mono("↑ "+Volume(row.Up),13,blue));
+    var line=Columns(new[]{2.1,2.4,1.3,1.3},T((leader?"★  ":"")+(row.App=="Система"?Bi("Система","System"):row.App),14,leader?green:fg,true),track,Mono("↓ "+Volume(row.Down),13,purple),Mono("↑ "+Volume(row.Up),13,blue));
     line.Margin=M(9,9);line.ToolTip=row.App;panel.Children.Add(line);
    }
    return;

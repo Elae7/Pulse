@@ -159,7 +159,7 @@ internal partial class MainWindow {
   if(!resume||!MotionEnabled)mini.Opacity=1;
   if(!sticky)leaveDelay.Start();
   if(MotionEnabled)AnimateDock(true);
-  if(CurrentMode==1&&!previewOnly)LoadFlows();
+  if(CurrentMode==1&&rateSession==null&&!previewOnly)LoadFlows();
  }
  void Collapse(bool instant){
   enterDelay.Stop();leaveDelay.Stop();sticky=false;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 namespace Pulse {
 internal static class PrecisionChecks {
  static Sample Reading(int second,long ms,double ping,int limit=100,bool probe=true){
@@ -9,11 +10,27 @@ internal static class PrecisionChecks {
    Id="a",Probe=probe,Ping=ping,AlertThreshold=limit};
  }
  static IncidentPoint Point(Sample s){return new IncidentPoint(s,s.At);}
+ static bool CheckSignal(){
+  IntPtr data=Marshal.AllocHGlobal(604);
+  try{
+   Marshal.WriteInt32(data,0,1);Marshal.WriteInt32(data,576,0);
+   if(Network.ConnectedSignal(data,604)!=0||!double.IsNaN(Network.ConnectedSignal(data,579)))return false;
+   Marshal.WriteInt32(data,576,100);
+   if(Network.ConnectedSignal(data,604)!=100)return false;
+   Marshal.WriteInt32(data,0,4);
+   if(!double.IsNaN(Network.ConnectedSignal(data,604)))return false;
+   Marshal.WriteInt32(data,0,1);Marshal.WriteInt32(data,576,101);
+   return double.IsNaN(Network.ConnectedSignal(data,604));
+  }finally{Marshal.FreeHGlobal(data);}
+ }
  internal static bool Run(){
+  if(!CheckSignal())return false;
   if(!Network.MeasuredReply(IPStatus.Success)||!Network.MeasuredReply(IPStatus.TimedOut)||
    Network.MeasuredReply(IPStatus.DestinationHostUnreachable)||Network.MeasuredReply(IPStatus.Unknown))return false;
   var check=Reading(0,0,1);
   if(!Network.ProbeStillTimely(check.CounterTick,check.At,check.CounterTick+Stopwatch.Frequency,check.At.AddSeconds(1))||
+   Network.ProbeStillTimely(check.CounterTick,check.At,check.CounterTick+Stopwatch.Frequency,check.At.AddSeconds(-1))||
+   Network.ProbeStillTimely(check.CounterTick,check.At,check.CounterTick+Stopwatch.Frequency/2,check.At.AddSeconds(3))||
    Network.ProbeStillTimely(check.CounterTick,check.At,check.CounterTick+Stopwatch.Frequency*20,check.At.AddSeconds(20))||
    Network.ProbeStillTimely(check.CounterTick,check.At,check.CounterTick+Stopwatch.Frequency,check.At.AddSeconds(20)))return false;
   var good=Reading(0,0,150,150);var bad=Reading(4,4000,151,150);var missed=Reading(8,8000,double.NaN,150);

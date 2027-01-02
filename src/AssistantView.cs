@@ -14,6 +14,8 @@ internal partial class MainWindow {
  int assistantEpoch,assistantNetworkRevision;
  bool assistantEnglish;
  DateTime assistantAt;
+ long assistantTick;
+ TextBlock assistantStats;string displayedAssistantAnswer;
  Button assistantAction,assistantCancel;
 
  bool AssistantContextMatches(){
@@ -26,20 +28,21 @@ internal partial class MainWindow {
   if(assistantRequest!=null||assistantAnswer!=null){
    if(!AssistantContextMatches()){
     CancelAssistant();assistantAnswer=null;
-   }else if(assistantRequest==null&&(DateTime.UtcNow-assistantAt>TimeSpan.FromMinutes(2)||
+   }else if(assistantRequest==null&&(!MeasurementTiming.Fresh(assistantTick,assistantAt,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.UtcNow,120)||
      assistantGenerated&&!IsCurrentAdvice(assistantAnswer,CurrentAssistantReading(),assistantEnglish)))assistantAnswer=null;
   }
  }
  async void AskAssistant(){
   if(assistantRequest!=null||paused||now==null||previewOnly||exiting||!assistantExpanded||!IsVisible||WindowState==WindowState.Minimized)return;
   if(!CurrentAssistantReading().CanAsk)return;
+  int requestedEpoch=externalEpoch,requestedRevision=NetworkRevision;
   // A fresh user decision is required for every model request; no discovery on launch.
   var permission=MessageBox.Show(this,Bi("Используй ИИ только после отключения облачных функций в Ollama (локальный режим). Pinglo отправит только числа замеров и статусы на 127.0.0.1:11434, без имён, адресов и данных приложений. Pinglo не может проверить, куда передаёт данные сам сервер Ollama. Модели не загружаются. ИИ выбирает один из допустимых следующих замеров, не ставит диагноз.\n\nПодтверждаешь, что локальный режим Ollama уже включён, и разрешаешь этот запрос?","Use AI only after disabling cloud features in Ollama (local-only mode). Pinglo sends only measurement numbers and fixed statuses to 127.0.0.1:11434, never names, addresses or app data. Pinglo cannot verify the Ollama server's own routing. No models are downloaded. AI chooses one allowed next check, not a diagnosis.\n\nDo you confirm that Ollama is already in local-only mode and allow this request?"),Bi("Локальный ИИ","Local AI"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No);
-  if(permission!=MessageBoxResult.Yes||exiting||paused||now==null||!assistantExpanded||!IsVisible||WindowState==WindowState.Minimized)return;
+  if(permission!=MessageBoxResult.Yes||page!=8||requestedEpoch!=externalEpoch||requestedRevision!=NetworkRevision||exiting||paused||now==null||!assistantExpanded||!IsVisible||WindowState==WindowState.Minimized)return;
   // Rebuild after the confirmation: the dialog allows readings to refresh.
   var reading=CurrentAssistantReading();
   if(!reading.CanAsk)return;
-  assistantEpoch=externalEpoch;assistantNetworkRevision=NetworkRevision;assistantNetwork=now.Id;assistantEnglish=Locale.English;assistantAt=DateTime.UtcNow;
+  assistantEpoch=externalEpoch;assistantNetworkRevision=NetworkRevision;assistantNetwork=now.Id;assistantEnglish=Locale.English;assistantAt=DateTime.UtcNow;assistantTick=System.Diagnostics.Stopwatch.GetTimestamp();
   assistantCancelled=false;assistantGenerated=false;assistantAnswer=null;
   var source=new CancellationTokenSource(LocalOllama.DeadlineMilliseconds);
   assistantRequest=source;Draw();
@@ -80,15 +83,22 @@ internal partial class MainWindow {
   return new AssistantReading(CurrentDiagnosis(),now,history,widgetOptions.AlertThreshold,
    previewOnly&&now!=null?now.At:DateTime.Now,previewOnly&&now!=null?now.CounterTick:clock,site,status,siteAge);
  }
- FrameworkElement AssistantBox(){
-  PrepareAssistantContext();
-  var reading=CurrentAssistantReading();
+ void UpdateAssistantBox(AssistantReading reading){
+  SetText(assistantStats,reading.Statistics(Locale.English));
+  SetEnabled(assistantAction,assistantRequest==null&&!paused&&!previewOnly&&reading.CanAsk);
+  if(assistantCancel!=null&&assistantCancelled){
+   SetEnabled(assistantCancel,false);SetLabel(assistantCancel,Bi("Отмена…","Cancelling…"));
+  }
+ }
+ FrameworkElement AssistantBox(AssistantReading reading){
   // Metrics and uncertainty are always computed offline, even if Ollama is absent.
-  var panel=Stack(CompactNote(reading.Statistics(Locale.English)),
+  displayedAssistantAnswer=assistantAnswer;assistantStats=CompactNote("");
+  var panel=Stack(assistantStats,
    CompactNote(Bi("Совет — по правилам. ИИ может выбрать другой шаг.","Rule-based advice. AI may choose another check.")));
   bool busy=assistantRequest!=null;
   assistantAction=Btn(busy?Bi("Запрос к ИИ…","Asking AI…"):Bi("Выбрать шаг с ИИ","Choose a check with AI"),AskAssistant,true);
-  assistantAction.Tag="assistant-ai";assistantAction.Margin=new Thickness(0);assistantAction.HorizontalAlignment=HorizontalAlignment.Left;assistantAction.IsEnabled=!busy&&!paused&&now!=null&&!previewOnly&&reading.CanAsk;
+  assistantAction.Tag="assistant-ai";assistantAction.Margin=new Thickness(0);assistantAction.HorizontalAlignment=HorizontalAlignment.Left;
+  UpdateAssistantBox(reading);
   if(busy){
    assistantCancel=Btn(assistantCancelled?Bi("Отмена…","Cancelling…"):Bi("Отмена","Cancel"),()=>{CancelAssistant();Draw();});
    assistantCancel.Tag="assistant-cancel";assistantCancel.IsEnabled=!assistantCancelled;

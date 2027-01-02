@@ -207,7 +207,7 @@ internal partial class MainWindow{
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.27.3"))||IsNewerRelease(new Version("2.27.2"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.27.4"))||IsNewerRelease(new Version("2.27.3"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
      DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
      DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||

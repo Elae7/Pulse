@@ -69,7 +69,7 @@ internal partial class MainWindow {
    (now.At-seen).TotalSeconds<(d.Recent?600:60);
  }
  void OpenLan(){
-  widgetOptions.Lan=true;Persist();
+  widgetOptions.Lan=true;SyncRates();Persist();
   if(mini==null||!mini.IsVisible)ToggleMini();
   else{RefreshMini();PositionMini();mini.Activate();}
  }
@@ -110,13 +110,22 @@ internal partial class MainWindow {
   return panel;
  }
  void RefreshLan(){
-  var list=now==null?new List<Device>():OrderedDevices().ToList();
+  bool freshCache=HasFreshSample;
+  var list=freshCache?OrderedDevices().ToList():new List<Device>();
   int added=list.Count(IsFresh);
-  lanCount.Text=now==null?L("НЕТ СЕТИ"):L(paused?"ПАУЗА":"КЭШ")+" / "+list.Count.ToString("D2");
+  SetText(lanCount,paused?L("ПАУЗА"):!freshCache?"—":L("КЭШ")+" / "+list.Count.ToString("D2"));
   lanCount.ToolTip=L("Записи Windows без ПК и шлюза. Наличие записи не означает, что устройство онлайн.");
   string neon=light?"#006944":"#5EFFBB";
-  string latest=list.Count==0?"—":list[0].Ip;
-  compactBar.Content=Line(Mono(paused?"Ⅱ ": "LAN ",13,neon),Mono(list.Count.ToString("D2")+"   ",13,fg),Mono("+"+added+"   ",13,neon),Mono(latest,12,purple),Mono("   ▾",13,sub));
+  if(widgetOptions.Compact){
+   string latest=list.Count==0?"—":list[0].Ip;
+   string count=freshCache?list.Count.ToString("D2"):"—";
+   string key=paused+"|"+count+"|"+added+"|"+latest;
+   if(compactBar.Uid!=key){
+    compactBar.Uid=key;
+    compactBar.Content=Line(Mono(paused?"Ⅱ ": "LAN ",13,neon),Mono(count+"   ",13,fg),Mono("+"+added+"   ",13,neon),Mono(latest,12,purple),Mono("   ▾",13,sub));
+   }
+   return;
+  }
   lanFilter.Content=onlyNew?Bi("Сброс","Reset"):Bi("Новые +","New +")+added;
   lanFilter.ToolTip=onlyNew?Bi("Показать все записи","Show all entries"):Bi("Только новые записи","Only new entries");
   System.Windows.Automation.AutomationProperties.SetName(lanFilter,(string)lanFilter.ToolTip);
@@ -124,7 +133,7 @@ internal partial class MainWindow {
   if(onlyNew)list=list.Where(IsFresh).ToList();
   if(lanOffset>=list.Count)lanOffset=Math.Max(0,(list.Count-1)/3*3);
   lanEmpty.Visibility=list.Count==0?Visibility.Visible:Visibility.Collapsed;
-  lanEmpty.Text=L(now==null?"Жду подключения…":onlyNew?"Новых записей в кэше нет.":"В кэше Windows пока нет других записей.");
+  lanEmpty.Text=paused?L("Замеры на паузе"):!freshCache?Bi("Жду свежих данных…","Waiting for fresh data…"):L(onlyNew?"Новых записей в кэше нет.":"В кэше Windows пока нет других записей.");
   for(int n=0;n<3;n++){
    var row=lanRows[n];var d=list.ElementAtOrDefault(n+lanOffset);
    row.Visibility=d==null?Visibility.Hidden:Visibility.Visible;
@@ -133,11 +142,11 @@ internal partial class MainWindow {
    string name=DeviceName(d);
    if(name==Bi("Устройство · ","Device · ")+d.Ip)name=Bi("Устройство","Device");
    var fresh=IsFresh(d);
-   var host=T(name,12,fg,true);host.Margin=new Thickness(0,0,5,0);
    string key=d.Ip+"|"+d.Mac+"|"+name+"|"+time+"|"+fresh+"|"+fg+"|"+Locale.English;
    row.Tag=d;
    if(row.Uid==key)continue;
    row.Uid=key;
+   var host=T(name,12,fg,true);host.Margin=new Thickness(0,0,5,0);
    row.Content=Columns(new[]{.18,1.42,1.48,.92},Mono(fresh?"+":"·",14,fresh?neon:sub),host,Mono(d.Ip,11,purple),Mono(time,11,sub));
    row.ToolTip=DeviceName(d)+"  ·  "+d.Ip+"  ·  "+d.Mac+"\n"+L("Впервые в этом сеансе: ")+time;
    System.Windows.Automation.AutomationProperties.SetName(row,DeviceName(d)+" "+d.Ip+" "+time);

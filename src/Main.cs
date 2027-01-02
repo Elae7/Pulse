@@ -17,7 +17,7 @@ using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("Pinglo")]
 [assembly:AssemblyDescription("Локальный монитор сети")]
-[assembly:AssemblyVersion("2.27.2.0")]
+[assembly:AssemblyVersion("2.27.3.0")]
 namespace Pulse {
 internal partial class MainWindow:Window {
  readonly List<Sample> history=new List<Sample>();
@@ -38,7 +38,7 @@ internal partial class MainWindow:Window {
   int revision=NetworkRevision;if(handledNetworkRevision==revision)return;handledNetworkRevision=revision;InvalidateLiveReading();
  }
  void InvalidateLiveReading(){
-  sampleRevision++;sampleInvalidated=true;refreshRequested=!paused;quick=null;
+  sampleRevision++;ClearDailyUsage();sampleInvalidated=true;refreshRequested=!paused;quick=null;
   InvalidateExternal();CancelAssistant();assistantAnswer=null;
   CancelDiscovery();lanObservations.Clear();if(discoveryScope!=null||discoveryPhase.Length>0){discoveryScope=null;discoveryPhase="changed";discoveryEnd=DateTime.MinValue;}
   watchRevision++;watchDelay=null;watchMeasured=false;watchAt=watchNext=DateTime.MinValue;misses=0;wasResponding=false;
@@ -89,7 +89,7 @@ internal partial class MainWindow:Window {
   System.Windows.Shell.WindowChrome.SetWindowChrome(this,new System.Windows.Shell.WindowChrome{
    CaptionHeight=39,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),
    CornerRadius=new CornerRadius(12),UseAeroCaptionButtons=false});
-  StateChanged+=delegate{SyncRates();if(WindowState==WindowState.Minimized)CancelAssistant();else Draw();};
+  StateChanged+=delegate{AdjustInterval();SyncRates();if(WindowState==WindowState.Minimized)CancelAssistant();else Draw();};
   WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
   try{firstRun=!File.Exists(config);}catch{}
@@ -113,8 +113,26 @@ internal partial class MainWindow:Window {
   Closed+=delegate{StopRates();CancelAssistant();InvalidateExternal();};
   Loaded+=delegate{SetUp();timer.Start();SampleNow();};
   Closed+=delegate{timer.Stop();EndCanary("Выход");NetworkChangeCleanup();};
-  PreviewKeyDown+=(o,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!e.IsRepeat){e.Handled=true;Commands();return;}if(e.Key==Key.Space&&!e.IsRepeat&&!(e.OriginalSource is TextBox)&&!(e.OriginalSource is ButtonBase)&&!(e.OriginalSource is Plot)){TogglePause();e.Handled=true;return;}if(Keyboard.Modifiers==ModifierKeys.Control&&e.Key==Key.F){page=1;Draw();if(box!=null){box.Focus();box.SelectAll();}e.Handled=true;}};
+  PreviewKeyDown+=MainKeyDown;
   Draw();
+ }
+ void MainKeyDown(object sender,KeyEventArgs e){
+  if(e.Handled||e.IsRepeat)return;
+  var mods=Keyboard.Modifiers;
+  if(mods==ModifierKeys.Control&&e.Key==Key.K)Commands();
+  else if(mods==ModifierKeys.Control&&e.Key==Key.F){
+   if(page!=1)Navigate(1);
+   if(box!=null){box.Focus();box.SelectAll();}
+  }else if(mods==ModifierKeys.Control&&e.Key==Key.Tab)Navigate(page==9||page==1?0:9);
+  else if(mods==ModifierKeys.None&&e.Key==Key.Escape){
+   if(page==0&&currentPlot!=null&&currentPlot.SelectedTime.HasValue)currentPlot.RestoreMarker(null);
+   else if(page==1&&box!=null&&box.Text.Length>0)box.Clear();
+   else if(page==1||page==9&&networkView!=0)NetworkTab(0);
+   else if(page==8||page==4||page==6||page==7||page==2)Navigate(0);
+   else return;
+  }else if(mods==ModifierKeys.None&&e.Key==Key.Space&&!(e.OriginalSource is TextBoxBase)&&!(e.OriginalSource is ButtonBase)&&!(e.OriginalSource is Plot))TogglePause();
+  else return;
+  e.Handled=true;
  }
  bool previewOnly;
  void Persist(){
@@ -128,18 +146,32 @@ internal partial class MainWindow:Window {
  }
  void Note(string label,string info){log.Insert(0,Tuple.Create(DateTime.Now,label,info));if(log.Count>250)log.RemoveAt(log.Count-1);}
  void AdjustInterval(){
-  var interval=TimeSpan.FromSeconds(IsVisible&&WindowState!=WindowState.Minimized?(page==0?1:page==9?2:4):4);
-  if(timer.Interval!=interval)timer.Interval=interval;
+  bool open=IsVisible&&WindowState!=WindowState.Minimized;
+  bool live=mini!=null&&mini.IsVisible||open&&(page==0||page==8);
+  var interval=TimeSpan.FromSeconds(live?1:open&&(page==9||page==1)?2:4);
+  if(timer.Interval==interval)return;
+  var faster=interval<timer.Interval;
+  timer.Interval=interval;
+  if(faster&&timer.IsEnabled&&!paused&&!running&&!previewOnly)SampleNow();
+ }
+ void QueuePendingSample(){
+  if(!refreshRequested||paused||exiting)return;
+  Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{
+   if(refreshRequested&&!running&&MeasurementTiming.CanStart(sampleStartedTick,Stopwatch.GetTimestamp()))SampleNow();
+  }));
  }
  async void SampleNow(){
   if(previewOnly||paused||exiting)return;
-  if(running){return;}
+  if(running){refreshRequested=true;return;}
   long start=Stopwatch.GetTimestamp();DateTime requestedAt=DateTime.Now;if(!MeasurementTiming.CanStart(sampleStartedTick,start)){refreshRequested=true;return;}
   refreshRequested=false;sampleStartedTick=start;running=true;Sample s=null;string requestedAdapter=preferred;int revision=sampleRevision,networkRevision=NetworkRevision;
   bool failed=false;
   try{s=await Task.Run(()=>Network.Read(requestedAdapter));message="Windows не нашла подходящее подключение. Проверь Wi-Fi или кабель.";}
   catch(Exception){failed=true;message="Windows не вернула данные адаптера. Повторю автоматически.";}
-  running=false;if(!MeasurementTiming.AcceptEpoch(revision,sampleRevision,networkRevision,NetworkRevision,paused,exiting,requestedAdapter,preferred)){if(!paused&&!exiting)refreshRequested=true;return;}
+  running=false;
+  // Coalesce missed ticks after slow replies. The monotonic guard still limits starts to one per second.
+  QueuePendingSample();
+  if(!MeasurementTiming.AcceptEpoch(revision,sampleRevision,networkRevision,NetworkRevision,paused,exiting,requestedAdapter,preferred)){if(!paused&&!exiting)refreshRequested=true;return;}
   if(!MeasurementTiming.Fresh(start,requestedAt,Stopwatch.GetTimestamp(),DateTime.Now,MeasurementTiming.LiveAgeSeconds)||s!=null&&!MeasurementTiming.Fresh(s.CounterTick,s.At,Stopwatch.GetTimestamp(),DateTime.Now,MeasurementTiming.LiveAgeSeconds)){if(!sampleInvalidated)InvalidateLiveReading();else refreshRequested=true;return;}
   bool resumed=sampleInvalidated;sampleInvalidated=false;sampleNetworkRevision=networkRevision;
   if(resumed){history.Clear();connectionStatus.Reset();quick=null;
@@ -147,6 +179,7 @@ internal partial class MainWindow:Window {
    if(s!=null&&incidentPoints.Count>0&&incidentPoints.Last().At<s.At.AddTicks(-1)){incidentPoints.Add(new IncidentPoint(null,s.At.AddTicks(-1)));if(incidentPoints.Count>480)incidentPoints.RemoveAt(0);}
   }
   if(now!=null&&(s==null||s.Id!=now.Id||s.Dns!=now.Dns||s.PrivacyDns!=now.PrivacyDns||s.Tunnel!=now.Tunnel||s.Gateway!=now.Gateway||!MeasurementTiming.WallContinuous(now.CounterTick,now.At,s.CounterTick,s.At))){InvalidateExternal();routerRows=null;routerError=false;profileMessage=null;lastLeader=null;}
+  if(now!=null&&(s==null||s.Id!=now.Id))ClearDailyUsage();
   ObserveConnection(s,failed);
   SecurityMonitor(s);WatchPrivacy(s);
   RememberIncidentPoint(s);
@@ -172,13 +205,17 @@ internal partial class MainWindow:Window {
    CountWeek(s,false);history.Add(s.Measurement());if(history.Count>960)history.RemoveAt(0);
   }
   TrackSelectedDevice();
+  if(rateSession==null&&TrafficVisible())LoadFlows();
   RefreshTray();if(!IsVisible||WindowState==WindowState.Minimized)return;
-  if(page==6&&rateSession!=null)return;
+  if(page==6&&(rateSession!=null||HasFreshSample&&flowTick!=0&&lastDrawnNetwork==now.Id))return;
   if(page==5&&(labTab==2||labTab==3)&&lastDrawnNetwork==(now==null?null:now.Id))return;
 
   if(page==4&&historyTab==2&&DateTime.UtcNow<nextReportRefresh)return;
-  if(Mouse.LeftButton==MouseButtonState.Pressed&&IsMouseOver||Mouse.Captured is ContextMenu)return;
-  if(now==null||box==null||!box.IsKeyboardFocusWithin){
+  if(Mouse.LeftButton==MouseButtonState.Pressed&&IsMouseOver||Mouse.Captured is ContextMenu){
+   if(page==0)RefreshOverview();
+   return;
+  }
+  if(now==null||box==null||!box.IsKeyboardFocusWithin||lastDrawnNetwork!=now.Id){
    DrawView(true);
    if(currentPlot!=null&&IsActive&&!paused&&MotionEnabled)currentPlot.NewReading=true;
   }
@@ -252,7 +289,7 @@ internal partial class MainWindow:Window {
   if(changed){
    FadeIn(body);
    if(n==0)TracePlot(currentPlot);
-   if(n==9&&!previewOnly&&IsVisible&&now!=null&&(DateTime.Now-now.At).TotalSeconds>=2)SampleNow();
+   if(n==1&&box!=null){box.Focus();box.SelectAll();}
   }
  }
  void TracePlot(Plot graph){
@@ -265,8 +302,10 @@ internal partial class MainWindow:Window {
   TrackDiscovery();
   if(page!=8){CancelAssistant();assistantAnswer=null;}
   AdjustInterval();SyncRates();
+  if(sample&&page==1&&box!=null&&now!=null&&lastDrawnNetwork==now.Id){UpdateRows();return;}
   if(sample&&(RefreshOverview()||RefreshNetworkList()||RefreshHealthSummary()))return;
   networkListBody=null;healthSummaryBody=null;
+  if(page!=1){rows=null;searchCount=searchEmpty=null;searchRows.Clear();}
   monitorNetwork=null;
   var focusedPlot=Keyboard.FocusedElement as Plot;
   var focusedCard=Keyboard.FocusedElement as Button;
@@ -289,13 +328,17 @@ internal partial class MainWindow:Window {
    root=new DockPanel{Margin=WindowState==WindowState.Maximized?new Thickness(17,15,17,15):new Thickness(12,7,12,8)};
    root.Children.Add(Header());
    view=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+   StyleScroll(view);
    view.SizeChanged+=(sender,e)=>AdaptOverviewHeight(e.NewSize.Height);root.Children.Add(view);Content=root;
   }
-  if(page==0||page==6||page==8||page==9||page==5&&labTab==4){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
+  if(page==0||page==1||page==6||page==8||page==9||page==5&&labTab==4){signal=null;SyncSignal();}else if(page!=4||historyTab!=2)body.Children.Add(Heading());
   if(page!=0||now==null){tiles.Clear();currentPlot=null;liveDown=liveUp=null;}
   externalButton=null;
   if(page==0){if(now!=null)Overview();else body.Children.Add(Lens(DiagnosisPanel()));}
-  if(page==8)HealthView();else if(page==9)MyNetwork();else if(page==5)Lab(incidentCardTime);else if(page==4)HistoryView(incidentCardTime);else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3){networkView=1;MyNetwork();}else if(now!=null&&page==1)Inventory();
+  if(page==8)HealthView();else if(page==9)MyNetwork();else if(page==5)Lab(incidentCardTime);else if(page==4)HistoryView(incidentCardTime);else if(page==2||page==6||page==7)ConsoleView();else if(now!=null&&page==3){networkView=1;MyNetwork();}else if(page==1){
+   if(now!=null)Inventory();
+   else body.Children.Add(Lens(Stack(Desc(Bi("Поиск будет доступен после подключения.","Search will be available when connected.")),Btn(Bi("‹ Моя сеть","‹ My Network"),()=>NetworkTab(0)))));
+  }
   else if(page==0&&now==null)body.Children.Add(Line(Btn("Контроль",MonitorPage),Btn("Виджет",ToggleMini)));
 
   if(page==0&&now!=null&&tile!=null&&tile.StartsWith("metric-"))foreach(var item in tiles)if(tile.Equals(item.Tag))item.Focus();
@@ -332,7 +375,11 @@ internal partial class MainWindow:Window {
  bool monitorWifi;
  int monitorMode,monitorMinutes;
  TextBlock monitorPrimary,monitorReadout,monitorSummary,monitorCaption,monitorUnit;
- Button monitorReturn;
+ Button monitorReturn,monitorPeriod;
+ TextBlock monitorPrimaryName;
+ readonly Viewbox[] metricValues=new Viewbox[4];
+ string[] metricTitles,metricSuffixes;
+ Brush selectedMetric;
  static void SetText(TextBlock block,string text){if(block.Text!=text)block.Text=text;}
  static void SetLabel(ContentControl control,string text){if(!Equals(control.Content,text))control.Content=text;}
  static void SetVisible(UIElement element,bool visible){var state=visible?Visibility.Visible:Visibility.Collapsed;if(element.Visibility!=state)element.Visibility=state;}
@@ -361,51 +408,63 @@ internal partial class MainWindow:Window {
   return true;
  }
  void UpdateOverviewData(){
-  var names=MonitorNames();var units=MonitorUnits();
-  monitorData=history.Where(x=>x.Id==now.Id&&(now.At-x.At).TotalSeconds>=0&&(now.At-x.At).TotalSeconds<=minutes*60+2).ToList();
-  for(int j=0;j<4;j++){
-   bool fresh=HasFreshSample;var value=fresh?F(MonitorValue(now,j)):"—";
-   if(fresh&&j==0&&double.IsNaN(MonitorValue(now,j)))value=now.Probe?Bi("Нет ответа","Timeout"):Bi("Нет данных","No data");
-   SetText(monitorNumbers[j],value);SetVisible(monitorUnits[j],fresh&&!double.IsNaN(MonitorValue(now,j)));
-   bool selected=mode==j+1;
-   SetColor(monitorNames[j],B(selected?MonitorAccent(j):sub));
-   var borderColor=B(tiles[j].IsKeyboardFocused?fg:selected?MonitorAccent(j):edge);if(!ReferenceEquals(monitorCells[j].BorderBrush,borderColor))monitorCells[j].BorderBrush=borderColor;
-   var thickness=tiles[j].IsKeyboardFocused?new Thickness(1):selected?new Thickness(0,0,0,2):new Thickness(0);if(monitorCells[j].BorderThickness!=thickness)monitorCells[j].BorderThickness=thickness;
-   var accessible=L(names[j])+" "+value+" "+units[j]+(selected?", "+L("Выбрано"):"");
-   if(System.Windows.Automation.AutomationProperties.GetName(tiles[j])!=accessible)System.Windows.Automation.AutomationProperties.SetName(tiles[j],accessible);
-  }
+  var units=metricSuffixes;
+  if(monitorData==null)monitorData=new List<Sample>(history.Count);
+  monitorData.Clear();
+  var cutoff=Math.Max(0,now.At.Ticks-minutes*TimeSpan.TicksPerMinute);
+  foreach(var point in history)if(point.Id==now.Id&&point.At.Ticks>=cutoff&&point.At<=now.At)monitorData.Add(point);
   int index=mode==0?1:mode-1;
   Func<Sample,double> get=x=>MonitorValue(x,index);
   bool low=mode==4&&now.Wifi;
-  var valid=monitorData.Where(x=>!double.IsNaN(get(x))).ToList();
+  int count=monitorData.Count,valid=0;
+  var values=new double[count];var secondary=new double[count];var times=new DateTime[count];
   monitorPeak=null;double sum=0;
-  foreach(var point in valid){sum+=get(point);if(monitorPeak==null||(low?get(point)<get(monitorPeak):get(point)>get(monitorPeak)))monitorPeak=point;}
+  for(int i=0;i<count;i++){
+   var point=monitorData[i];double v=get(point);
+   values[i]=v;secondary[i]=mode==0?point.Up:double.NaN;times[i]=point.At;
+   if(double.IsNaN(v))continue;
+   valid++;sum+=v;
+   if(monitorPeak==null||(low?v<get(monitorPeak):v>get(monitorPeak)))monitorPeak=point;
+  }
   SetEnabled(monitorFind,monitorPeak!=null);
-  var quality=LinkQuality.Measure(monitorData);
+  var quality=mode==1?LinkQuality.Measure(monitorData):default(LinkQuality);
   SetText(monitorSummary,!HasFreshSample?Bi("Нет свежих замеров","No recent readings"):mode==1?L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":" "+Locale.Ms)+
    "  ·  "+Bi("Потери","Loss")+" "+F(quality.MissedPercent)+(quality.Attempts==0?"":"%"):
    L(low?"Минимум":"Максимум")+" "+(monitorPeak==null?"—":F(get(monitorPeak))+" "+units[index])+
-   "  ·  "+L("В среднем")+" "+(monitorPeak==null?"—":F(sum/valid.Count)+" "+units[index]));
-  monitorSummary.ToolTip=mode==1?Bi("Без ответа: ","Unanswered: ")+(quality.Attempts==0?"—":quality.Missed+"/"+quality.Attempts)+". "+L("Роутер может фильтровать пинг."):L("Замеров")+": "+valid.Count;
-  currentPlot.ReplaceSeries(monitorData.Select(get).ToArray(),monitorData.Select(z=>mode==0?z.Up:double.NaN).ToArray(),
-    monitorData.Select(z=>z.At).ToArray(),MonitorAccent(index));
-  var incident=ConnectionIncident.Find(incidentPoints).FirstOrDefault();
-  SetLabel(monitorIncident,incident==null?Bi("История ›","History ›"):Bi("Последний сбой · ","Last disruption · ")+incident.Start.ToString("HH:mm"));
+   "  ·  "+L("В среднем")+" "+(monitorPeak==null?"—":F(sum/valid)+" "+units[index]));
+  monitorSummary.ToolTip=mode==1?Bi("Без ответа: ","Unanswered: ")+(quality.Attempts==0?"—":quality.Missed+"/"+quality.Attempts)+". "+L("Роутер может фильтровать пинг."):L("Замеров")+": "+valid;
+  currentPlot.ReplaceSeries(values,secondary,times,MonitorAccent(index));
+  if(currentPlot.IsMouseOver)PreviewReading(currentPlot,Mouse.GetPosition(currentPlot).X);
+  var latest=ConnectionIncident.LatestStart(incidentPoints);
+  SetLabel(monitorIncident,latest.HasValue?Bi("Последний сбой · ","Last disruption · ")+latest.Value.ToString("HH:mm")+"  ›":Bi("История ›","History ›"));
   UpdateMonitorPoint();
  }
  void UpdateMonitorPoint(){
   if(now==null||currentPlot==null)return;
-  var selected=currentPlot.SelectedTime;
-  var point=selected.HasValue&&monitorData!=null?monitorData.FirstOrDefault(x=>x.At==selected.Value):null;
+  var markedTime=currentPlot.SelectedTime;
+  var point=markedTime.HasValue&&monitorData!=null?monitorData.FirstOrDefault(x=>x.At==markedTime.Value):null;
   if(point==null)point=now;
   int index=mode==0?1:mode-1;double value=MonitorValue(point,index);
-  bool historical=selected.HasValue&&(point.At!=now.At||!HasFreshSample);bool usable=historical||HasFreshSample;
+  bool historical=markedTime.HasValue&&(point.At!=now.At||!HasFreshSample);bool usable=historical||HasFreshSample;
+  for(int j=0;j<4;j++){
+   var measured=MonitorValue(point,j);
+   bool known=usable&&!double.IsNaN(measured);
+   var reading=known?F(measured):usable&&j==0?(point.Probe?Bi("Нет ответа","Timeout"):Bi("Нет данных","No data")):"—";
+   SetText(monitorNumbers[j],reading);SetVisible(monitorUnits[j],known);
+   bool selected=mode==j+1;
+   var accent=historical?amber:MonitorAccent(j);
+   SetColor(monitorNames[j],B(selected?accent:sub));
+   var line=B(selected?accent:edge);
+   if(monitorCells[j].BorderBrush!=line)monitorCells[j].BorderBrush=line;
+   var accessible=L(metricTitles[j])+" "+reading+(known?" "+metricSuffixes[j]:"")+(selected?", "+L("Выбрано"):"");
+   if(System.Windows.Automation.AutomationProperties.GetName(tiles[j])!=accessible)System.Windows.Automation.AutomationProperties.SetName(tiles[j],accessible);
+  }
   SetText(monitorPrimary,!usable?"—":index==0&&double.IsNaN(value)?(point.Probe?Bi("Нет ответа","Timeout"):Bi("Нет данных","No data")):F(value));
   SetVisible(monitorUnit,usable&&!double.IsNaN(value));
   var stamp=point.At.ToString(point.At.Date==now.At.Date?"HH:mm:ss":"dd.MM HH:mm:ss");
   SetText(monitorCaption,(historical?Bi("История · ","History · "):usable?Bi("Сейчас · ","Live · "):paused?Bi("Пауза · ","Paused · "):Bi("Последний замер · ","Last reading · "))+stamp);
   SetColor(monitorCaption,B(historical?amber:sub));SetVisible(monitorReturn,historical);
-  SetText(monitorReadout,mode==0&&usable?"↑ "+F(point.Up)+" "+Locale.Mbps:"");SetVisible(monitorReadout,mode==0&&usable);
+  SetText(monitorReadout,mode==0&&usable?"↑ "+F(point.Up)+(double.IsNaN(point.Up)?"":" "+Locale.Mbps):"");SetVisible(monitorReadout,mode==0&&usable);
  }
  void AdaptOverviewHeight(double available){
   if(page!=0||currentPlot==null||available<=0)return;
@@ -414,9 +473,72 @@ internal partial class MainWindow:Window {
   double h=Math.Max(96,Math.Min(260,available-(hero>36?218:205)));
   if(Math.Abs(currentPlot.Height-h)>1)currentPlot.Height=h;
  }
+ Border previewCard;
+ TextBlock previewTime,previewValue;
+ Sample hoverReading;
+ int hoverMode;
+ Grid GraphSurface(Plot graph){
+  var layer=new Grid();
+  layer.Children.Add(graph);
+  var overlay=new Canvas{IsHitTestVisible=false,ClipToBounds=true};
+  previewTime=T("",11,sub,true);previewValue=T("",13,fg,true);hoverReading=null;
+  var line=new Border{Width=1,Background=B(sub),Opacity=.56};
+  var card=previewCard=new Border{Background=B(bg),BorderBrush=LensEdge(),BorderThickness=new Thickness(1),
+   CornerRadius=new CornerRadius(9),Padding=new Thickness(10,5,10,5),Child=Stack(previewTime,previewValue)};
+  overlay.Children.Add(line);overlay.Children.Add(card);overlay.Visibility=Visibility.Hidden;
+  layer.Children.Add(overlay);
+  graph.MouseMove+=(sender,e)=>PreviewReading(graph,e.GetPosition(graph).X);
+  graph.MouseLeave+=delegate{overlay.Visibility=Visibility.Hidden;};
+  graph.MouseLeftButtonUp+=delegate{overlay.Visibility=Visibility.Hidden;};
+  return layer;
+ }
+ void PreviewReading(Plot graph,double x){
+  if(graph!=currentPlot||previewCard==null||graph.ActualWidth<150)return;
+  var overlay=(Canvas)previewCard.Parent;
+  int i=graph.PointAt(x);
+  if(i<0||i>=monitorData.Count||x<40||x>graph.ActualWidth-6){overlay.Visibility=Visibility.Hidden;return;}
+  var point=monitorData[i];var target=graph.PositionOf(i);
+  if(hoverReading!=point||hoverMode!=mode){
+   hoverReading=point;hoverMode=mode;
+   var index=mode==0?1:mode-1;var value=MonitorValue(point,index);
+   string label=double.IsNaN(value)?(index==0&&point.Probe?Bi("Нет ответа","Timeout"):Bi("Нет данных","No data")):F(value)+" "+metricSuffixes[index];
+   if(mode==0)label="↓ "+label+"   ↑ "+F(point.Up)+(double.IsNaN(point.Up)?"":" "+Locale.Mbps);
+   SetText(previewTime,point.At.ToString(point.At.Date==now.At.Date?"HH:mm:ss":"dd.MM HH:mm:ss"));
+   SetText(previewValue,label);
+   previewCard.Measure(new Size(graph.ActualWidth-24,graph.ActualHeight));
+  }
+  var guide=(Border)overlay.Children[0];guide.Height=Math.Max(0,graph.ActualHeight-26);
+  Canvas.SetLeft(guide,target);Canvas.SetTop(previewCard,4);
+  double w=previewCard.DesiredSize.Width;
+  Canvas.SetLeft(previewCard,Math.Max(0,target+w+18<graph.ActualWidth?target+12:target-w-12));
+  if(overlay.Visibility!=Visibility.Visible){overlay.Visibility=Visibility.Visible;FadeIn(overlay);}
+ }
+ void ApplyMetric(){
+  monitorMode=mode;monitorMinutes=minutes;
+  int index=mode==0?1:mode-1;
+  bool low=mode==4&&now.Wifi;
+  currentPlot.PingMode=mode==1;currentPlot.Unit=mode==0?null:metricSuffixes[index];
+  SetText(monitorPrimaryName,mode==0?Bi("↓ Загрузка","↓ Download"):L(metricTitles[index]));
+  SetText(monitorUnit," "+metricSuffixes[index]);
+  monitorReadout.Foreground=B(blue);
+  monitorPrimaryName.Foreground=B(mode==0?purple:sub);
+  monitorFind.Header=L(low?"К минимуму":"К пику");
+  SetLabel(monitorPeriod,minutes+" "+L("мин")+"  ▾");
+  System.Windows.Automation.AutomationProperties.SetName(monitorPeriod,Bi("Период графика · ","Chart period · ")+minutes+" "+L("мин"));
+  for(int i=0;i<4;i++){
+   bool selected=mode==i+1;
+   var cell=monitorCells[i];cell.Background=selected?selectedMetric:Brushes.Transparent;
+   cell.BorderThickness=selected?new Thickness(0,0,0,2):new Thickness(0);
+   monitorNames[i].HorizontalAlignment=selected?HorizontalAlignment.Center:HorizontalAlignment.Left;
+   monitorNames[i].FontSize=selected?13:12;
+   SetVisible(metricValues[i],!selected);
+  }
+  UpdateOverviewData();
+ }
  void Overview(){
-  monitorNetwork=now.Id;monitorWifi=now.Wifi;monitorMode=mode;monitorMinutes=minutes;
-  var names=MonitorNames();var units=MonitorUnits();
+  monitorNetwork=now.Id;monitorWifi=now.Wifi;
+  var names=metricTitles=MonitorNames();var units=metricSuffixes=MonitorUnits();
+  selectedMetric=UseGlass?Refract(true):B(tint);
   tiles.Clear();
   var metrics=new UniformGrid{Columns=4,Margin=M(5,0)};
   for(int j=0;j<4;j++){
@@ -427,15 +549,11 @@ internal partial class MainWindow:Window {
    if(i==1)liveDown=liveCounter;if(i==2)liveUp=liveCounter;
    monitorUnits[i]=T(" "+units[i],11,sub);
    var number=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,Height=20,Child=Line(liveCounter,monitorUnits[i])};
-   // The active number is shown in the hero only. Retain the data-binding
-   // element so all four metrics are still up to date and accessible.
-   number.Visibility=active?Visibility.Hidden:Visibility.Visible;
-   var shell=new Border{Child=active?(UIElement)title:Stack(title,number),Padding=new Thickness(8,3,7,3),BorderThickness=active?new Thickness(0,0,0,2):new Thickness(0),
-    Background=active?(UseGlass?Refract(true):B(tint)):Brushes.Transparent,CornerRadius=new CornerRadius(9)};
-   monitorCells[i]=shell;
+   metricValues[i]=number;
+   var stack=Stack(title,number);stack.VerticalAlignment=VerticalAlignment.Center;
+   var shell=monitorCells[i]=new Border{Child=stack,Padding=new Thickness(8,3,7,3),Height=42,CornerRadius=new CornerRadius(10)};
    var button=QuietBtn("",()=>ChooseMetric(i),L("Открыть график · ")+L(names[i]),true);
    button.Tag="metric-"+i;button.Content=shell;button.Padding=new Thickness(0);button.Margin=new Thickness(1,0,1,0);button.FocusVisualStyle=null;
-   button.IsKeyboardFocusedChanged+=delegate{shell.BorderBrush=B(button.IsKeyboardFocused?fg:mode==i+1?MonitorAccent(i):edge);shell.BorderThickness=button.IsKeyboardFocused?new Thickness(1):mode==i+1?new Thickness(0,0,0,2):new Thickness(0);};
    button.PreviewKeyDown+=(sender,e)=>{
     if(e.Key!=Key.Left&&e.Key!=Key.Right)return;
     e.Handled=true;ChooseMetric((i+(e.Key==Key.Right?1:3))%4);
@@ -451,23 +569,22 @@ internal partial class MainWindow:Window {
    Height=120,Times=new DateTime[0],UseSpectrum=false,PingMode=mode==1,StickyMarker=true,HistoryInk=amber,Unit=mode==0?null:unit};
   currentPlot=graph;if(view!=null)AdaptOverviewHeight(view.ActualHeight);
   graph.MarkerChanged=i=>{if(ReferenceEquals(graph,currentPlot))UpdateMonitorPoint();};
-  graph.ToolTip=Bi("Нажми на график, чтобы выбрать прошлый замер. Escape вернёт текущий.","Click the chart to select a past reading. Escape returns to live.");
-  bool low=mode==4&&now.Wifi;
-  monitorFind=new MenuItem{Header=L(low?"К минимуму":"К пику")};
+  var plotLayer=GraphSurface(graph);
+  monitorFind=new MenuItem();
   monitorFind.Click+=delegate{
    if(monitorPeak==null)return;
    currentPlot.RestoreMarker(monitorPeak.At);currentPlot.Focus();currentPlot.InvalidateVisual();
   };
-  var period=QuietBtn(minutes+" "+L("мин")+"  ▾",()=>{},Bi("Период графика","Chart period"));period.Tag="overview-period";System.Windows.Automation.AutomationProperties.SetName(period,Bi("Период графика · ","Chart period · ")+minutes+" "+L("мин"));
+  var period=monitorPeriod=QuietBtn("",()=>{},Bi("Период графика","Chart period"));period.Tag="overview-period";
   period.Click+=delegate{
-   var menu=new ContextMenu();
+   var menu=PanelMenu();
    foreach(int length in new[]{1,5,15}){int span=length;var item=new MenuItem{Header=span+" "+L("мин"),IsCheckable=true,IsChecked=minutes==span};
-    item.Click+=delegate{minutes=span;Draw();TracePlot(currentPlot);};menu.Items.Add(item);}
+    item.Click+=delegate{if(minutes==span)return;minutes=span;ApplyMetric();TracePlot(currentPlot);};menu.Items.Add(item);}
    menu.PlacementTarget=period;menu.IsOpen=true;
   };
   var options=QuietBtn("•••",()=>{},Bi("Действия графика","Chart actions"));options.Tag="overview-chart-actions";
   System.Windows.Automation.AutomationProperties.SetName(options,Bi("Действия графика","Chart actions"));
-  var chartMenu=new ContextMenu();
+  var chartMenu=PanelMenu();
   Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=label};item.Click+=delegate{action();};chartMenu.Items.Add(item);};
   chartMenu.Items.Add(monitorFind);add(L("История"),()=>OpenHistory(0));
   add(L("Загрузка и отдача на одном графике"),()=>SelectPlot(0));add(L("Детали сети"),Info);
@@ -477,20 +594,21 @@ internal partial class MainWindow:Window {
   var chartActions=Line(monitorReturn,period,options);
   monitorCaption=T("",12,sub);monitorCaption.Margin=M(2,0);
   monitorSummary=T("",12,sub);monitorSummary.Margin=M(2,0);
-  var primaryName=T(mode==0?Bi("Трафик","Traffic"):L(names[index]),13,sub,true);
+  var primaryName=monitorPrimaryName=T("",13,sub,true);
   primaryName.Margin=M(0,0);
   var details=new Viewbox{StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,Child=Stack(monitorCaption,monitorReadout),HorizontalAlignment=HorizontalAlignment.Right};
-  var valueLine=Between(Stack(primaryName,primary),Stack(chartActions,details));valueLine.Margin=M(3,0);
+  var fit=new Viewbox{Child=primary,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left};
+  var valueLine=Between(Stack(primaryName,fit),Stack(chartActions,details));valueLine.Margin=M(3,0);
   monitorIncident=QuietBtn("",()=>{
    var incident=ConnectionIncident.Find(incidentPoints).FirstOrDefault();
    OpenHistory(0);if(incident!=null)OpenIncident(incident);
   },Bi("История измерений","Measurement history"));monitorIncident.Tag="overview-history";
   monitorIncident.Margin=new Thickness(0);monitorIncident.Padding=new Thickness(7,3,7,3);
   var footer=Between(monitorSummary,monitorIncident);footer.Margin=M(3,0);
-  var layout=Stack(DiagnosisPanel(),valueLine,graph,Rule(0,1),metrics,footer);
+  var layout=Stack(DiagnosisPanel(),valueLine,plotLayer,Rule(0,1),metrics,footer);
   var surface=Lens(layout);
   body.Children.Add(surface);
-  UpdateOverviewData();
+  ApplyMetric();
  }
  Grid Pair(string name,string value){var g=Between(T(name,13,sub),T(value,13,fg,true));g.Margin=M(7,7);return g;}
  void Journal(){

@@ -16,11 +16,20 @@ internal class Plot:FrameworkElement {
  }
  public DateTime[] Times;
  double Fraction(int i){
-  if(Times!=null&&Times.Length>1&&Times[Times.Length-1]>Times[0])
+  if(Times!=null&&Times.Length==a.Length&&Times.Length>1&&Times[Times.Length-1]>Times[0])
    return Math.Max(0,Math.Min(1,(Times[i]-Times[0]).TotalSeconds/(Times[Times.Length-1]-Times[0]).TotalSeconds));
   return i/(double)Math.Max(1,a.Length-1);
  }
  int Nearest(double fraction){
+  // Live series are ordered; irregular sample intervals must remain visible after a timeout.
+  if(StickyMarker&&Times!=null&&Times.Length==a.Length&&a.Length>1){
+   int lo=0,hi=a.Length-1;
+   while(lo<hi){
+    int mid=(lo+hi)/2;
+    if(Fraction(mid)<fraction)lo=mid+1;else hi=mid;
+   }
+   return lo>0&&fraction-Fraction(lo-1)<=Fraction(lo)-fraction?lo-1:lo;
+  }
   int best=0;double distance=double.MaxValue;
   for(int j=0;j<a.Length;j++){
    double delta=Math.Abs(Fraction(j)-fraction);
@@ -28,6 +37,8 @@ internal class Plot:FrameworkElement {
   }
   return best;
  }
+ internal int PointAt(double x){return a.Length==0?-1:Nearest((x-43)/Math.Max(1,ActualWidth-54));}
+ internal double PositionOf(int i){return 43+Math.Max(1,ActualWidth-54)*Fraction(i);}
  public DateTime? HighlightedStart,HighlightedEnd;
  public bool PingMode,UseSpectrum,StickyMarker;
  public string HistoryInk;
@@ -66,12 +77,14 @@ internal class Plot:FrameworkElement {
  internal bool MoveMarker(Key key){
   if(a.Length==0)return false;
   if(key==Key.Escape){cursor=-1;if(!StickyMarker)Keyboard.ClearFocus();}
+  else if(key==Key.Home)cursor=0;
+  else if(key==Key.End)cursor=StickyMarker?-1:a.Length-1;
   else if(key==Key.Left||key==Key.Right)cursor=Math.Max(0,Math.Min(a.Length-1,(cursor<0?a.Length-1:cursor)+(key==Key.Left?-1:1)));
   else return false;
   if(StickyMarker){if(cursor==a.Length-1)cursor=-1;if(MarkerChanged!=null)MarkerChanged(cursor<0?a.Length-1:cursor);}
   InvalidateVisual();return true;
  }
- static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##");}
+ static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##",Locale.NumberCulture);}
  internal void SetSparklineValues(double[] values){a=values;InvalidateVisual();}
  internal void ReplaceSeries(double[] values,double[] secondary,DateTime[] timestamps,string color){
   var selected=SelectedTime;
@@ -81,7 +94,6 @@ internal class Plot:FrameworkElement {
   a=values;b=secondary;Times=timestamps;
   cursor=selected.HasValue?Array.IndexOf(Times,selected.Value):-1;
   if(((SolidColorBrush)first).Color!=next)first=BrushOf(color);
-  if(StickyMarker&&MarkerChanged!=null)MarkerChanged(cursor<0?a.Length-1:cursor);
   InvalidateVisual();
  }
  static bool SameSeries(double[] left,double[] right){if(ReferenceEquals(left,right))return true;if(left==null||right==null||left.Length!=right.Length)return false;for(int i=0;i<left.Length;i++)if(!left[i].Equals(right[i]))return false;return true;}
@@ -90,7 +102,7 @@ internal class Plot:FrameworkElement {
   dc.DrawText(new FormattedText(label,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,muted,VisualTreeHelper.GetDpi(this).PixelsPerDip),new Point(x,y));
  }
  protected override void OnRender(DrawingContext dc){
-  if(ActualWidth<55||ActualHeight<12)return;
+  if(ActualWidth<55||ActualHeight<(b==null?12:38))return;
   bool full=b!=null;double left=full?43:2,top=full?10:3,h=ActualHeight-top-(full?26:3),width=ActualWidth-left-(full?11:3);
   dc.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
   double highest=Maximum(b,Maximum(a,double.NegativeInfinity));
@@ -140,7 +152,7 @@ internal class Plot:FrameworkElement {
     var path=new StreamGeometry();
     using(var line=path.Open()){
      while(pos<series.Length&&!double.IsNaN(series[pos])){
-      var q=new Point(left+width*(full?Fraction(pos):pos/(double)Math.Max(1,series.Length-1)),top+h*(1-series[pos]/max));
+      var q=new Point(left+width*Fraction(pos),top+h*(1-series[pos]/max));
       if(pos==start){origin=q;line.BeginFigure(q,true,false);}
       else if(MarkerChanged!=null)line.LineTo(q,true,false);
       else{

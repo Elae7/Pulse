@@ -22,7 +22,7 @@ internal partial class MainWindow {
     (mini!=null&&mini.IsVisible&&CurrentMode==1));
  }
  void SyncRates(){
-  if(!TrafficVisible()){StopRates();rateError="";}
+  if(!TrafficVisible()){if(rateSession!=null||ratesReady||liveRates.Count>0)StopRates();rateError="";}
  }
  void StopRates(){
   var session=rateSession;

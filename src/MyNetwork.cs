@@ -149,7 +149,7 @@ internal partial class MainWindow {
   System.Windows.Automation.AutomationProperties.SetName(refresh,Bi("Обновить записи Windows","Refresh Windows records"));
   refresh.Tag="network-refresh";refresh.IsEnabled=!paused&&!running&&DateTime.UtcNow>=manualNext;
   var views=new[]{Bi("Список","List"),Bi("Карта","Map"),Bi("Радар","Radar"),Bi("Трафик","Traffic")};
-  var viewMenu=new ContextMenu();var selectView=QuietBtn(views[networkView]+"  ▾",()=>viewMenu.IsOpen=true,Bi("Вид сети","Network view"));
+  var viewMenu=PanelMenu();var selectView=QuietBtn(views[networkView]+"  ▾",()=>viewMenu.IsOpen=true,Bi("Вид сети","Network view"));
   selectView.Tag="network-view";System.Windows.Automation.AutomationProperties.SetName(selectView,Bi("Вид сети · ","Network view · ")+views[networkView]);viewMenu.PlacementTarget=selectView;
   for(int n=0;n<views.Length;n++){
    int slot=n;var item=new MenuItem{Header=views[n],IsCheckable=true,IsChecked=networkView==n};
@@ -218,7 +218,7 @@ internal partial class MainWindow {
   networkProfile=T("",12,amber);networkProfile.TextWrapping=TextWrapping.Wrap;panel.Children.Add(networkProfile);
   networkSelectionPanel=Stack();panel.Children.Add(networkSelectionPanel);networkSelectionKey=null;
   networkRows.Clear();networkRowsPanel=Stack();networkOlderPanel=Stack();panel.Children.Add(networkRowsPanel);
-  networkPast=QuietBtn("",()=>{olderExpanded=!olderExpanded;DrawView(true);});networkPast.Tag="network-older";networkPast.Margin=M(6,0);panel.Children.Add(networkPast);
+  networkPast=QuietBtn("",()=>{olderExpanded=!olderExpanded;DrawView(true);});networkPast.Tag="network-older";networkPast.Margin=M(4,0);panel.Children.Add(networkPast);
   panel.Children.Add(networkOlderPanel);networkAll=Btn(Bi("Все записи","All records"),()=>Navigate(1));panel.Children.Add(networkAll);
   body.Children.Add(Lens(panel));RefreshNetworkList();
  }
@@ -230,7 +230,7 @@ internal partial class MainWindow {
   var discovery=DiscoveryStatus();SetText(networkDiscovery,discovery);SetVisible(networkDiscovery,discovery.Length>0);
   SetVisible(networkSettings,discoveryPhase=="profile-failed");SetEnabled(networkSettings,!previewOnly);
   string prompt=watchPinned?Bi("Сообщим, когда устройство снова ответит","We’ll tell you when it replies again"):
-   Bi("Найдено записей: ","Device records: ")+now.Devices.Count+Bi(" · Обновлено "," · Refreshed ")+now.At.ToString("HH:mm")+"\n"+Bi("Без проверки связи нельзя узнать, в сети ли устройство.","A device record does not confirm it is online.");
+   Bi("Записи Windows · ","Windows records · ")+now.Devices.Count+"   ·   "+now.At.ToString("HH:mm:ss")+"   ·   "+Bi("Список может включать отключённые устройства","Some devices may be offline");
   SetText(networkHint,paused?L("Замеры на паузе"):!HasFreshSample?Bi("Последний список Windows · ","Last Windows list · ")+now.At.ToString("HH:mm")+"\n"+Bi("Сейчас нет свежих данных.","No recent network data."):prompt);SetText(networkProfile,profileMessage??"");SetVisible(networkProfile,profileMessage!=null);
   var selected=now.Devices.FirstOrDefault(d=>d.Ip==watchIp&&d.Mac==watchMac);UpdateNetworkSelection(selected);
   var focused=Keyboard.FocusedElement as Button;var oldOffset=view==null?0:view.VerticalOffset;
@@ -274,15 +274,17 @@ internal partial class MainWindow {
   row.Button.Tag="network-device-"+key;row.Name=T("",13,fg,true);row.Type=T("",12,sub);row.State=T("",12,sub,true);
   row.Kind=KindOf(d);row.Replied=RecentlyReplied(d);row.Content=Columns(new[]{-1.0,1,-1.0,-1},DeviceIcon(d,row.Replied?green:purple,17),Stack(row.Name,row.Type),row.State,T(" ›",15,sub));row.Button.Content=row.Content;
   row.Button.MouseEnter+=delegate{SetColor(row.Name,B(purple));};row.Button.MouseLeave+=delegate{SetColor(row.Name,B(fg));};
-  row.Button.Padding=new Thickness(7,5,7,5);row.Button.Margin=M(0,0);row.Button.BorderThickness=new Thickness(0,0,0,1);row.Button.BorderBrush=B(edge);
+  row.Button.Padding=new Thickness(7,4,7,4);row.Button.Margin=M(0,0);row.Button.BorderThickness=new Thickness(0,0,0,1);row.Button.BorderBrush=B(edge);
   if(IsFresh(d)&&!labels.ContainsKey(d.Mac)&&firstSeen.ContainsKey(d.Mac)&&firstSeen[d.Mac]==now.At&&MotionEnabled)row.Button.Loaded+=delegate{FadeIn(row.Button);};
   return row;
  }
  void UpdateNetworkRow(NetworkRow row,Device d){
   var name=DeviceName(d);var type=DeviceTypeName(d);var state=DeviceState(d);bool reply=RecentlyReplied(d);var kind=KindOf(d);
+  bool fresh=HasFreshSample&&IsFresh(d)&&!labels.ContainsKey(d.Mac)&&d.Ip!=now.Ip&&d.Ip!=now.Gateway;
+  if(fresh)type=Bi("Новое устройство","New device")+" · "+type;
+  SetColor(row.Type,B(fresh?green:sub));
   SetText(row.Name,name);SetText(row.Type,type);SetText(row.State,state);SetColor(row.State,B(reply?green:sub));
   if(row.Kind!=kind||row.Replied!=reply){row.Content.Children.RemoveAt(0);var icon=DeviceIcon(d,reply?green:purple,17);Grid.SetColumn(icon,0);row.Content.Children.Insert(0,icon);row.Kind=kind;row.Replied=reply;}
-  bool fresh=IsFresh(d)&&!labels.ContainsKey(d.Mac)&&d.Ip!=now.Ip&&d.Ip!=now.Gateway;
   var hint=d.Ip+" · "+IdentityHint(d)+(fresh?Bi(" · адрес мог измениться"," · address may have changed"):"");if(row.Hint!=hint){row.Hint=hint;row.Button.ToolTip=hint;}
   var accessible=name+" "+type+" "+state;if(row.Accessible!=accessible){row.Accessible=accessible;System.Windows.Automation.AutomationProperties.SetName(row.Button,accessible);}
   SetEnabled(row.Button,!watchBusy);

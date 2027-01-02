@@ -85,6 +85,23 @@ internal sealed class ConnectionIncident {
   }
  }
 
+ // Dashboard only needs a timestamp. Build full segments and diffs when the user opens history.
+ internal static DateTime? LatestStart(List<IncidentPoint> points){
+  if(points.Count==0)return null;
+  int end=points.Count-1;
+  var cutoff=points[end].At.AddMinutes(-5);
+  for(int i=end;i>=0;i--){
+   if(i<end&&points[i].At>=points[i+1].At)return null;
+   if(points[i].IsBad){
+    bool recovered=i<end&&points[i+1].Follows(points[i]);
+    if(points[recovered?i+1:i].At<cutoff)return null;
+    while(i>0&&points[i-1].IsBad&&points[i].Follows(points[i-1]))i--;
+    return points[i].At;
+   }
+   if(points[i].At<cutoff)return null;
+  }
+  return null;
+ }
  internal static List<ConnectionIncident> Find(List<IncidentPoint> points){
   var incidents=new List<ConnectionIncident>();
   if(points.Count==0)return incidents;

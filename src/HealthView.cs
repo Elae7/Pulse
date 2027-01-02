@@ -67,26 +67,72 @@ internal partial class MainWindow {
  void UpdateHealthHeadline(AssistantReading reading){
   SetText(healthTitle,reading.Title(Locale.English));
   SetText(healthSource,Bi("Связь до роутера","Connection to router")+(reading.HasFreshReadings&&now!=null?" · "+now.At.ToString("HH:mm:ss"):""));
-  SetText(healthSite,HealthSiteBrief(reading));
-  if(!Equals(healthSite.ToolTip,reading.Website(Locale.English)))healthSite.ToolTip=reading.Website(Locale.English);
+  SetText(healthSite,HealthSiteBrief(reading)+(reading.SiteStatus==SiteEvidence.Fresh?" · "+externalAt.ToLocalTime().ToString("HH:mm:ss"):""));
+  var hint=reading.Website(Locale.English);if(!Equals(healthSite.ToolTip,hint))healthSite.ToolTip=hint;
   SetText(healthUncertainty,reading.Uncertainty(Locale.English));SetText(healthNext,reading.Rule(Locale.English));
   var dot=B(reading.NeedsAttention?amber:reading.Steady?green:sub);if(!ReferenceEquals(healthDot.Background,dot))healthDot.Background=dot;
   SetLabel(externalButton,paused?Bi("Возобновить","Resume"):externalRunning?Bi("Проверяю…","Checking…"):Bi("Проверить интернет","Check internet"));
   SetEnabled(externalButton,paused||!externalRunning&&HasFreshSample&&!previewOnly);
  }
  bool RefreshHealthSummary(){
-  if(page!=8||healthExpanded||assistantExpanded||healthSummaryBody==null||body!=healthSummaryBody||healthSummaryNetwork!=(now==null?null:now.Id))return false;
-  PrepareAssistantContext();UpdateHealthHeadline(CurrentAssistantReading());return true;
- }
- void HealthView(){
-  PrepareAssistantContext();healthMoreChecks=null;healthCopy=null;assistantAction=null;assistantCancel=null;
-  healthSummaryBody=body;healthSummaryNetwork=now==null?null:now.Id;
+  if(page!=8||healthSummaryBody==null||body!=healthSummaryBody||healthSummaryNetwork!=(now==null?null:now.Id))return false;
+  PrepareAssistantContext();
+  if(assistantExpanded&&(assistantAnswer!=displayedAssistantAnswer||(assistantRequest!=null)!=(assistantCancel!=null)))return false;
   var reading=CurrentAssistantReading();
+  UpdateHealthHeadline(reading);
+  if(healthExpanded)UpdateHealthDetails(reading);
+  if(assistantExpanded)UpdateAssistantBox(reading);
+  return true;
+ }
+
+ TextBlock healthObservation,healthFacts,healthRemote,healthHints;
+ Button healthExport;
+ static string HealthNote(){
+  return Bi("Сайты проверяются через системное подключение. Оно может отличаться от выбранного адаптера. DNS может брать адрес из кэша. Время HTTPS включает ответ сайта. Потери считаются только по выполненным запросам к роутеру.",
+   "Website tests use the system connection, which may differ from the selected adapter. DNS may use a cached address. HTTPS includes the site's response time. Loss counts only measured router probes.");
+ }
+ // Keep focus and pointer capture on the same buttons while the readings change.
+ void UpdateHealthDetails(AssistantReading reading,Button copy=null){
   var quality=new LinkQuality{Attempts=reading.Attempts,Missed=reading.Missed,Jitter=reading.Jitter??double.NaN};
   var peak=reading.Peak??double.NaN;int threshold=reading.Threshold;
   var site=reading.SiteStatus==SiteEvidence.Fresh?FreshExternalCheck():null;
-  string headline=reading.Title(Locale.English),observation=reading.Observation(Locale.English),uncertainty=reading.Uncertainty(Locale.English),next=reading.Rule(Locale.English);
-  string siteSummary=reading.Website(Locale.English)+(site==null?"":" · "+externalAt.ToLocalTime().ToString("HH:mm"));
+  string ms=" "+Locale.Ms;
+  string gateway=double.IsNaN(peak)?"—":Bi("пик ","peak ")+F(peak)+ms;
+  string loss=quality.Attempts==0?"—":F(quality.MissedPercent)+"% ("+quality.Missed+"/"+quality.Attempts+")";
+  var facts=(reading.HasFreshReadings?Bi("Роутер · до 60 с","Router · up to 60 s"):Bi("Роутер · нет свежих данных","Router · no fresh data"))+"   "+gateway+"    ·    "+Bi("Потери","Loss")+" "+loss+"    ·    "+L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":ms)+
+   " · "+Bi("Текущий порог ","Current threshold ")+threshold+ms;
+  var remote=site==null?reading.Website(Locale.English):site.SiteCount==0?WebsiteSummary(site):string.Join("\n",site.Sites.Select(WebsiteDetail))+"\n"+externalAt.ToLocalTime().ToString("HH:mm:ss");
+  double leaderAge=(DateTime.UtcNow-leaderAt).TotalSeconds;
+  var leader=reading.HasFreshReadings&&leaderAge>=0&&leaderAge<60?lastLeader:null;
+  int fresh=now==null||!reading.HasFreshReadings?0:Neighbours(now).Count(d=>IsFresh(d)&&!labels.ContainsKey(d.Mac));
+  var hints=new System.Collections.Generic.List<string>();
+  if(fresh>0)hints.Add(Bi("Новых устройств в списке · ","New devices listed · ")+fresh);
+  if(leader!=null)hints.Add(Bi("В последнем замере больше всего трафика у ","Most traffic at last check · ")+leader.App);
+  SetText(healthObservation,reading.Observation(Locale.English));SetText(healthFacts,facts);SetText(healthRemote,remote);
+  SetText(healthHints,string.Join(" · ",hints));SetVisible(healthHints,hints.Count>0);
+  SetEnabled(healthCopy,!externalRunning&&reading.HasFreshReadings);SetEnabled(healthExport,reading.HasFreshReadings);
+  if(copy==null||!copy.IsEnabled||!HasFreshSample)return;
+  copy.MinWidth=copy.ActualWidth;
+  var report=copy==healthExport?MetricsJson(quality,peak,reading.Wifi??double.NaN,fresh,leader):
+   string.Join("\n","Pinglo · "+now.At.ToString("G"),reading.Title(Locale.English),reading.Website(Locale.English),
+    healthObservation.Text,reading.Uncertainty(Locale.English),reading.Rule(Locale.English),facts,remote,HealthNote())+
+    (hints.Count==0?"":"\n"+healthHints.Text);
+  try{Clipboard.SetText(report);SetLabel(copy,Bi("Скопировано","Copied"));}
+  catch(System.Runtime.InteropServices.COMException){SetLabel(copy,Bi("Повторить","Retry"));}
+ }
+ async void CopyHealth(bool json){
+  if(page!=8||!healthExpanded||body!=healthSummaryBody)return;
+  var button=json?healthExport:healthCopy;
+  UpdateHealthDetails(CurrentAssistantReading(),button);
+  await System.Threading.Tasks.Task.Delay(1600);
+  if(button==(json?healthExport:healthCopy))SetLabel(button,json?Bi("Копировать JSON","Copy JSON"):Bi("Скопировать отчёт","Copy report"));
+ }
+ void HealthView(){
+  PrepareAssistantContext();healthMoreChecks=null;healthCopy=null;healthExport=null;
+  healthObservation=healthFacts=healthRemote=healthHints=null;
+  assistantStats=null;assistantAction=null;assistantCancel=null;displayedAssistantAnswer=null;
+  healthSummaryBody=body;healthSummaryNetwork=now==null?null:now.Id;
+  var reading=CurrentAssistantReading();
   var run=PrimaryBtn("",()=>{if(paused)TogglePause();else CheckExternal();});
   run.Tag="check-internet";run.ToolTip=Bi("DNS и HTTPS: example.org и www.microsoft.com. Используется системный маршрут.","DNS and HTTPS: example.org and www.microsoft.com. Uses the system route.");run.Padding=new Thickness(13,7,13,7);externalButton=run;
   healthTitle=HealthText("",22,fg,true);healthSource=HealthText("",12,sub);healthSource.Margin=M(0,3);
@@ -107,34 +153,19 @@ internal partial class MainWindow {
    BorderBrush=B(purple),Background=UseGlass?B(light?"#3FE4EEFA":"#28394E66"):B(this.card),CornerRadius=new CornerRadius(8)};
   var card=Stack(header,healthUncertainty,Rule(3,8),suggestion,actions);
   if(healthExpanded){
-   string ms=" "+Locale.Ms;
-   string gateway=quality.Attempts==0?"—":Bi("пик ","peak ")+F(peak)+(double.IsNaN(peak)?"":ms);
-   string loss=quality.Attempts==0?"—":F(quality.MissedPercent)+"% ("+quality.Missed+"/"+quality.Attempts+")";
-   var facts=(reading.HasFreshReadings?Bi("Роутер · до 60 с","Router · up to 60 s"):Bi("Роутер · нет свежих данных","Router · no fresh data"))+"   "+gateway+"    ·    "+Bi("Потери","Loss")+" "+loss+"    ·    "+L("Джиттер")+" "+F(quality.Jitter)+(double.IsNaN(quality.Jitter)?"":ms)+
-    " · "+Bi("Текущий порог ","Current threshold ")+threshold+ms;
-   var remote=site==null?reading.Website(Locale.English):site.SiteCount==0?WebsiteSummary(site):string.Join("\n",site.Sites.Select(WebsiteDetail))+"\n"+externalAt.ToLocalTime().ToString("HH:mm:ss");
-   string note=Bi("Тест проверяет example.org и www.microsoft.com по системному маршруту, не обязательно через выбранный адаптер. DNS может использовать кэш Windows; HTTPS включает обработку запроса сайтом. Потери — доля действительных запросов до роутера без ответа. Это не пинг игрового сервера.","Tests example.org and www.microsoft.com over the system route, not necessarily the selected adapter. DNS may use the Windows cache; HTTPS includes website processing. Loss counts valid router probes without a reply. This is not game ping.");
-   double leaderAge=(DateTime.UtcNow-leaderAt).TotalSeconds;
-   var leader=reading.HasFreshReadings&&leaderAge>=0&&leaderAge<60?lastLeader:null;
-   int fresh=now==null||!reading.HasFreshReadings?0:Neighbours(now).Count(d=>IsFresh(d)&&!labels.ContainsKey(d.Mac));
-   var hints=new System.Collections.Generic.List<string>();
-   if(fresh>0)hints.Add(Bi("Новых устройств в списке · ","New devices listed · ")+fresh);
-   if(leader!=null)hints.Add(Bi("В последнем замере больше всего трафика у ","Most traffic at last check · ")+leader.App);
-   var detail=Stack(CompactNote(observation),CompactNote(facts),CompactNote(remote),CompactNote(note));detail.Margin=M(9,0);
-   if(hints.Count>0)detail.Children.Add(CompactNote(string.Join(" · ",hints)));
-   var copiedSample=now;long copiedExternalTick=externalTick;
-   Func<bool> copyStillCurrent=()=>ReferenceEquals(now,copiedSample)&&CurrentAssistantReading().HasFreshReadings&&
-     CurrentAssistantReading().SiteStatus==reading.SiteStatus&&externalTick==copiedExternalTick;
-   healthCopy=Btn(Bi("Скопировать отчёт","Copy report"),()=>{if(!copyStillCurrent()){Draw();return;}try{Clipboard.SetText("Pinglo · "+DateTime.Now.ToString("g")+"\n"+headline+"\n"+siteSummary+"\n"+observation+"\n"+uncertainty+"\n"+next+"\n"+facts+"\n"+remote+"\n"+note+(hints.Count>0?"\n"+string.Join(" · ",hints):""));healthCopy.Content=Bi("Скопировано","Copied");}catch(System.Runtime.InteropServices.COMException){healthCopy.Content=Bi("Повторить","Retry");}},false);
-   healthCopy.Tag="health-copy";healthCopy.Margin=new Thickness(0);healthCopy.IsEnabled=!externalRunning&&!paused&&reading.HasFreshReadings;
-   var json=MetricsJson(quality,peak,reading.Wifi??double.NaN,fresh,leader);
-   Button export=null;export=Btn(Bi("Копировать JSON","Copy JSON"),()=>{if(!copyStillCurrent()){Draw();return;}try{Clipboard.SetText(json);export.Content=Bi("Скопировано","Copied");}catch(System.Runtime.InteropServices.COMException){export.Content=Bi("Повторить","Retry");}},false,Bi("Только числа. Без имён, адресов и отправки в интернет.","Numbers only. No names, addresses or upload."));
-   export.IsEnabled=reading.HasFreshReadings;detail.Children.Insert(0,Line(healthCopy,export));
+   healthCopy=Btn(Bi("Скопировать отчёт","Copy report"),()=>CopyHealth(false));
+   healthCopy.Tag="health-copy";healthCopy.Margin=new Thickness(0);
+   healthExport=Btn(Bi("Копировать JSON","Copy JSON"),()=>CopyHealth(true),false,
+    Bi("Только числа. Без имён, адресов и отправки в интернет.","Numbers only. No names, addresses or upload."));
+   healthObservation=CompactNote("");healthFacts=CompactNote("");healthRemote=CompactNote("");healthHints=CompactNote("");
+   var detail=Stack(Line(healthCopy,healthExport),healthObservation,healthFacts,healthRemote,CompactNote(HealthNote()),healthHints);
+   detail.Margin=M(9,0);
+   UpdateHealthDetails(reading);
    healthMoreChecks=new Expander{Template=disclosure.Value,Header=Bi("Другие проверки","More checks"),Foreground=B(fg),Margin=M(5,0),IsExpanded=moreChecksExpanded,Content=Line(Btn("Инструменты",()=>OpenLab(4)),Btn(Bi("Проверка сайта","Website tests"),Tools),Btn("Контроль сети",MonitorPage))};
    healthMoreChecks.Expanded+=delegate{moreChecksExpanded=true;FadeIn((UIElement)healthMoreChecks.Content);};healthMoreChecks.Collapsed+=delegate{moreChecksExpanded=false;};
    detail.Children.Add(healthMoreChecks);card.Children.Add(detail);
   }
-  if(assistantExpanded)card.Children.Add(AssistantBox());
+  if(assistantExpanded)card.Children.Add(AssistantBox(reading));
   body.Children.Add(Lens(card));
  }
 }

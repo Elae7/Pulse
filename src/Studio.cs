@@ -95,6 +95,13 @@ internal partial class MainWindow {
   bool onNetwork=page==9||page==1||page==3;
   foreach(Button tab in new[]{overview,network}){
    bool active=tab==network?onNetwork:!onNetwork;
+   tab.ToolTip=Bi("Переключить раздел · Ctrl + Tab","Switch section · Ctrl + Tab");
+   tab.PreviewKeyDown+=(sender,e)=>{
+    if(e.Key!=Key.Left&&e.Key!=Key.Right)return;
+    e.Handled=true;
+    int target=tab==network?0:9;Navigate(target);
+    var next=FindTaggedButton((DependencyObject)Content,target==0?"nav-overview":"nav-network");if(next!=null)next.Focus();
+   };
    tab.Margin=new Thickness(1,0,1,0);tab.Padding=new Thickness(11,5,11,5);
    tab.Background=active?(UseGlass?Refract(true):B(tint)):Brushes.Transparent;
    tab.Foreground=B(active?fg:sub);tab.BorderBrush=B(active?purple:edge);tab.BorderThickness=active?new Thickness(1):new Thickness(0);
@@ -109,7 +116,7 @@ internal partial class MainWindow {
   var menu=QuietBtn("•••",()=>{},L("Дополнительно"));menu.Tag="nav-menu";
   System.Windows.Automation.AutomationProperties.SetName(menu,L("Дополнительно"));
   menu.Click+=delegate{
-   var items=new ContextMenu();
+   var items=PanelMenu();
    Action<string,Action> add=(label,action)=>{var item=new MenuItem{Header=L(label)};item.Click+=delegate{action();};items.Items.Add(item);};
    add(Bi("Диагностика","Diagnostics"),()=>Navigate(8));
    add(Bi("Трафик программ","App traffic"),()=>OpenConsole(6));
@@ -154,7 +161,12 @@ internal partial class MainWindow {
   row.Margin=new Thickness(15,0,15,0);outer.Children.Add(row);
   return outer;
  }
- void SelectPlot(int k){bool changed=mode!=k;mode=k;Draw();if(changed)TracePlot(currentPlot);}
+ void SelectPlot(int k){
+  if(mode==k)return;
+  mode=k;
+  if(page==0&&currentPlot!=null&&now!=null&&monitorNetwork==now.Id)ApplyMetric();else Draw();
+  TracePlot(currentPlot);
+ }
 }
 internal class Aurora:FrameworkElement {
  internal bool Stars;

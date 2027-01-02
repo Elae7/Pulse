@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -90,7 +89,7 @@ internal partial class MainWindow {
   mini.Show();
   if(MotionEnabled)AnimateDock(true);
   mini.Activate();
-  if(CurrentMode==1&&!previewOnly)LoadFlows();
+  if(CurrentMode==1&&rateSession==null&&!previewOnly)LoadFlows();
  }
 
  void CreateMini(){
@@ -107,7 +106,7 @@ internal partial class MainWindow {
   };
   mini.MouseLeave+=delegate{if(DockVisible&&!sticky)leaveDelay.Start();MiniOpacity(widgetOptions.OpacityPercent/100.0);};
   mini.Content=MiniBody();
-  mini.IsVisibleChanged+=delegate{ScheduleIdle();SyncRates();};
+  mini.IsVisibleChanged+=delegate{ScheduleIdle();SyncRates();AdjustInterval();};
   mini.MouseLeftButtonDown+=(s,e)=>{
    if(DockVisible)return;
    if(e.LeftButton!=MouseButtonState.Pressed||e.ClickCount!=1)return;
@@ -207,18 +206,30 @@ internal partial class MainWindow {
   return Lens(Stack(title,content));
  }
 
- void UpdateMiniButton(Button button,bool selected){
-  button.Tag=selected;
-  button.Background=Refract(selected);
-  button.Foreground=B(selected?purple:fg);
-  System.Windows.Automation.AutomationProperties.SetItemStatus(button,selected?L("Выбрано"):"");
+ void RefreshPin(){
+  bool pinned=DockVisible?sticky:widgetOptions.Pinned;
+  if(Equals(miniPinButton.Tag,pinned)&&miniPinDocked==DockVisible)return;
+  miniPinDocked=DockVisible;
+  miniPinButton.Tag=pinned;
+  var pin=(System.Windows.Shapes.Path)miniPinButton.Content;
+  pin.Stroke=B(pinned?purple:fg);pin.Fill=pinned?pin.Stroke:Brushes.Transparent;
+  miniPinButton.Background=Refract(pinned);
+  miniPinButton.Foreground=pin.Stroke;
+  System.Windows.Automation.AutomationProperties.SetItemStatus(miniPinButton,pinned?L("Выбрано"):"");
+  System.Windows.Automation.AutomationProperties.SetName(miniPinButton,L(pinned?"Открепить":"Закрепить"));
+  miniPinButton.ToolTip=L(DockVisible?(sticky?"Сворачивать после ухода мыши":"Оставить окно раскрытым"):widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон");
+ }
+ bool miniPinDocked;
+ void RefreshPulseName(){
+  System.Windows.Automation.AutomationProperties.SetName(pulseKey,miniFirst.Text+" "+miniSecond.Text+L(". Переключить график"));
  }
 
  void RefreshRate(){
   if(miniFirst==null)return;var rate=WidgetRateSample();
-  SetText(miniFirst,paused?L("Пауза"):rate==null?L("Нет замеров"):"↓ "+F(rate.Down)+" "+Locale.Mbps);
-  SetText(miniSecond,rate==null?"—":"↑ "+F(rate.Up)+" "+Locale.Mbps);
+  SetText(miniFirst,paused?L("Пауза"):rate==null?Bi("Нет замеров","No readings"):"↓ "+(double.IsNaN(rate.Down)?"—":F(rate.Down)+" "+Locale.Mbps));
+  SetText(miniSecond,rate==null?"—":"↑ "+(double.IsNaN(rate.Up)?"—":F(rate.Up)+" "+Locale.Mbps));
   miniFirst.ToolTip=miniSecond.ToolTip=rate==null?Bi("Нет свежего замера","No recent reading"):Bi("Замер трафика · ","Traffic reading · ")+rate.At.ToString("HH:mm:ss");
+  RefreshPulseName();
  }
  void RefreshMini(){
   if(miniFirst==null)return;
@@ -226,22 +237,33 @@ internal partial class MainWindow {
    miniStatus.ToolTip=ConnectionText+" · "+L(DockVisible?"Открепи виджет в меню •••, чтобы переместить":"Перетащи, чтобы переместить виджет");
    System.Windows.Automation.AutomationProperties.SetName(miniStatus,ConnectionText);}
   var ping=widgetOptions.ShowPing;
-  bool pinned=DockVisible?sticky:widgetOptions.Pinned;
-  var pin=(System.Windows.Shapes.Path)miniPinButton.Content;
-  pin.Stroke=B(pinned?purple:fg);pin.Fill=pinned?pin.Stroke:Brushes.Transparent;
-  System.Windows.Automation.AutomationProperties.SetName(miniPinButton,(DockVisible?sticky:widgetOptions.Pinned)?L("Открепить"):L("Закрепить"));
-  miniPinButton.ToolTip=L(DockVisible?(sticky?"Сворачивать после ухода мыши":"Оставить окно раскрытым"):widgetOptions.Pinned?"Снять закрепление поверх окон":"Держать виджет поверх окон");
-  UpdateMiniButton(miniPinButton,DockVisible?sticky:widgetOptions.Pinned);
+  RefreshPin();
   miniFirst.FontSize=ping?17:13;
-  if(ping){SetText(miniFirst,paused?L("Пауза"):!HasFreshSample?Bi("Нет замеров","No readings"):!now.Probe?Bi("Нет данных","No data"):double.IsNaN(now.Ping)?Bi("Нет ответа","No reply"):F(now.Ping)+" "+Locale.Ms);
-   SetText(miniSecond,!HasFreshSample?"—":now.Wifi?"Wi-Fi "+F(now.Signal)+"%":"Ethernet");miniFirst.ToolTip=miniSecond.ToolTip=HasFreshSample?Bi("Замер · ","Reading · ")+now.At.ToString("HH:mm:ss"):Bi("Нет свежего замера","No recent reading");}
+  bool fresh=HasFreshSample;
+  if(ping){
+   SetText(miniFirst,paused?L("Пауза"):!fresh?Bi("Нет замеров","No readings"):!now.Probe?Bi("Нет данных","No data"):double.IsNaN(now.Ping)?Bi("Нет ответа","No reply"):F(now.Ping)+" "+Locale.Ms);
+   SetText(miniSecond,!fresh?"—":now.Wifi?"Wi-Fi "+(double.IsNaN(now.Signal)?"—":F(now.Signal)+"%"):"Ethernet");
+   miniFirst.ToolTip=miniSecond.ToolTip=fresh?Bi("Замер · ","Reading · ")+now.At.ToString("HH:mm:ss"):Bi("Нет свежего замера","No recent reading");
+   RefreshPulseName();
+  }
   else RefreshRate();
   SetColor(miniFirst,B(ConnectionColor));
   pulseKey.ToolTip=(widgetOptions.ShowPing?L("Пинг до роутера")+" · ":"")+ConnectionText+" · "+L("Переключить пинг и трафик");
-  System.Windows.Automation.AutomationProperties.SetName(pulseKey,miniFirst.Text+" "+miniSecond.Text+L(". Переключить график"));
   RenderConsole();
-  var recent=history.Skip(Math.Max(history.Count-24,0));
-  miniPlot.SetSparklineValues(recent.Select(item=>ping?item.Ping:item.Down).ToArray());
+  RefreshMiniPlot(ping,fresh);
+ }
+ void RefreshMiniPlot(bool ping,bool fresh){
+  // Only the last 24 points are visible. Do not enumerate the whole session on each refresh.
+  int count=fresh?Math.Min(history.Count,24):0;
+  var last=count==0?null:history[history.Count-1];
+  if(ReferenceEquals(last,miniPlot.Tag)&&miniPlot.PingMode==ping&&miniPlot.Times!=null&&miniPlot.Times.Length==count)return;
+  miniPlot.Tag=last;miniPlot.PingMode=ping;
+  var times=new DateTime[count];var values=new double[count];
+  for(int j=0;j<count;j++){
+   var item=history[history.Count-count+j];
+   times[j]=item.At;values[j]=ping?item.Ping:item.Down;
+  }
+  miniPlot.Times=times;miniPlot.SetSparklineValues(values);
  }
 
  void OpenWidgetSettings(Window owner){
@@ -250,6 +272,7 @@ internal partial class MainWindow {
   if(owner!=null&&owner!=this){dialog.Owner=owner;dialog.Topmost=widgetOptions.Pinned;}
   var opacityLabel=T(L("Видимость  ·  ") +widgetOptions.OpacityPercent+" %",15,purple,true);opacityLabel.Margin=M(16,6);
   var slider=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Value=widgetOptions.OpacityPercent};
+  StyleSlider(slider);
   System.Windows.Automation.AutomationProperties.SetName(slider,L("Непрозрачность виджета"));
   slider.ValueChanged+=delegate{opacityLabel.Text=L("Видимость  ·  ") +(int)slider.Value+" %";};
   panel.Children.Add(Btn(DockVisible?"Отделить виджет":"Вернуть к часам",()=>{dialog.Close();DockCommand();},false,"Переключить между панелью задач и свободным положением"));

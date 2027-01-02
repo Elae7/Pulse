@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace Pulse {
 internal partial class MainWindow {
  static readonly string[] Modes={"Лента","Трафик","Связь","Стекло","Сеть"};
- static readonly string[] Hints={"Последние события",Bi("Скорость и расход за сутки","Live speed and daily usage"),"Изменения подключения и VPN","Непрозрачность виджета","Устройства из памяти Windows"};
+ static readonly string[] Hints={"Последние события","Скорость и расход за сутки","Изменения подключения и VPN","Непрозрачность виджета","Устройства из памяти Windows"};
  readonly Button[] modeKeys=new Button[5];
  StackPanel miniContent,miniRows;
  Border miniNav;
@@ -22,10 +22,10 @@ internal partial class MainWindow {
   widgetOptions.Lan=k==4;
   if(k<4)widgetOptions.View=k;
   widgetOptions.Compact=false;SyncRates();
-  RefreshMini();Persist();
-  if(mini!=null&&mini.IsVisible)PositionMini();
+  RefreshMini();if(changed)Persist();
+  if(changed&&mini!=null&&mini.IsVisible)PositionMini();
   if(changed&&mini!=null&&mini.IsVisible)FadeIn(k==4?lanPanel:miniContent);
-  if(k==1&&!previewOnly)LoadFlows();
+  if(k==1&&rateSession==null&&!previewOnly)LoadFlows();
  }
  void OpenPanel(int k){
   if(k<3){OpenConsole(k==0?2:k==1?6:7);return;}
@@ -37,7 +37,7 @@ internal partial class MainWindow {
   for(int j=0;j<5;j++){
    int k=j;
    bool selected=!small&&(page==2&&j==0||page==6&&j==1||page==7&&j==2);
-   var key=Btn(Modes[k],()=>{if(small)SelectMini(k);else OpenPanel(k);},selected,Hints[k]);
+   var key=Btn(Modes[k],()=>{if(small)SelectMini(k);else OpenPanel(k);},selected,k==1?Bi(Hints[k],"Live speed and daily usage"):Hints[k]);
    key.Margin=new Thickness(1,0,1,0);
    key.Padding=new Thickness(0,small?6:7,0,small?6:7);
    key.FontSize=small?12:13;
@@ -57,6 +57,8 @@ internal partial class MainWindow {
  }
  void PaintKey(int k){
   var key=modeKeys[k];bool active=CurrentMode==k;
+  if(Equals(key.Tag,active))return;
+  key.Tag=active;
   key.Background=active?Refract(true):Brushes.Transparent;
   key.Foreground=B(active?fg:sub);
   System.Windows.Automation.AutomationProperties.SetItemStatus(key,active?L("Выбрано"):"");
@@ -78,9 +80,10 @@ internal partial class MainWindow {
   miniExpand=SmallAction("Все ↗",()=>{int k=CurrentMode;Restore();OpenPanel(k);},"Открыть раздел в Pinglo");
   var header=Between(miniTitle,Line(miniSort,miniUpdate,miniExpand));
   header.Height=24;
-  miniRows=Stack();renderedCount=-1;
+  miniRows=Stack();renderedCount=-1;renderedMode=-1;
   miniAlpha=Mono("",15,purple);
   opacityControl=new Slider{Minimum=35,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,Margin=M(5,6)};
+  StyleSlider(opacityControl);
   System.Windows.Automation.AutomationProperties.SetName(opacityControl,L("Непрозрачность"));
   opacityControl.ValueChanged+=delegate{
    if(syncAlpha)return;
@@ -114,8 +117,56 @@ internal partial class MainWindow {
  }
  Tuple<DateTime,string,string> renderedEvent;
  bool renderedPause;
- int renderedCount=-1;
+ int renderedCount=-1,renderedMode=-1;
  string renderedWarning;
+ object displayedFlows;
+ int displayedFlowCount;
+ bool displayedUpload,displayedLive;
+ string displayedEmpty;
+ void RenderMiniLink(bool entering){
+  bool fresh=HasFreshSample;
+  SetText(miniTitle,paused?L("ПАУЗА"):fresh?L("СВЯЗЬ"):Bi("НЕТ ЗАМЕРОВ","NO READINGS"));
+  if(entering){
+   foreach(string name in new[]{"DNS","Роутер","VPN"}){
+    var val=Mono("",12,purple);val.TextAlignment=TextAlignment.Right;
+    var row=Columns(new[]{1.0,2.1},T(name,12,fg,true),val);row.Height=25;
+    miniRows.Children.Add(row);
+   }
+  }
+  for(int i=0;i<3;i++){
+   var row=(Grid)miniRows.Children[i];
+   var val=(TextBlock)row.Children[1];
+   string data=!fresh?null:i==0?now.PrivacyDns:i==1?now.Gateway:now.Tunnel;
+   string value=string.IsNullOrEmpty(data)?"—":data;
+   if(val.Text==value)continue;
+   val.Text=value;
+   row.ToolTip=((TextBlock)row.Children[0]).Text+"  "+value;
+  }
+ }
+ void RenderMiniTraffic(bool entering){
+  bool live=rateSession!=null;
+  var source=live?liveRates:flows;
+  string empty=live?RateStatus():flowBusy?Bi("Читаю данные Windows…","Reading Windows data…"):
+   flowTime==""?Bi("Статистика пока недоступна","No usage data yet"):L(flowTime);
+  miniUpdate.Content=live?Bi("24 ч","24h"):Bi("Сейчас","Live");
+  SetEnabled(miniUpdate,live||!paused&&!rateBusy);
+  miniUpdate.ToolTip=live?Bi("Расход за сутки","Daily usage"):Bi("Скорость по программам · Windows может запросить разрешение","Live speed by app · Windows may ask for permission");
+  miniSort.Content=L(miniUpload?"↑ Отдача":"↓ Загрузка");
+  SetText(miniTitle,live?Bi("СЕЙЧАС","LIVE"):rateError!=""?Bi("Ошибка","Error"):L(flowBusy?"ЗАГРУЗКА…":"ТОП / 24 Ч"));
+  miniTitle.ToolTip=live?Bi("Скорость по программам","Live speed by app"):rateError!=""?rateError:L(flowTime);
+  // Both sources publish snapshots. Keep the existing rows on unrelated router updates.
+  if(!entering&&ReferenceEquals(displayedFlows,source)&&displayedFlowCount==source.Count&&
+     displayedLive==live&&displayedUpload==miniUpload&&(source.Count>0||displayedEmpty==empty))return;
+  displayedFlows=source;displayedFlowCount=source.Count;displayedUpload=miniUpload;displayedLive=live;displayedEmpty=empty;
+  miniRows.Children.Clear();
+  int rank=0;
+  foreach(var row in source.OrderByDescending(x=>miniUpload?x.Up:x.Down).Take(3)){
+   double value=miniUpload?row.Up:row.Down;
+   rank++;
+   MiniLine(live&&rank==1&&value>0?"★":"#0"+rank,row.App,live?Speed(value):Volume(value));
+  }
+  if(rank==0){var msg=T(empty,12,sub);msg.TextWrapping=TextWrapping.Wrap;miniRows.Children.Add(msg);}
+ }
  void RenderConsole(){
   int k=CurrentMode;
   for(int j=0;j<5;j++)PaintKey(j);
@@ -124,46 +175,25 @@ internal partial class MainWindow {
   compactBar.Visibility=folded?Visibility.Visible:Visibility.Collapsed;
   miniContent.Visibility=k==4?Visibility.Collapsed:Visibility.Visible;
   lanPanel.Visibility=k==4&&!folded?Visibility.Visible:Visibility.Collapsed;
+  bool entering=renderedMode!=k;
+  if(entering){
+   renderedMode=k;miniRows.Children.Clear();miniTitle.ToolTip=null;displayedFlows=null;
+   miniSort.Visibility=miniUpdate.Visibility=k==1?Visibility.Visible:Visibility.Collapsed;
+   miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;
+   stealthBody.Visibility=k==3?Visibility.Visible:Visibility.Collapsed;
+  }
   if(k==4){RefreshLan();return;}
+  if(k==2){RenderMiniLink(entering);return;}
+  if(k==1){RenderMiniTraffic(entering);return;}
   var latest=log.FirstOrDefault();
   var warning=DateTime.Now<warningUntil?warningText:"";
-  if(k==0&&renderedCount==log.Count&&latest==renderedEvent&&renderedPause==paused&&renderedWarning==warning)return;
+  if(!entering&&k==0&&renderedCount==log.Count&&latest==renderedEvent&&renderedPause==paused&&renderedWarning==warning)return;
   renderedCount=k==0?log.Count:-1;renderedEvent=latest;renderedWarning=warning;renderedPause=paused;
   miniRows.Children.Clear();
-  miniSort.Visibility=miniUpdate.Visibility=k==1?Visibility.Visible:Visibility.Collapsed;
-  miniExpand.Visibility=k==3?Visibility.Collapsed:Visibility.Visible;
-  stealthBody.Visibility=k==3?Visibility.Visible:Visibility.Collapsed;
   if(k==0){
    miniTitle.Text=DateTime.Now<warningUntil?L(warningText):paused?L("ЛЕНТА / ПАУЗА"):L("ЛЕНТА / ")+log.Count;
    foreach(var e in log.Take(3))MiniLine(e.Item1.ToString("HH:mm:ss"),e.Item2,PrivacyEvent(e.Item2)&&e.Item3.Contains(" → ")?e.Item3.Substring(e.Item3.LastIndexOf(" → ",StringComparison.Ordinal)+3):e.Item3);
    if(log.Count==0)miniRows.Children.Add(T("Пока нет событий",13,sub));
-  }else if(k==1){
-   if(rateSession!=null){
-    miniTitle.Text=Bi("СЕЙЧАС","LIVE");miniUpdate.Content="24h";miniUpdate.ToolTip=Bi("Расход за сутки","Daily usage");miniUpdate.IsEnabled=true;
-    miniSort.Content=L(miniUpload?"↑ Отдача":"↓ Загрузка");
-    int rank=0;
-    foreach(var row in liveRates.OrderByDescending(x=>miniUpload?x.Up:x.Down).Take(3))
-     MiniLine(++rank==1?"★":"#0"+rank,row.App,Speed(miniUpload?row.Up:row.Down));
-    if(rank==0)miniRows.Children.Add(T(RateStatus(),12,sub));
-    return;
-   }
-   miniUpdate.Content=Bi("Сейчас","Live");miniUpdate.IsEnabled=!paused&&!rateBusy;miniUpdate.ToolTip=Bi("Скорость по программам · Windows может запросить разрешение","Live speed by app · Windows may ask for permission");
-   miniTitle.Text=L(flowBusy?"ЗАГРУЗКА…":"ТОП / 24 Ч");miniTitle.ToolTip=flowTime;
-   miniSort.Content=L(miniUpload?"↑ Отдача":"↓ Загрузка");if(rateError!="")miniTitle.Text=rateError;
-   int n=0;
-   foreach(var app in flows.OrderByDescending(x=>miniUpload?x.Up:x.Down).Take(3)){
-    MiniLine("#0"+(++n),app.App,Volume(miniUpload?app.Up:app.Down));
-   }
-   if(n==0){var msg=T(flowTime==""?"Нажми ↻ для загрузки":flowTime,12,sub);msg.TextWrapping=TextWrapping.Wrap;miniRows.Children.Add(msg);}
-  }else if(k==2){
-   miniTitle.Text=L("СВЯЗЬ");
-   string[] vals={now==null?"":now.PrivacyDns,now==null?"":now.Gateway,now==null?"":now.Tunnel};
-   string[] names={"DNS","Роутер","VPN"};
-   for(int i=0;i<3;i++){
-    var val=Mono(string.IsNullOrEmpty(vals[i])?"—":vals[i],12,purple);val.TextAlignment=TextAlignment.Right;
-    var row=Columns(new[]{1.0,2.1},T(names[i],12,fg,true),val);row.Height=25;
-    row.ToolTip=L(names[i])+"  "+val.Text;miniRows.Children.Add(row);
-   }
   }else{
    miniTitle.Text=L("ВИДИМОСТЬ");
    syncAlpha=true;opacityControl.Value=widgetOptions.OpacityPercent;syncAlpha=false;

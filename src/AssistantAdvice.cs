@@ -95,7 +95,7 @@ internal sealed class AssistantReading {
  internal bool HasFreshReadings {get{return Current;}}
  internal bool NeedsAttention {get{return Current&&LatestProbe&&(!LatestReply||WeakNow||Missed+Slow>0);}}
  internal bool Steady {get{return Current&&LatestReply&&Enough&&!NeedsAttention;}}
- internal bool CanAsk {get{return Current&&Checks.Length>1&&(Attempts>0||ReachedCount+DnsFailures+HttpsFailures>0);}}
+ internal bool CanAsk {get{return Current&&SiteStatus!=SiteEvidence.Running&&Checks.Length>1&&(Attempts>0||ReachedCount+DnsFailures+HttpsFailures>0);}}
  NextCheck[] Choose(){
   if(State==Diagnosis.Paused)return new[]{NextCheck.Resume};
   if(State==Diagnosis.NoAdapter)return new[]{NextCheck.CheckConnection};
@@ -181,7 +181,10 @@ internal sealed class AssistantReading {
    default:return B(en,"Повтори замер, когда проблема проявится снова.","Repeat the check when the problem occurs again.");
   }
  }
- internal string Rule(bool english){return CheckText(Checks[0],english);}
+ internal string Rule(bool english){
+  if(Current&&SiteStatus==SiteEvidence.Running)return B(english,"Дождись ответа тестовых сайтов.","Wait for the website checks to finish.");
+  return CheckText(Checks[0],english);
+ }
  internal Dictionary<string,object> Metrics(){
   return new Dictionary<string,object>{{"router_probes",Attempts},{"router_unanswered",Missed},{"router_not_measured",Unprobed},
    {"router_over_threshold",Slow},{"threshold_ms",Threshold},{"latest_probe",LatestProbe},{"latest_reply",LatestReply},

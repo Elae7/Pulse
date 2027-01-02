@@ -51,15 +51,16 @@ internal static partial class Network {
  [DllImport("wlanapi.dll")] static extern int WlanCloseHandle(IntPtr handle,IntPtr unused);
  static double Signal(string adapter,Sample s){
   IntPtr handle=IntPtr.Zero,ptr=IntPtr.Zero;
+  double quality=double.NaN;
   try{
    Guid id=new Guid(adapter);uint ver;int size;
-   if(WlanOpenHandle(2,IntPtr.Zero,out ver,out handle)==0&&WlanQueryInterface(handle,ref id,7,IntPtr.Zero,out size,out ptr,IntPtr.Zero)==0&&size>=584){
-    RadioInfo(s,handle,ref id,ptr,size);
-    int q=Marshal.ReadInt32(ptr,576);
-    if(q>=0&&q<=100)return q;
+   if(WlanOpenHandle(2,IntPtr.Zero,out ver,out handle)==0&&WlanQueryInterface(handle,ref id,7,IntPtr.Zero,out size,out ptr,IntPtr.Zero)==0){
+    // Channel and frequency are optional. A failed lookup must not discard the measured signal.
+    quality=ConnectedSignal(ptr,size);
+    if(ptr!=IntPtr.Zero)RadioInfo(s,handle,ref id,ptr,size);
    }
   }catch(Exception){}finally{if(ptr!=IntPtr.Zero)WlanFreeMemory(ptr);if(handle!=IntPtr.Zero)WlanCloseHandle(handle,IntPtr.Zero);}
-  return double.NaN;
+  return quality;
  }
  static string Mac(byte[] bytes){return BitConverter.ToString(bytes).Replace('-',':');}
  static List<Device> Neighbors(int index,Sample s) {
@@ -93,8 +94,7 @@ internal static partial class Network {
  }
  internal static bool ProbeStillTimely(long started,DateTime at,long finished,DateTime finishedAt){
   // Avoid crediting an interrupted probe after suspension, or a stale read.
-  double elapsed=MeasurementTiming.Seconds(started,at,finished,finishedAt);
-  return elapsed>=0&&elapsed<=3&&Math.Abs((finishedAt-at).TotalSeconds)<=3;
+  return MeasurementTiming.Fresh(started,at,finished,finishedAt,3);
  }
  internal static bool MeasuredReply(IPStatus status){return status==IPStatus.Success||status==IPStatus.TimedOut;}
  internal static string ConnectionIdentity(string adapter,string ssid,string ip,string mask,string gateway,int routeIndex,string tunnel){
@@ -133,8 +133,9 @@ internal static partial class Network {
   var a=chosen.Item1;var gateway=chosen.Item4;
   var s=new Sample{Nic=a,AdapterId=a.Id,Ip=chosen.Item3.Address.ToString(),Gateway=gateway.ToString(),Mask=chosen.Item3.IPv4Mask.ToString(),Mac=Mac(a.GetPhysicalAddress().GetAddressBytes()),Adapter=a.Description,Wifi=a.NetworkInterfaceType==NetworkInterfaceType.Wireless80211,Link=a.Speed/1000000};
   var stats=a.GetIPStatistics();s.CounterTick=System.Diagnostics.Stopwatch.GetTimestamp();s.At=DateTime.Now;s.Rx=stats.BytesReceived;s.Tx=stats.BytesSent;
-  s.Dns=string.Join(", ",a.GetIPProperties().DnsAddresses.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
-  s.PrivacyDns=string.Join(", ",a.GetIPProperties().DnsAddresses.Select(ip=>ip.ToString()));
+  var dns=a.GetIPProperties().DnsAddresses;
+  s.Dns=string.Join(", ",dns.Where(x=>x.AddressFamily==AddressFamily.InterNetwork).Select(x=>x.ToString()));
+  s.PrivacyDns=string.Join(", ",dns.Select(ip=>ip.ToString()));
   try{
    s.Tunnel=string.Join(", ",adapters.Where(n=>n.OperationalStatus==OperationalStatus.Up&&
     (n.NetworkInterfaceType==NetworkInterfaceType.Ppp||n.NetworkInterfaceType==NetworkInterfaceType.Tunnel||
