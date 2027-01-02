@@ -14,15 +14,16 @@
 <meta property="og:url" content="https://elae7.github.io/Pulse/en.html">
 <link rel="icon" href="mark.svg">
 <script>try{if(localStorage.getItem('pinglo-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="product.css">
-<script defer src="product.js"></script>
+<link rel="stylesheet" href="product.css?v=227demo">
+<script defer src="product.js?v=227demo"></script>
 <script defer src="report.js?v=227b"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="#top"><img width="34" height="34" src="mark.svg" alt="">Pinglo</a>
 <nav aria-label="Main navigation">
-<a href="https://github.com/Elae7/Pulse">GitHub ↗</a>
+<a class="github-link" href="https://github.com/Elae7/Pulse">GitHub ↗</a>
+<a class="language" href="./" lang="ru" hreflang="ru" aria-label="Русский">RU</a>
 <button id="theme" aria-label="Light theme" aria-pressed="false" title="Graphite / Light">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
@@ -32,19 +33,22 @@
 <section class="hero">
 <h1>Like Task Manager,<br><span>for your network.</span></h1>
 <p>See your router latency, Wi‑Fi signal and which apps are using your connection right now.</p>
-<a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a>
+<div class="hero-actions"><a class="primary" href="https://github.com/Elae7/Pulse/releases/latest/download/Pinglo.exe"><svg width="18" height="18" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 2.5 8 1.4V9H0ZM9.1 1.25 19 0v9H9.1ZM0 10H8v7.6l-8-1ZM9.1 10H19v9l-9.9-1.25Z"/></svg>Download for Windows</a><a class="secondary" href="#report">Try a sample connection issue <span aria-hidden="true">↓</span></a></div>
 <small>Free · No installation · Windows 10/11</small>
 <figure class="stage">
+<figcaption class="stage-caption"><small id="demoCaption">Demo · 6 seconds, no audio</small><button type="button" class="small loop-playback" id="loopPlayback" hidden>Play demo</button></figcaption>
 <svg class="waves" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"></svg>
-<picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
+<div class="stage-media" id="demoFrame"><picture><source type="image/avif" srcset="media/en-ping-1.avif 614w, media/en-ping-2.avif 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><source type="image/webp" srcset="media/en-ping-1.webp 614w, media/en-ping-2.webp 1228w" sizes="(max-width:720px) 83vw, (max-width:900px) 81vw, 720px"><img width="614" height="392" fetchpriority="high" src="ping-en.png" alt="Pinglo showing a router latency spike, download speed and Wi‑Fi signal"></picture>
+<video id="productLoop" width="800" height="450" muted playsinline loop preload="none" poster="ping-en.png" aria-label="Demo: Pinglo tray icon, a latency spike on the chart, and opening the application." aria-describedby="demoCaption"><source src="media/pinglo-2.27-loop-en.webm" type="video/webm"><source src="media/pinglo-2.27-loop-en.mp4" type="video/mp4"></video></div>
 </figure>
 </section>
 <section class="proof reveal" id="report">
-<h2>Collect evidence for your ISP in two clicks</h2>
-<p>Select the spike and save the graph as a PDF. It shows router latency, not proof that your ISP caused the issue.</p>
+<h2>A chart for support</h2>
+<p>Record the connection issue and attach the chart to your support request.</p>
 <article class="sheet">
 <div class="between"><strong>Router connection</strong><span id="source"></span></div>
 <p id="reportMoment" aria-live="polite"></p><p id="insight"></p>
+<p class="report-scope">Measures latency to your router. Use Diagnostics to check website access.</p>
 <svg viewBox="0 0 480 96" class="chart" aria-hidden="true"><g id="trend"></g></svg>
 <div class="between"><output id="period"></output><span id="coverage" hidden></span></div>
 <div class="range"><label>From<input type="range" min="0" id="fromPoint"></label><label>To<input type="range" min="0" id="toPoint"></label></div>
@@ -73,9 +77,10 @@
 <article id="widget-demo"><h3>Right in your tray</h3>
 <p>See ping and Wi‑Fi at a glance. Set a threshold to get alerts when latency spikes.</p>
 <picture><source type="image/webp" srcset="media/en-mini-feed-1.webp 1x, media/en-mini-feed-2.webp 2x"><img width="304" height="227" loading="lazy" decoding="async" src="mini-feed-en.png" alt="Pinglo widget with change feed"></picture></article>
-<article><h3>What changed?</h3>
-<p>Review outages alongside network changes. In Diagnostics, a local Ollama model can suggest a next step.</p>
+<article class="history-card"><h3>What changed?</h3>
+<p>Open a connection issue on the chart and compare it with the change feed.</p>
 <picture><source type="image/webp" srcset="media/en-week-1.webp 1x, media/en-week-2.webp 2x"><img width="658" height="440" loading="lazy" decoding="async" src="week-en.png" alt="Weekly measurement history"></picture></article>
+<article class="ai-card" id="assistant"><div><h3>Local diagnostic advice</h3><p>The helper suggests the next step from your readings. Basic advice works without AI; an installed local Ollama model is optional. Every model request requires confirmation.</p></div><small>OLLAMA · OPTIONAL</small></article>
 </div></section>
 <section class="faq reveal" id="faq">
 <h2>Common questions</h2>

@@ -5,6 +5,10 @@
   const system = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = document.querySelector('.stage picture');
   const dark = [...stage.children].map(node => node.srcset || node.getAttribute('src'));
+  const video = document.querySelector('#productLoop');
+  const frame = document.querySelector('#demoFrame');
+  const playback = document.querySelector('#loopPlayback');
+  const en = root.lang === 'en';
   function save(key, value) {
     try { localStorage.setItem(key, value); } catch {}
   }
@@ -15,6 +19,7 @@
       const url = light ? dark[i].replaceAll('ping', 'light') : dark[i];
       node.setAttribute(node.tagName === 'IMG' ? 'src' : 'srcset', url);
     });
+    video.poster = light ? dark[dark.length - 1].replace('ping', 'light') : dark[dark.length - 1];
   }
   applyTheme(root.dataset.theme === 'light');
   theme.onclick = () => {
@@ -33,8 +38,68 @@
   let reduced = false;
   try { reduced = localStorage.getItem('pinglo-reduce') === '1'; } catch {}
   window.pingloMotion = () => !reduced && !system.matches;
+  // The static product screenshot remains visible even if video cannot load.
+  video.muted = true;
+  let preference = window.pingloMotion();
+  let wantVideo = preference, videoFailed = false, inView = false, pending = false, attempt = 0;
+  const canPlay = () => !videoFailed && wantVideo && inView && !document.hidden;
+  function updatePlayback() {
+    playback.hidden = videoFailed;
+    playback.textContent = wantVideo
+      ? (en ? 'Pause demo' : 'Пауза демо')
+      : (en ? 'Play demo' : 'Воспроизвести демо');
+  }
+  function syncVideo() {
+    updatePlayback();
+    if (!canPlay()) {
+      attempt++;
+      video.pause();
+      return;
+    }
+    if (pending || !video.paused) return;
+    const id = ++attempt;
+    pending = true;
+    video.play().then(() => {
+      pending = false;
+      if (id !== attempt || !canPlay()) video.pause();
+      if (canPlay() && video.paused) syncVideo();
+    }).catch(() => {
+      pending = false;
+      if (id !== attempt) { if (canPlay()) syncVideo(); return; }
+      // Autoplay may be blocked by the browser; explicit playback remains available.
+      wantVideo = false;
+      updatePlayback();
+      frame.classList.remove('has-video');
+    });
+  }
+  video.addEventListener('playing', () => {
+    if (!canPlay()) { video.pause(); return; }
+    frame.classList.add('has-video');
+  });
+  video.addEventListener('error', () => {
+    videoFailed = true;
+    wantVideo = false;
+    frame.classList.remove('has-video');
+    updatePlayback();
+  });
+  playback.onclick = () => { wantVideo = !wantVideo; syncVideo(); };
+  document.addEventListener('visibilitychange', syncVideo);
+  if ('IntersectionObserver' in window) {
+    const videoObserver = new IntersectionObserver(entries => {
+      inView = entries[0].isIntersecting;
+      syncVideo();
+    }, { threshold: .12 });
+    videoObserver.observe(frame);
+  } else { inView = true; }
   let observer;
   function applyMotion() {
+    const allowed = window.pingloMotion();
+    if (allowed !== preference) {
+      preference = allowed;
+      wantVideo = allowed;
+      if (!allowed) frame.classList.remove('has-video');
+    }
+    syncVideo();
     observer?.disconnect();
     motion.disabled = system.matches;
     motion.checked = !window.pingloMotion();
