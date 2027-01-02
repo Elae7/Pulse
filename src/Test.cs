@@ -176,6 +176,7 @@ internal partial class MainWindow{
   if(!LanDiscoveryChecks.Verify())return 151;
   if(!TestIncidents())return 24;
   if(!IncidentDataChecks.Run())return 117;
+  if(!PrecisionChecks.Run())return 153;
   if(!TestLiveConnection())return 29;
   var qualityAt=new DateTime(2026,1,1);
   var quality=LinkQuality.Measure(new[]{
@@ -186,18 +187,16 @@ internal partial class MainWindow{
    new Sample{At=qualityAt.AddSeconds(16),Id="A",Probe=false}});
   if(quality.Attempts!=4||quality.MissedPercent!=25||quality.Jitter!=6||
    !double.IsNaN(LinkQuality.Measure(new Sample[0]).Jitter))return 30;
-  var reached=new ExternalCheck{Result=ExternalResult.SiteReached,DnsMilliseconds=12};
-  if(WebsiteSummary(reached)!="Тестовый сайт ответил")return 102;
-  reached.DnsMilliseconds=600;
-  if(!WebsiteSummary(reached).Contains("адреса"))return 104;
-  reached.Result=ExternalResult.DnsUnavailable;
-  if(!WebsiteSummary(reached).Contains("адрес"))return 105;
+  var reached=ExternalCheck.Summarize(new SiteCheck{Host=ExternalCheck.Host,Result=ExternalResult.SiteReached,DnsMilliseconds=12,Milliseconds=45},new SiteCheck{Host=ExternalCheck.OtherHost,Result=ExternalResult.DnsUnavailable});
+  if(!WebsiteSummary(reached).Contains("1/2"))return 102;
+  if(!WebsiteDetail(reached.Sites[0]).Contains("45"))return 104;
+  if(!WebsiteDetail(reached.Sites[1]).Contains("нет адреса")||WebsiteSummary(new ExternalCheck()).Contains("0/0"))return 105;
   if(Returned(true)||Returned(false)||Returned(true)||Returned(false)||Returned(false)||Returned(false)||!Returned(true)||Returned(true))return 114;
   var safe=MetricsJson(quality,15.2,double.NaN,2,new FlowRow("private.exe",1000000,0));
   if(safe.Contains("private")||!safe.Contains("15.2")||!safe.Contains("null"))return 115;
   watchNetwork="other";watchPinned=true;TrackSelectedDevice();
   if(watchPinned||watchNetwork!=null)return 106;
-  if(!IsNewerRelease(new Version("2.25.1"))||IsNewerRelease(new Version("2.25.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
+  if(!IsNewerRelease(new Version("2.26.1"))||IsNewerRelease(new Version("2.26.0"))||IsNewerRelease(new Version("2.13.9")))return 26;
   if(DeviceIdentity.Lookup("00-80-77-00-00-01").Kind!=DeviceKind.Printer||
      DeviceIdentity.Lookup("f0ee.7a00.0001").Kind!=DeviceKind.Unknown||
      DeviceIdentity.Lookup("f0ee7a000001").Make!="Apple"||
@@ -377,7 +376,7 @@ internal partial class MainWindow{
    samples.Add(new IncidentPoint(sample,sample.At));
   };
   probe(0,12,82,"A",true);
-  probe(4,100,53,"A",true);
+  probe(4,101,53,"A",true);
   probe(8,double.NaN,38,"A",true);
   probe(12,245,44,"A",true);
   probe(16,12,71,"A",true);

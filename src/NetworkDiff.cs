@@ -42,8 +42,7 @@ internal sealed class NetworkDiff {
   if(first<0||last>=points.Count||first>=last){result.Incomplete=true;return result;}
   for(int n=first+1;n<=last;n++){
    var before=points[n-1];var after=points[n];
-   double gap=(after.At-before.At).TotalSeconds;
-   if(before.Network==null||after.Network==null||gap<=0||gap>15){result.Incomplete=true;continue;}
+   if(before.Network==null||after.Network==null||!MeasurementTiming.WallContinuous(before.Tick,before.At,after.Tick,after.At)){result.Incomplete=true;continue;}
    for(int i=0;i<7;i++){
     var field=(NetworkField)i;
     // Ethernet has no Wi-Fi access point; absence is not an unavailable data field.

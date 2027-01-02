@@ -35,10 +35,10 @@ internal class Plot:FrameworkElement {
  public System.Windows.Controls.TextBlock Readout;
  int cursor=-1;
  public DateTime? SelectedTime {
-  get {return cursor<0 ? (DateTime?)null : Times[cursor];}
+  get {return cursor<0||Times==null||cursor>=Times.Length ? (DateTime?)null : Times[cursor];}
  }
  public void RestoreMarker(DateTime? time){
-  if(time.HasValue)cursor=Array.IndexOf(Times,time.Value);
+  cursor=time.HasValue&&Times!=null?Array.IndexOf(Times,time.Value):-1;
  }
  static Brush BrushOf(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
  public Plot(double[] a,double[] b,string one,string two,string sub,string edge){
@@ -65,6 +65,14 @@ internal class Plot:FrameworkElement {
  }
  static string F(double x){return double.IsNaN(x)?"—":x.ToString("0.##");}
  internal void SetSparklineValues(double[] values){a=values;InvalidateVisual();}
+ internal void ReplaceSeries(double[] values,double[] secondary,DateTime[] timestamps,string color){
+  var selected=SelectedTime;
+  a=values;b=secondary;Times=timestamps;
+  cursor=selected.HasValue?Array.IndexOf(Times,selected.Value):-1;
+  Color next=(Color)ColorConverter.ConvertFromString(color);
+  if(((SolidColorBrush)first).Color!=next)first=BrushOf(color);
+  InvalidateVisual();
+ }
  void Text(DrawingContext dc,string label,double x,double y){
   dc.DrawText(new FormattedText(label,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,muted,VisualTreeHelper.GetDpi(this).PixelsPerDip),new Point(x,y));
  }
@@ -86,11 +94,11 @@ internal class Plot:FrameworkElement {
      dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(32,ink.R,ink.G,ink.B)),null,new Rect(x1,top,x2-x1,h));
     }
    }
-   for(int j=0;j<=4;j++){double y=top+h*(1-j/4.0);dc.DrawLine(new Pen(grid,1){DashStyle=DashStyles.Dash},new Point(left,y),new Point(left+width,y));Text(dc,F(max*j/4),0,y-7);}
+   for(int j=0;j<=4;j++){double y=top+h*(1-j/4.0);dc.DrawLine(new Pen(grid,.7){DashStyle=DashStyles.Dot},new Point(left,y),new Point(left+width,y));Text(dc,F(max*j/4),0,y-7);}
    int count=Math.Min(a.Length-1,4);
    for(int j=0;j<=count&&count>0;j++){double part=j/(double)count;var stamp=Times[0].AddTicks((long)((Times[a.Length-1]-Times[0]).Ticks*part));Text(dc,stamp.ToString("HH:mm:ss"),left-36+width*part,top+h+9);}
-   if(count==0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
-   if(empty)Text(dc,Locale.Get(PingMode?"Роутер не ответил":"Пока нет данных"),left+12,top+h*.35);
+   if(count==0&&Times.Length>0)Text(dc,Times[0].ToString("HH:mm:ss"),left-36,top+h+9);
+   if(empty)Text(dc,Locale.Get("Пока нет данных"),left+12,top+h*.35);
   }
   // Clip the retained drawing only on a user-initiated switch. Leave the axes
   // and hit testing intact. Scrubbing or a new reading shows the full trace.
@@ -108,9 +116,9 @@ internal class Plot:FrameworkElement {
    if(series.Length==0)continue;
    var ink=(SolidColorBrush)(series==a?first:second);
    Color c=ink.Color;
-   var fill=new LinearGradientBrush(Color.FromArgb(102,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
+   var fill=new LinearGradientBrush(Color.FromArgb(42,c.R,c.G,c.B),Color.FromArgb(2,c.R,c.G,c.B),90);
    Brush stroke=UseSpectrum?(Brush)new LinearGradientBrush(Color.FromRgb(188,146,255),Color.FromRgb(57,213,234),90):ink;
-   var pen=new Pen(stroke,full?2.3:1.6);
+   var pen=new Pen(stroke,full?1.8:1.6);
    int pos=0;
    while(pos<series.Length){
     if(double.IsNaN(series[pos])){pos++;continue;}

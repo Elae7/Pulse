@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Input;
+using System.Linq;
 
 namespace Pulse {
 internal partial class MainWindow {
@@ -12,22 +13,22 @@ internal partial class MainWindow {
  bool UseGlass {get{return !graphite&&!SystemParameters.HighContrast;}}
  bool MotionEnabled {get{return !reduceMotion&&!SystemParameters.HighContrast&&SystemParameters.ClientAreaAnimation;}}
  void Palette(){
-  bg=light?"#F4F5F7":winter?"#090E19":"#090C13";
-  card=light?"#FFFFFF":winter?"#111B2B":"#121824";
-  edge=light?"#E2E5EA":winter?"#29394E":"#2B3145";
-  fg=light?"#142034":"#F3F6FC";sub=light?"#52617A":"#A2ADBF";
-  purple=light?"#036B9C":winter?"#72D9FF":"#8DC7FF";
-  blue=light?"#7135BE":"#C3A6FF";green=light?"#007958":"#68F2C4";
-  amber=light?"#A94A15":"#FFAE78";tint=light?"#DEF0FF":winter?"#203953":"#213358";
+  bg=light?"#F2F4F7":winter?"#0F1928":"#10151D";
+  card=light?"#FFFFFF":winter?"#172437":"#181F2B";
+  edge=light?"#CCD5E0":winter?"#33475E":"#354153";
+  fg=light?"#172435":"#F1F4F8";sub=light?"#53647A":"#BAC5D3";
+  purple=light?"#075F9B":"#9CD2FF";
+  blue=light?"#6346AC":"#B4AAED";green=light?"#087352":"#82D6B0";
+  amber=light?"#974413":"#FFB485";tint=light?"#E8F2FB":"#243A51";
   if(graphite){
-   bg=light?"#EEF0F3":"#15181D";
-   card=light?"#FFFFFF":"#20252D";
-   edge=light?"#C9D0DA":"#3B4654";
-   fg=light?"#20262E":"#F5F7FA";
-   sub=light?"#4E5967":"#B4BFCE";
-   purple=light?"#135FA6":"#8EC7FF";
-   blue=light?"#185180":"#B5DBFF";
-   tint=light?"#DCEBFC":"#2D4056";
+   bg=light?"#F3F4F5":"#141619";card=light?"#FFFFFF":"#1E2228";
+   edge=light?"#D1D6DD":"#3C444E";fg=light?"#1D2732":"#F1F4F8";sub=light?"#546170":"#B9C1CB";
+   purple=light?"#135FA6":"#9DCAFF";blue=light?"#465D94":"#BDCCF5";tint=light?"#E6EDF6":"#2A384A";
+  }
+  if(SystemParameters.HighContrast){
+   Func<Color,string> hex=c=>c.ToString();
+   bg=card=hex(SystemColors.WindowColor);fg=sub=hex(SystemColors.WindowTextColor);
+   edge=fg;tint=hex(SystemColors.WindowColor);purple=blue=green=amber=hex(SystemColors.WindowTextColor);
   }
  }
  Brush Glass(string accent){
@@ -63,7 +64,7 @@ internal partial class MainWindow {
    Fill=SystemParameters.HighContrast?SystemColors.WindowTextBrush:B(light?"#4162FF":"#95DDFF"),
    RenderTransform=travel
   });
-  var logo=new Border{Width=34,Height=34,Background=Brushes.Transparent,Child=new Viewbox{Child=symbol}};
+  var logo=new Border{Width=30,Height=30,Background=Brushes.Transparent,Child=new Viewbox{Child=symbol}};
   logo.MouseEnter+=delegate{
    if(MotionEnabled)travel.BeginAnimation(TranslateTransform.XProperty,new System.Windows.Media.Animation.DoubleAnimation(0,-16,TimeSpan.FromMilliseconds(175)){AutoReverse=true});
   };
@@ -109,11 +110,15 @@ internal partial class MainWindow {
    FrameKey("\uE8BB",Locale.English?"Exit Pinglo":"Закрыть Pinglo",Close,true));
   foreach(UIElement item in left.Children)System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(item,true);
   System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
-  var top=Between(left,controls);
-  top.Margin=M(0,6);DockPanel.SetDock(top,Dock.Top);return top;
+  foreach(var tab in left.Children.OfType<Button>()){
+   tab.Padding=new Thickness(10,7,10,7);tab.Margin=new Thickness(4,0,0,0);
+   tab.BorderThickness=new Thickness(0,0,0,2);
+  }
+  var row=Between(left,controls);var top=Stack(row,new Border{Height=1,Background=B(edge),Margin=M(5,0)});
+  top.Margin=M(0,5);DockPanel.SetDock(top,Dock.Top);return top;
  }
  void TogglePause(){
-  paused=!paused;
+  paused=!paused;sampleRevision++;InvalidateExternal();
   if(paused)CancelDiscovery();
   connectionStatus.Reset();notifiedConnectionIssue=false;
   Draw();RefreshTray();

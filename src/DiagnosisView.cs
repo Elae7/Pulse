@@ -13,7 +13,17 @@ internal partial class MainWindow {
  int externalEpoch,externalCheckedEpoch=-1;
  bool externalRunning;
  DateTime externalAt;
+ long externalTick;
+ ExternalCheck FreshExternalCheck(){
+  double age=(System.Diagnostics.Stopwatch.GetTimestamp()-externalTick)/(double)System.Diagnostics.Stopwatch.Frequency;
+  return !paused&&!externalRunning&&now!=null&&externalCheckedEpoch==externalEpoch&&externalTick>0&&age>=0&&age<120?externalCheck:null;
+ }
  ExternalCheck externalCheck;
+ System.Threading.CancellationTokenSource externalCancel;
+ void InvalidateExternal(){
+  externalEpoch++;externalCheck=null;externalCheckedEpoch=-1;
+  if(externalCancel!=null)externalCancel.Cancel();
+ }
 
  Diagnosis CurrentDiagnosis(){
   return paused?Diagnosis.Paused:connectionStatus.Status;
@@ -47,22 +57,24 @@ internal partial class MainWindow {
  async void CheckExternal(){
   if(externalRunning||now==null||paused)return;
   int startedEpoch=externalEpoch;var beforeCheck=now;
+  var cancel=new System.Threading.CancellationTokenSource();externalCancel=cancel;
   externalRunning=true;externalCheck=null;Draw();
   SampleNow();
   try{
-   var result=await ExternalCheck.Run();
-   while(running&&!exiting&&startedEpoch==externalEpoch)await System.Threading.Tasks.Task.Delay(50);
-   if(!exiting&&now!=null&&startedEpoch==externalEpoch){
+   var result=await ExternalCheck.Run(cancel.Token);
+   var wait=System.Diagnostics.Stopwatch.StartNew();
+   while(running&&!exiting&&!cancel.IsCancellationRequested&&startedEpoch==externalEpoch&&wait.ElapsedMilliseconds<1500)await System.Threading.Tasks.Task.Delay(50);
+   if(!exiting&&!paused&&!cancel.IsCancellationRequested&&now!=null&&startedEpoch==externalEpoch){
     if(now!=beforeCheck&&now.Probe&&!double.IsNaN(now.Ping))result.RouterMs=now.Ping;
-    externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
+    externalCheck=result;externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
    }
-  }catch(Exception){
-   if(!exiting&&now!=null&&startedEpoch==externalEpoch){
+  }catch(OperationCanceledException){}catch(Exception){
+   if(!exiting&&!paused&&!cancel.IsCancellationRequested&&now!=null&&startedEpoch==externalEpoch){
     externalCheck=new ExternalCheck{Result=ExternalResult.Unavailable};
-    externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;
+    externalCheckedEpoch=startedEpoch;externalAt=DateTime.UtcNow;externalTick=System.Diagnostics.Stopwatch.GetTimestamp();
    }
   }finally{
-   externalRunning=false;
+   externalCancel=null;cancel.Dispose();externalRunning=false;
    if(!exiting&&IsVisible&&(page==0||page==8))Draw();
   }
  }
@@ -108,40 +120,28 @@ internal partial class MainWindow {
   }
  }
 
+ TextBlock monitorStatus,monitorAdvice;
+ Button monitorAction;
+ void UpdateMonitorDiagnosis(){
+  if(monitorStatus==null||monitorAction==null)return;
+  monitorStatus.Text="●  "+L(HealthHeadline(CurrentDiagnosis()));
+  monitorStatus.Foreground=B(ConnectionColor);
+  var advice=DiagnosisAdvice(CurrentDiagnosis());
+  monitorAdvice.Text=L(advice);monitorAdvice.Visibility=advice.Length>0?Visibility.Visible:Visibility.Collapsed;
+  monitorAction.Content=paused?Bi("Возобновить","Resume"):Bi("Диагностика ›","Diagnostics ›");
+ }
  FrameworkElement DiagnosisPanel() {
-  var status=CurrentDiagnosis();
-  var title=T("●  "+ConnectionText,15,ConnectionColor,true);
-  title.TextWrapping=TextWrapping.Wrap;
-  var check=Btn(paused?Bi("Возобновить","Resume"):externalRunning?Bi("Проверяю…","Checking…"):
-   Bi("Проверить связь","Check connection"),()=>{
-    if(paused){TogglePause();return;}
-    Navigate(8);
-    if(now!=null)CheckExternal();
-   });
-  check.Tag="check-internet";check.IsEnabled=!externalRunning||paused;
-  check.Padding=new Thickness(9,4,9,4);externalButton=check;
-  var content=Stack(Between(title,check));
-  var advice=DiagnosisAdvice(status);
-  if(advice.Length>0)content.Children.Add(Desc(advice));
+  monitorStatus=T("",15,ConnectionColor,true);monitorStatus.TextWrapping=TextWrapping.Wrap;
+  monitorAction=Btn("",()=>{if(paused)TogglePause();else Navigate(8);},false);
+  monitorAction.Padding=new Thickness(9,4,9,4);
+  monitorAdvice=Desc("");monitorAdvice.Margin=M(1,2);
+  var content=Stack(Between(monitorStatus,monitorAction),monitorAdvice);
   if(firstRun){
    var guide=Desc(Bi("Нажми на показатель, чтобы сменить график.","Select a reading to change the chart."));
    var close=Btn("Понятно",()=>{firstRun=false;Persist();Draw();});
    content.Children.Add(Between(guide,close));
   }
-  content.Margin=M(0,4);
-  return content;
- }
-
- FrameworkElement RecentIncidentLink(){
-  var recent=ConnectionIncident.Find(incidentPoints).FirstOrDefault();
-  if(recent==null)return null;
-  var link=Btn(Bi("Посмотреть сбой · ","View disruption · ")+recent.Start.ToString("HH:mm"),()=>{
-   OpenHistory(0);
-   OpenIncident(recent);
-  });
-  link.Margin=M(0,0);link.Padding=new Thickness(8,3,8,3);
-  link.HorizontalAlignment=HorizontalAlignment.Left;
-  return link;
+  content.Margin=M(0,4);UpdateMonitorDiagnosis();return content;
  }
  Button externalButton;
 }

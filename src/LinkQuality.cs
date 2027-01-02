@@ -17,7 +17,7 @@ internal struct LinkQuality {
     result.Attempts++;
     if(double.IsNaN(sample.Ping))result.Missed++;
     else if(previous!=null&&previous.Probe&&!double.IsNaN(previous.Ping)&&
-      sample.Id==previous.Id&&sample.At>previous.At&&(sample.At-previous.At).TotalSeconds<=15){
+      MeasurementTiming.Continuous(previous,sample)){
      delta+=Math.Abs(sample.Ping-previous.Ping);
      pairs++;
     }

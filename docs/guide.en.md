@@ -1,4 +1,4 @@
-# Using Pinglo 2.25.0
+# Using Pinglo 2.26.0
 
 ## Get started
 
@@ -11,7 +11,7 @@ To reduce motion, open **••• → Settings → Motion**. Pinglo also follow
 - **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
 - **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
 - **Smart Diagnostics.** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
-- **Check internet access.** Click to check DNS and HTTPS for example.org. A reply is evidence that this one site was reachable at the time. The button reports HTTPS response time separately from the router chart. Automatic readings stay local.
+- **Check internet access.** Click to check DNS and HTTPS for example.org and www.microsoft.com over the system route, not necessarily through the selected adapter. A reply only establishes reachability of that test endpoint at the time. HTTPS response time is separate from router latency. Automatic readings stay local.
 - **History.** Disruptions shows recent episodes from the current session. Events shows connection changes.
 
 **My Network** lists Windows cache entries. Select a private IPv4 device on your subnet and pin it for periodic checks. Monitoring stops on network change or exit. If a record disappears, Pinglo waits for its MAC. With alerts enabled, a reply after three missed checks or absences triggers one notification if the device previously replied. Map and Radar use the same Windows cache. Positions are illustrative. Name devices under Details. Pinglo reads the Windows neighbor list on launch and about every two seconds while My Network is open. Older records are collapsed. New records without recent activity move there after a minute. Active records keep their new badge for up to ten minutes. Search includes older records.

@@ -18,6 +18,7 @@ internal class Device {
 }
 internal class Sample {
  public long CounterTick;
+ public int AlertThreshold=100;
  public DateTime At=DateTime.Now;
  public NetworkInterface Nic;
  public string AdapterId,Ssid,Bssid;
@@ -30,11 +31,11 @@ internal class Sample {
  public List<Device> Devices=new List<Device>();
  // Keep only numeric history. Adapter objects and ARP rows belong to the current reading.
  public Sample Measurement(){
-  return new Sample{At=At,Id=Id,Wifi=Wifi,Probe=Probe,Down=Down,Up=Up,Ping=Ping,Signal=Signal,Link=Link};
+  return new Sample{At=At,CounterTick=CounterTick,AlertThreshold=AlertThreshold,Id=Id,Wifi=Wifi,Probe=Probe,Down=Down,Up=Up,Ping=Ping,Signal=Signal,Link=Link};
  }
  public void Rates(Sample old){
   if(old==null||old.Id!=Id)return;
-  double dt=CounterTick>0&&old.CounterTick>0?(CounterTick-old.CounterTick)/(double)System.Diagnostics.Stopwatch.Frequency:(At-old.At).TotalSeconds;
+  double dt=MeasurementTiming.Seconds(old.CounterTick,old.At,CounterTick,At);
   if(dt<=0||dt>15)return;
   if(Rx>=old.Rx)Down=(Rx-old.Rx)*8e-6/dt;
   if(Tx>=old.Tx)Up=(Tx-old.Tx)*8e-6/dt;
@@ -90,6 +91,28 @@ internal static partial class Network {
   var b=ip.GetAddressBytes();
   return b[0]==10||(b[0]==192&&b[1]==168)||(b[0]==172&&b[1]>=16&&b[1]<=31);
  }
+ internal static bool ProbeStillTimely(long started,DateTime at,long finished,DateTime finishedAt){
+  // Avoid crediting an interrupted probe after suspension, or a stale read.
+  double elapsed=MeasurementTiming.Seconds(started,at,finished,finishedAt);
+  return elapsed>=0&&elapsed<=3&&Math.Abs((finishedAt-at).TotalSeconds)<=3;
+ }
+ internal static bool MeasuredReply(IPStatus status){return status==IPStatus.Success||status==IPStatus.TimedOut;}
+ internal static string ConnectionIdentity(string adapter,string ssid,string ip,string mask,string gateway,int routeIndex,string tunnel){
+  // Length prefixes avoid collisions for arbitrary SSIDs/tunnel names.
+  return string.Concat(new[]{adapter,ssid,ip,mask,gateway,routeIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),tunnel}
+   .Select(value=>{var v=value??"";return v.Length+":"+v;}));
+ }
+ static bool GatewayRouteMatches(IPAddress gateway,int index){
+  int current;return GetBestInterface(BitConverter.ToUInt32(gateway.GetAddressBytes(),0),out current)==0&&current==index;
+ }
+ static bool AdapterStillMatches(Sample sample,int index){
+  var adapter=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.Id==sample.AdapterId);
+  if(adapter==null||adapter.OperationalStatus!=OperationalStatus.Up)return false;
+  var properties=adapter.GetIPProperties();
+  return properties.GetIPv4Properties().Index==index&&properties.UnicastAddresses.Any(x=>x.Address.AddressFamily==AddressFamily.InterNetwork&&
+   x.Address.ToString()==sample.Ip&&x.IPv4Mask.ToString()==sample.Mask)&&
+   properties.GatewayAddresses.Any(x=>x.Address.ToString()==sample.Gateway);
+ }
  public static Sample Read(string preferred){
   // Windows routes are queried locally. This address is never contacted.
   int best;if(GetBestInterface(0x01010101,out best)!=0)best=-1;
@@ -119,15 +142,26 @@ internal static partial class Network {
     .Select(n=>n.Name).OrderBy(n=>n));
   }catch{ s.Tunnel="Нет данных"; }
   if(s.Wifi)s.Signal=Signal(a.Id,s);
-  if(Local(gateway)){
-   s.Probe=true;
-   try{using(var ping=new Ping()){var r=ping.Send(gateway,1100);if(r.Status==IPStatus.Success)s.Ping=r.RoundtripTime;}}catch(PingException){}
+  // An ICMP timeout is measured; routing errors and unavailable APIs are not loss.
+  // Local route metadata is consulted before and after the probe; never send a
+  // gateway probe over a different adapter or credit a stale result after a switch.
+  if(Local(gateway)&&GatewayRouteMatches(gateway,chosen.Item2)){
+   try{using(var ping=new Ping()){
+    var r=ping.Send(gateway,1100);
+    if(ProbeStillTimely(s.CounterTick,s.At,System.Diagnostics.Stopwatch.GetTimestamp(),DateTime.Now)&&
+     GatewayRouteMatches(gateway,chosen.Item2)&&AdapterStillMatches(s,chosen.Item2)){
+     s.Probe=MeasuredReply(r.Status);
+     if(r.Status==IPStatus.Success){
+      if(gateway.Equals(r.Address))s.Ping=r.RoundtripTime;else s.Probe=false;
+     }
+    }
+   }}catch(PingException){}catch(NetworkInformationException){}
   }
   s.Devices=Neighbors(chosen.Item2,s);
   var router=s.Devices.FirstOrDefault(x=>x.Ip==s.Gateway);
   if(router==null)s.Devices.Insert(0,new Device(s.Gateway,"—","Шлюз",double.IsNaN(s.Ping)?"Нет данных":"Отвечает",double.IsNaN(s.Ping)));
   s.Devices.Insert(0,new Device(s.Ip,s.Mac,"Этот компьютер","Адаптер"));
-  s.Id=a.Id+"|"+s.Ssid+"|"+s.Ip+"|"+s.Gateway+"|"+(router==null?"":router.Mac);
+  s.Id=ConnectionIdentity(a.Id,s.Ssid,s.Ip,s.Mask,s.Gateway,best,s.Tunnel);
   return s;
  }
 }

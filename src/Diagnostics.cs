@@ -12,14 +12,14 @@ internal static class Diagnostics {
   int replies=0, unanswered=0, slow=0, weak=0, weakAndBad=0;
   for(int i=last;i>=first;i--) {
    var point=points[i];
-   if(i<last&&(!points[i+1].IsContinuousWith(point)))break;
+   if(i<last&&(!points[i+1].Follows(point)))break;
    bool weakSignal=point.Wifi&&!double.IsNaN(point.Signal)&&point.Signal>=0&&point.Signal<45;
    if(weakSignal)weak++;
    if(!point.Probe)break;
    if(double.IsNaN(point.Ping))unanswered++;
    else {
     replies++;
-    if(point.Ping>=100)slow++;
+    if(MeasurementTiming.IsSlow(point.Ping,point.Threshold))slow++;
    }
    if(weakSignal&&point.IsBad)weakAndBad++;
   }

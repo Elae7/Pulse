@@ -12,6 +12,7 @@ internal partial class MainWindow {
  bool incidentDetailsExpanded,selectedIncidentFrozen;
 
  void RememberIncidentPoint(Sample sample){
+  if(sample!=null)sample.AlertThreshold=widgetOptions.AlertThreshold;
   var point=new IncidentPoint(sample,DateTime.Now);
   if(incidentPoints.Count>0&&point.At<=incidentPoints.Last().At){
    incidentPoints.Clear();selectedIncidentFrozen=selectedIncident!=null;

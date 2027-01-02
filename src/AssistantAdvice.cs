@@ -14,6 +14,7 @@ namespace Pulse {
 internal sealed class AssistantReading {
  internal readonly Diagnosis State;
  internal readonly int Attempts,Missed;
+ internal readonly int? SiteCount,ReachedCount;
  internal readonly double? Peak,Jitter,Wifi,DnsMs,WebMs;
  internal readonly ExternalResult? Site;
  static double? Valid(double value,double max){
@@ -23,13 +24,14 @@ internal sealed class AssistantReading {
   State=state;Attempts=Math.Max(0,Math.Min(960,quality.Attempts));Missed=Math.Max(0,Math.Min(Attempts,quality.Missed));
   Peak=Attempts>Missed?Valid(peak,60000):null;Jitter=Attempts-Missed>=2?Valid(quality.Jitter,60000):null;Wifi=Valid(wifi,100);
   Site=site==null?(ExternalResult?)null:site.Result;
-  if(site!=null&&(site.Result==ExternalResult.SiteReached||site.Result==ExternalResult.SiteUnavailable))DnsMs=Valid(site.DnsMilliseconds,60000);
-  if(site!=null&&site.Result==ExternalResult.SiteReached)WebMs=Valid(site.Milliseconds,60000);
+  SiteCount=site==null?(int?)null:site.SiteCount;ReachedCount=site==null?(int?)null:site.ReachedCount;
+  if(site!=null&&site.SiteCount==1&&(site.Result==ExternalResult.SiteReached||site.Result==ExternalResult.SiteUnavailable))DnsMs=Valid(site.DnsMilliseconds,60000);
+  if(site!=null&&site.SiteCount==1&&site.Result==ExternalResult.SiteReached)WebMs=Valid(site.Milliseconds,60000);
  }
  internal Dictionary<string,object> Metrics(){
   return new Dictionary<string,object>{{"state",State.ToString()},{"router_probes",Attempts},{"unanswered_router_probes",Missed},
    {"router_peak_ms",Peak},{"router_jitter_ms",Jitter},{"wifi_percent",Wifi},{"site_check",Site.HasValue?Site.Value.ToString():null},
-   {"dns_lookup_ms",DnsMs},{"https_response_ms",WebMs}};
+   {"site_count",SiteCount},{"sites_replied",ReachedCount},{"dns_lookup_ms",DnsMs},{"https_response_ms",WebMs}};
  }
  internal string Rule(bool english){
   Func<string,string,string> choose=(ru,en)=>english?en:ru;
@@ -40,7 +42,7 @@ internal sealed class AssistantReading {
   if(State==Diagnosis.WeakWifi||State==Diagnosis.WifiAndDelay)
    return choose("Сигнал Wi-Fi был слабым. Сравни замеры рядом с роутером или по кабелю; это ещё не доказывает причину.","Wi-Fi signal was weak. Compare readings near the router or over Ethernet; this does not prove the cause.");
   if(State==Diagnosis.RouterSilent||Missed==Attempts){
-   if(Site==ExternalResult.SiteReached)return choose("Роутер не отвечал на часть запросов, но тестовый сайт ответил. Это не означает, что интернет пропал.","Some router probes went unanswered, but the test site replied. That does not mean the internet went down.");
+   if(Site==ExternalResult.SiteReached)return choose("Роутер не отвечал на часть запросов, но один из тестовых сайтов ответил. Это не означает, что интернет пропал.","Some router probes went unanswered, but a test site replied. That does not mean the internet went down.");
    return choose("Роутер пропускал ответы. Проверь, открываются ли привычные сайты, и сравни связь по кабелю.","The router missed replies. Check whether familiar websites load and compare over Ethernet.");
   }
   if(State==Diagnosis.RouterSlow||(Jitter.HasValue&&Jitter.Value>=20))

@@ -20,6 +20,7 @@ function Invoke-ViewButton($button) {
 }
 Set-ViewValue 'previewOnly' $true
 Set-ViewValue 'winter' $false
+Set-ViewValue 'firstRun' $false
 $sample=[Activator]::CreateInstance($a.GetType('Pulse.Sample'),$true)
 $sample.Ip='192.0.2.2'
 $sample.Gateway='192.0.2.1'
@@ -55,8 +56,31 @@ foreach($locale in "ru","en"){
    if((Get-ViewValue 'mode') -ne $index+1){throw 'Unexpected active metric'}
    $chart=Get-ViewValue 'currentPlot'
    if($chart.ActualWidth -lt 340 -or $chart.ActualHeight -lt 120){throw 'Chart clipped'}
+   if((Get-ViewValue 'view').ScrollableHeight -gt 0.5){throw 'Default monitor scrolls'}
   }
  }
+ # Same connection readings retain the entire control tree and time marker.
+ Set-ViewValue 'page' 0
+ Invoke-ViewAction 'Draw'
+ Measure-View $w.Content 614 392
+ $oldBody=Get-ViewValue 'body';$oldChart=Get-ViewValue 'currentPlot';$oldCards=@(Get-ViewValue 'tiles')
+ $oldChart.RestoreMarker($sample.At)
+ $newReading=[Activator]::CreateInstance($a.GetType('Pulse.Sample'),$true)
+ $newReading.At=$sample.At.AddSeconds(1);$newReading.Id=$sample.Id;$newReading.Wifi=$sample.Wifi;$newReading.Probe=$true
+ $newReading.Ping=18;$newReading.Down=8;$newReading.Up=2;$newReading.Signal=80
+ $history.Add($newReading);Set-ViewValue 'now' $newReading
+ Invoke-ViewAction 'DrawView' @($true);Measure-View $w.Content 614 392
+ if(![Object]::ReferenceEquals($oldBody,(Get-ViewValue 'body')) -or ![Object]::ReferenceEquals($oldChart,(Get-ViewValue 'currentPlot')) -or ![Object]::ReferenceEquals($oldCards[0],@(Get-ViewValue 'tiles')[0])){throw 'Sample replaced monitor controls'}
+ if($oldChart.SelectedTime -ne $sample.At -or $oldChart.Times[-1] -ne $newReading.At){throw 'Sample lost graph time marker or did not append data'}
+ if((Get-ViewValue 'monitorNumbers')[0].Text -ne '18'){throw 'Sample did not refresh monitor readout'}
+ if($locale -eq 'ru' -and !$graphite -and !$light){
+  $timer=[Diagnostics.Stopwatch]::StartNew()
+  for($k=0;$k -lt 100;$k++){Invoke-ViewAction 'DrawView' @($true);Measure-View $w.Content 614 392}
+  $incremental=$timer.ElapsedMilliseconds;$timer.Restart()
+  for($k=0;$k -lt 100;$k++){Invoke-ViewAction 'Draw';Measure-View $w.Content 614 392}
+  Write-Output "Synthetic monitor: 100 retained refreshes ${incremental}ms / 100 full layouts $($timer.ElapsedMilliseconds)ms"
+ }
+ $history.Clear();foreach($i in 1..16){$history.Add($sample)};Set-ViewValue 'now' $sample
  # Current normal readings with a recent spike and current warning, in both languages and themes.
  Set-ViewValue 'page' 8
  foreach($warning in $false,$true){

@@ -7,12 +7,14 @@ internal sealed class LiveConnection {
  Diagnosis status, candidate;
  int consecutive;
  DateTime lastAt, recoveredAt;
+ long lastTick,recoveredTick;
+ int lastThreshold;
  string connection;
  bool wasDisconnected;
 
  internal Diagnosis Status {
   get {
-   if(status==Diagnosis.Recovered&&lastAt-recoveredAt>=TimeSpan.FromSeconds(45))
+   if(status==Diagnosis.Recovered&&MeasurementTiming.Seconds(recoveredTick,recoveredAt,lastTick,lastAt)>=45)
     return Diagnosis.RouterSteady;
    return status;
   }
@@ -27,6 +29,7 @@ internal sealed class LiveConnection {
   status=candidate=Diagnosis.Starting;
   connection=null;
   lastAt=recoveredAt=DateTime.MinValue;
+  lastTick=recoveredTick=0;lastThreshold=0;
   consecutive=0;
   wasDisconnected=false;
  }
@@ -37,14 +40,16 @@ internal sealed class LiveConnection {
    status=readFailed?Diagnosis.ReadUnavailable:Diagnosis.NoAdapter;
    candidate=Diagnosis.Starting;
    consecutive=0;
-   lastAt=DateTime.MinValue;
+   lastAt=DateTime.MinValue;lastTick=0;
    return;
   }
   bool changed=connection!=null&&sample.Id!=connection;
-  bool gap=lastAt!=DateTime.MinValue&&(sample.At<=lastAt||sample.At-lastAt>TimeSpan.FromSeconds(15));
-  if(changed||gap)Reset();
+  double elapsed=MeasurementTiming.Seconds(lastTick,lastAt,sample.CounterTick,sample.At);
+  bool gap=lastAt!=DateTime.MinValue&&(elapsed<=0||elapsed>15);
+  if(changed||gap||lastThreshold!=0&&lastThreshold!=threshold)Reset();
+  lastThreshold=threshold;
   connection=sample.Id;
-  lastAt=sample.At;
+  lastAt=sample.At;lastTick=sample.CounterTick;
 
   if(!sample.Probe){
    candidate=status=Diagnosis.NoProbe;
@@ -57,7 +62,7 @@ internal sealed class LiveConnection {
 
   bool weak=sample.Wifi&&sample.Signal>=0&&sample.Signal<45;
   bool silent=double.IsNaN(sample.Ping);
-  bool slow=sample.Ping>threshold;
+  bool slow=MeasurementTiming.IsSlow(sample.Ping,threshold);
   var observed=weak&&(silent||slow)?Diagnosis.WifiAndDelay:
    silent?Diagnosis.RouterSilent:slow?Diagnosis.RouterSlow:weak?Diagnosis.WeakWifi:Diagnosis.RouterSteady;
 
@@ -66,7 +71,7 @@ internal sealed class LiveConnection {
   if(consecutive<RequiredSamples)return;
   if(observed==Diagnosis.RouterSteady){
    if(IsProblem(status)||wasDisconnected){
-    recoveredAt=sample.At;
+    recoveredAt=sample.At;recoveredTick=sample.CounterTick;
     status=Diagnosis.Recovered;
     wasDisconnected=false;
    }else if(status!=Diagnosis.Recovered)status=observed;

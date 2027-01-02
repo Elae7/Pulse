@@ -7,10 +7,10 @@ Network monitoring and diagnostics for Windows. See how your router responds and
 ![Pinglo dashboard in Liquid Glass](docs/ping-en.png)
 
 - **Monitor** puts the current connection status above the chart. The widget and notifications use the same status, and past disruptions open with available 30-second context before and after the event, plus network changes. History includes free 7 or 30 day PDF reports.
-- [**Smart Diagnostics**](docs/health-en.png) separates router status from an on-demand internet check, with plain-language observations and advice. Reports and technical readings are under Details.
+- [**Smart Diagnostics**](docs/health-en.png) separates router status from on-demand checks of two test websites, with plain-language observations and advice. Reports and technical readings are under Details.
 - [**My Network**](docs/network-en.png) lists Windows neighbor records and offers an explicitly confirmed private-subnet discovery. Select one to check it, view its addresses or monitor it for this session.
 
-**2.25.0** · [Radar](docs/radar-en.png) · [Map](docs/netmap-en.png)
+**2.26.0** · [Radar](docs/radar-en.png) · [Map](docs/netmap-en.png)
 
 My Network matches MAC prefixes locally and suggests likely device types. New records appear first and older ones stay collapsed. Pinglo can notify you when a monitored device responds again. Import a router LAN PCAP to compare traffic by IP. Diagnostics separates router ping from website request time.
 

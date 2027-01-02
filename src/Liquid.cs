@@ -12,10 +12,7 @@ internal partial class MainWindow {
  }
  Brush LensEdge(){
   if(!UseGlass)return B(edge);
-  var g=new LinearGradientBrush{StartPoint=new Point(.14,0),EndPoint=new Point(.84,1)};
-  string[] stops=light?new[]{"#FFFFFFFF","#966784B2","#59FFFFFF","#9CA4C6F0","#FFFFFFFF"}:new[]{"#D9E7FAFF","#6973C5EE","#2CFFFFFF","#84799ADC","#BCCCEBFF"};
-  for(int i=0;i<stops.Length;i++)g.GradientStops.Add(new GradientStop(Tone(stops[i]),i*.25));
-  g.Freeze();return g;
+  return light?Ramp("#FFDAE4EF","#FFCAD5E2","#FFD9E2EB",70):Ramp("#FF46556B","#FF344154","#FF3C4B5F",70);
  }
  Brush Refract(bool active){
   if(!UseGlass)return B(active?tint:card);
@@ -24,26 +21,9 @@ internal partial class MainWindow {
  }
  Border Lens(UIElement content){
   var shell=PanelBox(content,11);
-  if(!UseGlass)return shell;
-  shell.CornerRadius=new CornerRadius(22);
+  shell.CornerRadius=new CornerRadius(14);
   shell.BorderBrush=LensEdge();
-  shell.Background=light?Ramp("#FFFFFFFF","#F5F2F7FC","#FFF7F8FC",65):Ramp("#EF233247","#EF192432","#F018202E",65);
-  shell.Child=null;
-  var layers=new Grid{Margin=new Thickness(-11)};
-  var shine=new RadialGradientBrush(Tone(light?"#E8FFFFFF":"#1653DDF9"),Colors.Transparent);
-  shine.Center=shine.GradientOrigin=new Point(.25,.02);shine.RadiusX=.8;shine.RadiusY=.53;
-  layers.Children.Add(new Border{Background=shine,CornerRadius=new CornerRadius(21),IsHitTestVisible=false});
-  layers.Children.Add(new Border{CornerRadius=new CornerRadius(21),BorderThickness=new Thickness(1.5,1.5,1.5,1),BorderBrush=Ramp("#54FFFFFF","#01FFFFFF","#29DDFEFF",82),IsHitTestVisible=false});
-  layers.Children.Add(new Border{Child=content,Padding=new Thickness(11)});
-  shell.Child=layers;
-  if(MotionEnabled){
-   shell.MouseMove+=(sender,e)=>{
-    var pos=e.GetPosition(shell);
-    if(shell.ActualWidth<=0||Math.Abs(pos.X/shell.ActualWidth-shine.Center.X)<.025)return;
-    shine.Center=shine.GradientOrigin=new Point(pos.X/shell.ActualWidth,.03);
-   };
-   shell.MouseLeave+=delegate{shine.Center=shine.GradientOrigin=new Point(.25,.02);};
-  }
+  if(UseGlass)shell.Background=light?Ramp("#FFFFFFFF","#FFF9FBFD","#FFF4F7FB",65):Ramp("#FF1D2838","#FF192330","#FF19212C",65);
   return shell;
  }
 }

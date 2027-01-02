@@ -66,7 +66,7 @@ internal partial class MainWindow {
   var quality=LinkQuality.Measure(recent);
   double peak=double.NaN;
   foreach(var sample in recent)if(sample.Probe&&!double.IsNaN(sample.Ping)&&(double.IsNaN(peak)||sample.Ping>peak))peak=sample.Ping;
-  var site=now!=null&&!externalRunning&&externalCheckedEpoch==externalEpoch&&DateTime.UtcNow-externalAt<TimeSpan.FromMinutes(2)?externalCheck:null;
+  var site=FreshExternalCheck();
   return new AssistantReading(CurrentDiagnosis(),quality,peak,now!=null&&now.Wifi?now.Signal:double.NaN,site);
  }
  FrameworkElement AssistantBox(){

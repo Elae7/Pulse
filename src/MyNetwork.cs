@@ -135,10 +135,10 @@ internal partial class MainWindow {
    manualNext=DateTime.UtcNow.AddSeconds(2);SampleNow();Draw();
   },false,Bi("Обновить записи Windows","Refresh Windows records"));
   System.Windows.Automation.AutomationProperties.SetName(refresh,Bi("Обновить записи Windows","Refresh Windows records"));
-  refresh.IsEnabled=!paused&&!running&&DateTime.UtcNow>=manualNext;
+  refresh.Tag="network-refresh";refresh.IsEnabled=!paused&&!running&&DateTime.UtcNow>=manualNext;
   var views=new[]{Bi("Список","List"),Bi("Карта","Map"),Bi("Радар","Radar"),Bi("Трафик","Traffic")};
   var viewMenu=new ContextMenu();var selectView=Btn(views[networkView]+"  ▾",()=>viewMenu.IsOpen=true,false,Bi("Вид сети","Network view"));
-  viewMenu.PlacementTarget=selectView;
+  selectView.Tag="network-view";viewMenu.PlacementTarget=selectView;
   for(int n=0;n<views.Length;n++){
    int slot=n;var item=new MenuItem{Header=views[n],IsCheckable=true,IsChecked=networkView==n};
    item.Click+=delegate{NetworkTab(slot);};viewMenu.Items.Add(item);
@@ -147,7 +147,7 @@ internal partial class MainWindow {
    if(discoveryCancel!=null){CancelDiscovery();return;}
    StartDiscovery();
   },true,Bi("Одна проверка своей частной сети. Без ответа не означает, что устройство отключено.","One check of your own private network. No reply does not mean offline."));
-  scan.IsEnabled=discoveryCancel!=null||!paused&&!previewOnly&&!watchBusy&&now!=null;
+  scan.Tag="network-scan";scan.IsEnabled=discoveryCancel!=null||!paused&&!previewOnly&&!watchBusy&&now!=null;
   var top=Between(selectView,networkView==3?(UIElement)new Border():Line(IconBtn("search",Bi("Все записи · поиск","Search all devices"),()=>Navigate(1)),refresh,scan));top.Margin=M(1,6);body.Children.Add(top);
   string discovery=DiscoveryStatus();
   if(discovery.Length>0&&networkView!=3){
@@ -173,18 +173,18 @@ internal partial class MainWindow {
   if(watchPinned&&watchIp==null)panel.Children.Add(Between(T(Bi("Ждём устройство","Waiting for device"),13,sub),Btn(Bi("Открепить","Unpin"),()=>{ClearWatch();Draw();})));
   var selected=now.Devices.FirstOrDefault(d=>d.Ip==watchIp&&d.Mac==watchMac);
   string prompt=watchPinned?Bi("Сообщим, когда устройство снова ответит","We’ll tell you when it replies again"):
-   Bi("Записи Windows","Windows records")+" · "+now.At.ToString("HH:mm:ss")+" · "+Bi("не список онлайн","not an online list");
+   Bi("Записи Windows","Windows records")+" · "+now.At.ToString("HH:mm:ss")+" · "+Bi("не все устройства проверены","not all devices tested");
   if(paused)prompt=L("Замеры на паузе");
   var hint=T(prompt,12,sub);hint.TextWrapping=TextWrapping.Wrap;hint.Margin=M(0,5);panel.Children.Add(hint);
   if(profileMessage!=null)panel.Children.Add(T(profileMessage,12,amber));
   if(selected!=null){
    var check=Btn(Bi("Проверить","Check"),()=>{CheckDevice();Draw();},true);
-   check.IsEnabled=CanWatch(selected)&&!paused&&!watchBusy&&discoveryCancel==null&&DateTime.UtcNow>=watchNext;
+   check.Tag="network-check";check.IsEnabled=CanWatch(selected)&&!paused&&!watchBusy&&discoveryCancel==null&&DateTime.UtcNow>=watchNext;
    var pin=Btn(watchPinned?Bi("Открепить","Unpin"):Bi("Следить","Monitor"),()=>{
     watchPinned=!watchPinned;misses=0;wasResponding=watchDelay.HasValue;if(watchPinned)CheckDevice();Draw();
    },watchPinned,Bi("До смены сети или выхода","Until the network changes or Pinglo exits"));
-   pin.IsEnabled=CanWatch(selected)&&((!paused&&discoveryCancel==null)||watchPinned);
-   var menu=Btn(Bi("Карточка","Details"),()=>DeviceInfo(selected));
+   pin.Tag="network-pin";pin.IsEnabled=CanWatch(selected)&&((!paused&&discoveryCancel==null)||watchPinned);
+   var menu=Btn(Bi("Карточка","Details"),()=>DeviceInfo(selected));menu.Tag="network-details";
    var keys=CanWatch(selected)?Line(check,pin,menu):Line(menu);
    var identity=T(DeviceName(selected),14,purple,true);identity.ToolTip=IdentityHint(selected);
    var reply=DeviceState(selected);
@@ -215,6 +215,7 @@ internal partial class MainWindow {
    var name=DeviceName(d);
    bool fresh=IsFresh(d)&&!labels.ContainsKey(d.Mac)&&d.Ip!=now.Ip&&d.Ip!=now.Gateway;
    var state=DeviceState(d);
+   row.Tag="network-device-"+d.Ip+"/"+d.Mac;
    row.ToolTip=d.Ip+" · "+IdentityHint(d)+(fresh?Bi(" · адрес мог измениться"," · address may have changed"):"");
    var title=T(name,13,fg,true);
    var type=DeviceTypeName(d);
@@ -227,13 +228,13 @@ internal partial class MainWindow {
    row.MouseLeave+=delegate{title.Foreground=B(fg);};
    if(fresh&&firstSeen[d.Mac]==now.At&&MotionEnabled)row.Loaded+=delegate{FadeIn(row);};
    row.IsEnabled=!watchBusy;
-   row.Padding=new Thickness(7,7,7,7);row.Margin=M(2,1);
+   row.Padding=new Thickness(7,6,7,6);row.Margin=M(1,1);row.BorderThickness=new Thickness(0,0,0,1);
    System.Windows.Automation.AutomationProperties.SetName(row,name+" "+type+" "+state);
    if(current)panel.Children.Add(row);else older.Children.Add(row);
   }
   if(oldCount>0){
    var past=Btn((olderExpanded?"−  ":"+  ")+Bi("Видели раньше","Seen before")+" · "+oldCount,()=>{olderExpanded=!olderExpanded;Draw();},olderExpanded);
-   past.Margin=M(6,0);panel.Children.Add(past);
+   past.Tag="network-older";past.Margin=M(6,0);panel.Children.Add(past);
    if(olderExpanded){panel.Children.Add(older);if(oldCount>100)panel.Children.Add(Btn(Bi("Все записи","All records"),()=>Navigate(1)));}
   }
   body.Children.Add(Lens(panel));

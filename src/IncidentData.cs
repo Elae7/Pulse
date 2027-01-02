@@ -4,6 +4,8 @@ using System.Collections.Generic;
 namespace Pulse {
 internal struct IncidentPoint {
  internal readonly DateTime At;
+ internal readonly long Tick;
+ internal readonly int Threshold;
  internal readonly string Connection;
  internal readonly double Ping,Signal;
  internal readonly bool Probe,Wifi;
@@ -11,6 +13,8 @@ internal struct IncidentPoint {
 
  internal IncidentPoint(Sample sample,DateTime observedAt){
   At=sample==null?observedAt:sample.At;
+  Tick=sample==null?0:sample.CounterTick;
+  Threshold=sample==null?100:sample.AlertThreshold;
   Connection=sample==null?null:sample.Id;
   Ping=sample==null?double.NaN:sample.Ping;
   Signal=sample==null?double.NaN:sample.Signal;
@@ -19,13 +23,14 @@ internal struct IncidentPoint {
   Network=sample==null?null:new NetworkSnapshot(sample);
  }
 
- internal bool IsBad {get{return Probe&&(double.IsNaN(Ping)||Ping>=100);}}
+ internal bool IsBad {get{return Probe&&(double.IsNaN(Ping)||MeasurementTiming.IsSlow(Ping,Threshold));}}
 
  internal bool IsContinuousWith(IncidentPoint previous){
-  return Connection!=null&&Connection==previous.Connection&&At>previous.At&&(At-previous.At).TotalSeconds<=15;
+  return Connection!=null&&Connection==previous.Connection&&MeasurementTiming.WallContinuous(previous.Tick,previous.At,Tick,At);
  }
  internal bool Follows(IncidentPoint previous){
-  return Probe&&previous.Probe&&IsContinuousWith(previous);
+  // A changed threshold is a new classification epoch, not recovered latency.
+  return Probe&&previous.Probe&&Threshold==previous.Threshold&&IsContinuousWith(previous);
  }
 }
 
