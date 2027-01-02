@@ -5,15 +5,15 @@
  const buttons=[...document.querySelectorAll('[data-preview]')];
  const caption=document.querySelector('.preview-description');
  const labels={
-  ping:en?'Latency, traffic and Wi-Fi on one chart.':'Пинг, трафик и Wi-Fi на одном графике.',
-  health:en?'Recent readings, separate internet check and local advice.':'Недавние замеры, отдельная проверка интернета и локальные советы.',
+  ping:en?'One primary metric and chart in Overview. Diagnostics when needed.':'Главный показатель и график в «Обзоре». Диагностика — по ситуации.',
+  health:en?'Open Diagnostics from Overview to inspect readings and check the internet.':'Из «Обзора» можно открыть диагностику, замеры и проверку интернета.',
   network:en?'Windows records and on-demand local discovery.':'Записи Windows и ручной поиск в локальной сети.'
  };
  function show(button){
   const key=button.dataset.preview;
   if(!Object.prototype.hasOwnProperty.call(labels,key))return;
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  const source=key+(en?'-en':'')+'.png?v=226web';
+  const source=key+(en?'-en':'')+'.png?v=227web';
   if(shot.getAttribute('src')===source)return;
   shot.src=source;
   shot.alt=(en?'Pinglo screenshot: ':'Снимок Pinglo: ')+button.textContent.trim();

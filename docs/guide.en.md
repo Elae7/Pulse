@@ -8,7 +8,7 @@ Download and open **Pinglo.exe** on Windows 10 or 11 with .NET Framework 4.8. Th
 
 To reduce motion, open **••• → Settings → Motion**. Pinglo also follows the Windows animation setting.
 
-- **Home.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
+- **Overview.** Choose Latency, Download, Upload or Wi-Fi signal to change the chart.
 - **Latency chart.** Above the chart you can see jitter (the average difference between successive replies) and the share of unanswered router probes for the selected period.
 - **Diagnostics (from Overview).** Pinglo compares recent replies from the router and Wi-Fi readings. A weak signal and a spike at the same time suggest trying another reading closer to the router. A missed ping reply can also come from a router that filters ping.
 - **Check internet access.** Click to check DNS and HTTPS for example.org and www.microsoft.com over the system route, not necessarily through the selected adapter. A reply only establishes reachability of that test endpoint at the time. HTTPS response time is separate from router latency. Automatic readings stay local.
@@ -31,11 +31,11 @@ The Diagnostics advice uses local rules. Helper offers an optional request to an
 
 ## Reports
 
-Select **Monitor → History → Reports** for hourly summaries across all connections. Hover over an hour for details. The report flags weak Wi-Fi (below 45%) coinciding with router latency of at least 100 ms or a missed reply. Try comparing closer to the router. Earlier totals carry over. New measurements start after the update.
+Select **Overview → ••• above the chart → History → Reports** for hourly summaries across all connections. Hover over an hour for details. The report flags weak Wi-Fi (below 45%) coinciding with router latency of at least 100 ms or a missed reply. Try comparing closer to the router. Earlier totals carry over. New measurements start after the update.
 
 **↓ PDF** saves a one-page image-based report to **Documents → Pinglo** without IP, MAC or network names. Your Documents folder may sync with your cloud provider. CSV covers the current session only. Clearing history removes all 30 days of local summaries and leaves exported PDFs intact.
 
-Home samples about once per second, My Network about every two seconds, and other views and background about every four seconds. Invalid measurements are excluded from missed-reply statistics. Hover to compare readings at the same time. Minimize to the tray or close to quit.
+Overview samples about once per second, My Network about every two seconds, and other views and background about every four seconds. Invalid measurements are excluded from missed-reply statistics. Hover to compare readings at the same time. Minimize to the tray or close to quit.
 
 The period menu above the chart contains the time range, combined traffic view and connection details. Click the result below the chart to open recent disruptions.
 

@@ -288,7 +288,7 @@ document.querySelectorAll('[data-img]').forEach(button=>{
   document.querySelector('[data-img][aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   screenImage.classList.remove('swap')
-  screenImage.src=button.dataset.img+'.png?v=226web'
+  screenImage.src=button.dataset.img+'.png?v=227web'
   screenImage.alt=button.textContent+' · демо Pinglo'
   const screenCaption=$('screenCaption')
   if(screenCaption)screenCaption.textContent=button.dataset.description||screenImage.alt

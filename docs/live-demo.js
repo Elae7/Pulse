@@ -12,7 +12,7 @@
  const surface=section.querySelector('.live-surface');
  const apps=[['Steam',31.4,.8],['Discord',.4,1.3],['Edge',2.1,.2]];
  function shot(id,label){
-  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=226web" alt="'+label+'">';
+  return '<img class="live-shot" width="614" height="392" src="'+id+(en?'-en':'')+'.png?v=227web" alt="'+label+'">';
  }
  function render(){
   if(view==='traffic'){

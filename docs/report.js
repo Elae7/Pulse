@@ -113,7 +113,7 @@
     const shot = el('insideShot');
     for (const button of buttons) button.onclick = () => {
       for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
-      shot.src = button.dataset.shot + '-en.png?v=226web';
+      shot.src = button.dataset.shot + '-en.png?v=227web';
       shot.alt = button.textContent + ' in Pinglo';
     };
   }

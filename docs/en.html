@@ -14,12 +14,12 @@
   <meta name="description" content="See when Wi-Fi slows down. Track your connection and save a simple report. Free for Windows.">
   <link rel="alternate" hreflang="ru" href="./">
   <link rel="icon" href="mark.svg?v=p1">
-  <link rel="stylesheet" href="landing.css?v=226web">
+  <link rel="stylesheet" href="landing.css?v=227web">
   <link rel="stylesheet" href="design.css?v=2170">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('pinglo-console-theme') || 'dark'; } catch {}</script>
   <script defer src="diagnostics.js?v=2241c"></script>
   <link rel="stylesheet" href="monolith.css?v=polish12">
-<script defer src="report.js?v=226web"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=226web"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script><link rel="stylesheet" href="refinement.css?v=226web"><script defer src="refinement.js?v=226web"></script></head>
+<script defer src="report.js?v=227web"></script><link rel="stylesheet" href="polish.css?v=p1"><script defer src="polish.js?v=p1"></script><link rel="stylesheet" href="digital-squares.css?v=3"><script defer src="digital-squares.js?v=3"></script><link rel="stylesheet" href="live-demo.css?v=2231"><script defer src="live-demo.js?v=227web"></script><script defer src="screenshots.js?v=2"></script><link rel="stylesheet" href="interaction.css?v=2241c"><script defer src="interaction.js?v=2241"></script><link rel="stylesheet" href="refinement.css?v=227web"><script defer src="refinement.js?v=227web"></script></head>
 <body><a class="skip-link" href="#top">Skip to content</a>
   <nav aria-label="Main menu">
     <a class="brand" href="#top" aria-label="Pinglo"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" focusable="false"><defs><linearGradient id="pingloBlue1" gradientUnits="userSpaceOnUse" x1="23" y1="5" x2="50" y2="91"><stop offset="0" stop-color="#95ddff"/><stop offset="0.5" stop-color="#3995ff"/><stop offset="1" stop-color="#4162ff"/></linearGradient></defs><path d="M 1 25 L 19 5 H 66 C 85 5 96 16 96 33 C 96 54 78 72 56 72 H 38 L 32 95 H 6 L 17.5 52 H 56 C 65 52 72 44 72 35 C 72 29 68 25 61 25 Z" fill="url(#pingloBlue1)"/><g transform="translate(46 38.5)"><path class="pinglo-packet" fill="#95ddff" d="M 0 -8.5 L 8.5 0 L 0 8.5 L -8.5 0 Z"/></g></svg></span>Pinglo</a>
@@ -44,14 +44,14 @@
         <small>Free · Portable · <a href="https://github.com/Elae7/Pulse">Source code ↗</a></small><small class="platform-note">Windows 10/11 · <a href="https://github.com/Elae7/Pulse/releases/latest">Release notes ↗</a></small>
       </header>
 <figure class="product-preview" aria-label="Pinglo interface">
-    <div class="preview-label"><span><i></i> INTERFACE</span><small>Sample data</small></div>
-    <div class="preview-screen"><button type="button" class="preview-zoom" data-zoom="heroShot" aria-label="Enlarge Pinglo screenshot"><img id="heroShot" src="ping-en.png?v=226web" width="614" height="392" alt="Pinglo dashboard with router latency chart" fetchpriority="high"></button></div>
-    <div class="preview-choices" role="group" aria-label="App views">
-      <button type="button" data-preview="ping" aria-pressed="true"><span>01</span> Monitor</button>
-      <button type="button" data-preview="health" aria-pressed="false"><span>02</span> Diagnosis</button>
-      <button type="button" data-preview="network" aria-pressed="false"><span>03</span> My network</button>
+    <div class="preview-label"><span><i></i> INTERFACE</span><small>2.27.0 · Sample data</small></div>
+    <div class="preview-screen"><button type="button" class="preview-zoom" data-zoom="heroShot" aria-label="Enlarge Pinglo screenshot"><img id="heroShot" src="ping-en.png?v=227web" width="614" height="392" alt="Pinglo dashboard with router latency chart" fetchpriority="high"></button></div>
+    <div class="preview-choices" role="group" aria-label="Interface previews">
+      <button type="button" data-preview="ping" aria-pressed="true"><span>01</span> Overview</button>
+      <button type="button" data-preview="health" aria-pressed="false"><span>02</span> Diagnostics</button>
+      <button type="button" data-preview="network" aria-pressed="false"><span>03</span> My Network</button>
     </div>
-    <figcaption class="preview-description" role="status">Latency, traffic and Wi-Fi on one chart.</figcaption>
+    <figcaption class="preview-description" role="status">One primary metric and chart in Overview. Diagnostics when needed.</figcaption>
 </figure>
     </div>
           <section class="diagnosis-demo" id="diagnostics" data-diagnostics aria-labelledby="diagnosis-title">
@@ -86,7 +86,7 @@
     <div class="printActions"><button id="resetReport">Reset demo</button><button id="printReport">Print / PDF ↗</button></div>
   </article>
 </section>
-    <details class="advanced-play" id="gallery-more"><summary>All Pinglo screens <span>Screenshots</span></summary><section class="view"><h2>Inside Pinglo.</h2><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png?v=226web" alt="Ping dashboard"></button></section></details>
+    <details class="advanced-play" id="gallery-more"><summary>All Pinglo screens <span>Examples</span></summary><section class="view"><h2>Inside Pinglo.</h2><p>Some additional screenshots are from earlier versions.</p><div id="gallery"><button data-shot="ping" aria-pressed="true">Router ping</button><button data-shot="flow">App traffic</button><button data-shot="network">My network</button><details class="more-tools"><summary>More</summary><button data-shot="health">Diagnostics</button><button data-shot="mini-feed">Widget</button><button data-shot="week">History</button></details></div><button class="shot-open" data-zoom="insideShot" aria-label="Enlarge screenshot"><img id="insideShot" src="ping-en.png?v=227web" alt="Ping dashboard"></button></section></details>
     <section id="start">
       <h2>Get started</h2>
     <details><summary>Is Pinglo free?</summary>Yes. All features are free. No account or installation needed.</details>
